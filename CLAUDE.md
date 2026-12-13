@@ -4,6 +4,13 @@ Das Repo enthält eine Baugruppe aus mehreren Teilen für den 3D-Druck:
 - eine **STEP-Datei** der gesamten Baugruppe
 - nach **jeder Änderung** einen **3MF-Export jedes einzelnen Teils**
 
+## Aktuelles Projekt: Wollspender „Hochlandrind“
+
+**Zuerst lesen:** `docs/VORGABE.md` (Anforderungen des Auftraggebers, Merkmal-Checkliste, Pflicht-Ablauf)
+und das Referenzbild `docs/referenz/original.jpg` (maßgeblich ist nur die große Kuh in der Bildmitte).
+Optische Übereinstimmung mit dem Bild ist gleichrangig mit Druckbarkeit und Montierbarkeit.
+Vor jeder Rückmeldung an den Auftraggeber: Bildabgleich nach `docs/VORGABE.md` durchführen und dokumentieren.
+
 ## Grundregeln (verbindlich)
 
 1. **Druckbett:** Jedes Teil muss auf ein 300 × 300 mm großes Druckbett passen.
