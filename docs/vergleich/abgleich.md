@@ -13,13 +13,13 @@ Der graue Körper im Modell ist ein Platzhalter für das Wollknäuel (nur im Ren
 ## Kopf
 | Merkmal | Ergebnis |
 |---|---|
-| Fell aus breiten, flachen, gewellten Strähnen mit Rillen | erfüllt (überarbeitet nach Kritik): 92 schmale, spitz auslaufende Strähnen mit S-Schwung und je 2–3 Schnitzrillen; Nahvergleich in `kopf_nah.png` |
+| Fell aus breiten, flachen, gewellten Strähnen mit Rillen | erfüllt (2. Überarbeitung): breite, kräftig gewölbte, spitz auslaufende Locken mit je zwei flachen Linien (Maserung), schindelartig überlappend; Stirn zwischen den Augen glatt. Nahvergleich: `kopf_nah.png` |
 | Stirnschopf fällt vom Scheitel nach vorn/zur Seite, Spitzen bis an die Augen | erfüllt: Mittelscheitel, drei Lagen schwingen schräg zur Seite und nach unten, viel Volumen, Spitzen bis an die Augen; kleine aufstehende Wirbel am Scheitel |
 | Lange Wangensträhnen neben dem Maul | erfüllt: Seitenhaar rahmt das Gesicht ein, wellig, unten nach außen ausschwingend, bis zur Kopfunterkante |
-| Bart unter dem Maul bis etwa Beinoberkante | erfüllt: zwei Lagen wellige, spitze Strähnen bis zur Unterkante. Abweichung: Die Unterkante ist gerade (Druckbett), die Spitzen hängen nicht frei wie im Bild. |
-| Ohren groß, waagrecht seitlich unter den Hörnern, gefranst | erfüllt: separate Teile, die von außen eingesteckt werden, mit einem Fächer aus 12 spitzen Haarsträhnen |
+| Bart unter dem Maul bis etwa Beinoberkante | erfüllt: zwei Lagen langer, sanft S-förmig gewellter Locken mit Volumen nach vorn, bis zur Kopfunterkante, Mitte geschlossen. Nahvergleich: `maul_bart_nah.png`. Abweichung: Unterkante gerade (Druckbett). |
+| Ohren groß, waagrecht seitlich unter den Hörnern, gefranst | erfüllt: oben ein Dach aus nach außen laufenden Locken, darunter die sichtbare Muschel mit Haarlinien, unten herabhängende spitze Fransen. Nahvergleich: `ohr_nah.png` |
 | Augen: schwarze Perlen, weit auseinander, unter dem Schopfrand | erfüllt |
-| Maul groß, hell, vorstehend, schräge Nasenlöcher, Lächeln mit Grübchen | erfüllt |
+| Maul groß, hell, vorstehend, schräge Nasenlöcher, Lächeln mit Grübchen | erfüllt: Nasenlöcher als tiefe Eiformen (8 × 11 mm, 10 mm tief), oben leicht zur Mitte geneigt |
 | Faden tritt mittig aus dem Lächeln | erfüllt: Loch Ø 2,6 in der Mitte des Lächelns, davor eine verdeckte Spirale (1¼ Windungen) in der Maulrückwand. Kanal im Kopf zur Frontöffnung; der Einfädelschlitz öffnet sich nur an der Kopfunterseite. Am Maul läuft ein feiner Schlitz vom Loch nach unten, vorn schräg, sodass man nicht hindurchsieht. Er liegt genau dort, wo der Faden hängt. |
 
 ## Hörner

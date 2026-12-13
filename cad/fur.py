@@ -27,7 +27,7 @@ def unit_(v):
     return v / np.linalg.norm(v)
 
 
-def hair(ctrl, W, T, lift, rng, tip_lift=0.0, wave=0.0, n=18, sink=1.2, y_mode=False, pointed=0.9):
+def hair(ctrl, W, T, lift, rng, tip_lift=0.0, wave=0.0, n=18, sink=1.2, y_mode=False, pointed=0.9, fine=False):
     """ctrl: [(z, phi)] (y_mode: [(z, y)]) Stützpunkte der Mittellinie auf dem Kern.
     W/T: Breite/Dicke in der Mitte, lift: Abstand der Strähne vom Kern (Volumen),
     tip_lift: Abheben der Spitze, wave: seitlicher S-Schwung (Grad bzw. mm)."""
@@ -50,8 +50,11 @@ def hair(ctrl, W, T, lift, rng, tip_lift=0.0, wave=0.0, n=18, sink=1.2, y_mode=F
         P.append(core_pt(z, phi) + nn * l)
         N.append(nn)
         Bk.append(max(l + 1.8, 0.6))
-    g = 3 if W >= 12 else 2
-    return ribbon(P, N, w, th, grooves=g, gdepth=0.45, gspan=0.52, gwidth=0.11, k=22, expo=0.7,
+    if fine:      # kurzes Gesichtshaar: feine Linien
+        return ribbon(P, N, w, th, grooves=2, gdepth=0.45, gspan=0.5, gwidth=0.12, k=18, expo=0.7,
+                      back=Bk, step=1.9)
+    # geschnitzte Locke: kräftig gewölbt, zwei flache Linien (Maserung) statt vieler Rillen
+    return ribbon(P, N, w, th, grooves=2, gdepth=0.2, gspan=0.34, gwidth=0.16, k=24, expo=1.0,
                   back=Bk, step=1.9)
 
 
@@ -59,12 +62,9 @@ def hair(ctrl, W, T, lift, rng, tip_lift=0.0, wave=0.0, n=18, sink=1.2, y_mode=F
 PART = 3.0     # Scheitel leicht zur rechten Kopfseite versetzt (wie im Bild)
 
 # (p0, z0, pe, ze, curl, lift, W): Start am Scheitel, Ende (Spitze) seitlich unten
-FRINGE_BACK = [(4, 232, 74, 186, 10, 6, 16), (8, 231, 92, 190, 10, 5.5, 16), (12, 229, 108, 186, 8, 5, 15),
-               (16, 227, 122, 190, 6, 4.5, 15)]
-FRINGE_MID = [(2, 231, 40, 176, 12, 10, 15), (5, 230, 58, 179, 12, 9.5, 15), (8, 229, 74, 177, 10, 9, 14),
-              (11, 228, 88, 174, 8, 8, 14)]
-FRINGE_FRONT = [(0.5, 229, 20, 166, 10, 14, 14), (2, 228, 34, 171, 12, 13.5, 14), (4, 227, 50, 174, 12, 13, 14),
-                (6, 226, 64, 176, 12, 12, 14)]
+FRINGE_BACK = [(4, 232, 74, 186, 10, 6, 22), (9, 231, 94, 190, 10, 5.5, 22), (15, 228, 116, 188, 8, 5, 21)]
+FRINGE_MID = [(2, 231, 44, 181, 12, 10, 21), (6, 230, 62, 179, 12, 9.5, 21), (10, 228, 84, 175, 10, 8.5, 20)]
+FRINGE_FRONT = [(0.5, 229, 20, 166, 6, 14, 20), (3, 228, 36, 182, 10, 12, 20), (6, 227, 58, 175, 12, 12.5, 19)]
 
 def fringe(rng):
     out = []
@@ -77,7 +77,7 @@ def fringe(rng):
                 ctrl = [(z0, p0s), (z0 - 4, PART + s * (p0 + 0.25 * dp)),
                         (0.5 * (z0 + ze) + 10, PART + s * (p0 + 0.75 * dp) + j),
                         (ze + 13, PART + s * (pe - 0.02 * dp)), (ze, PART + s * (pe + curl))]
-                out.append(hair(ctrl, W, 8.0, lift, rng, tip_lift=2.5, wave=4.0, sink=sink))
+                out.append(hair(ctrl, W, 10.0, lift, rng, tip_lift=3.0, wave=4.0, sink=sink))
     return out
 
 
@@ -100,16 +100,9 @@ def crown(rng):
 def face_hair(rng):
     """Kurzes Gesichtshaar: feine Rillen von der Stirn über die Augenpartie zum Maul."""
     out = []
-    for p in np.arange(-30, 31, 5.0):
-        if 33 <= abs(p) <= 60:
-            continue
-        z0 = 176 - 0.08 * abs(p) ** 1.3
-        out.append(hair([(z0, p), (z0 - 12, p * 1.1), (150, p * 1.3)], 5.0, 1.6, 0.3, rng,
-                        sink=0.6, pointed=0.6))
-    for s in (1, -1):                         # Bogen unter und neben den Augen
-        for a0, a1, z0, z1 in ((36, 52, 157, 153), (52, 62, 172, 152), (56, 66, 178, 150)):
-            out.append(hair([(z0, s * a0), ((z0 + z1) / 2, s * (a0 + a1) / 2), (z1, s * a1)], 5.5, 1.8, 0.3,
-                            rng, sink=0.6, pointed=0.6))
+    for p in (-22, -8, 8, 22):                # wenige breite, flache Striche (Holzmaserung)
+        out.append(hair([(172, p), (162, p * 1.1), (150, p * 1.25)], 11.0, 1.4, 0.0, rng,
+                        sink=0.4, pointed=0.7))
     return out
 
 
@@ -117,17 +110,16 @@ def face_hair(rng):
 def cheek_locks(rng):
     out = []
     for s in (1, -1):
-        for p0, z0, pe, ze, lift in ((47, 168, 58, 114, 5.5), (54, 172, 64, 108, 6.0), (61, 176, 70, 104, 6.5)):
+        for p0, z0, pe, ze, lift in ((60, 168, 64, 112, 5.5), (66, 174, 70, 106, 6.0), (72, 180, 76, 102, 6.5)):
             ze += rng.uniform(-3, 3)
             ctrl = [(z0, s * p0), (z0 - 18, s * (p0 + 2)), (0.5 * (z0 + ze), s * (0.5 * (p0 + pe) - 1)),
                     (ze + 14, s * (pe - 2)), (ze, s * (pe + 4))]
-            out.append(hair(ctrl, 13, 7.0, lift, rng, tip_lift=3.5, wave=3.0))
+            out.append(hair(ctrl, 17, 9.0, lift, rng, tip_lift=3.5, wave=3.0))
     return out
 
 
-SIDE_A = [(64, 206, 52), (74, 208, 46), (85, 208, 50), (97, 206, 46), (110, 204, 52), (124, 202, 48),
-          (138, 200, 56)]
-SIDE_B = [(68, 188, 96), (90, 190, 84), (114, 188, 92), (80, 140, 64), (102, 136, 58)]
+SIDE_A = [(64, 206, 52), (78, 208, 46), (93, 206, 50), (108, 204, 46), (124, 202, 52), (140, 200, 56)]
+SIDE_B = [(70, 188, 96), (96, 190, 84), (118, 188, 92), (84, 140, 64)]
 
 
 def side_locks(rng):
@@ -135,31 +127,36 @@ def side_locks(rng):
     for s in (1, -1):
         for lst, lift, tl in ((SIDE_A, 4.5, 7.0), (SIDE_B, 8.0, 5.0)):
             for ph, z0, ze in lst:
-                ze = max(ze + rng.uniform(-3, 3), 45.0)
+                ze = ze + rng.uniform(-3, 3) if ze > 50 else 44.5
                 ctrl = [(z0, s * ph), (z0 - 20, s * (ph + 1)), (0.5 * (z0 + ze), s * (ph + 3)),
                         (ze + 16, s * (ph + 8)), (ze, s * (ph + 18))]
-                out.append(hair(ctrl, 16, 7.5, lift, rng, tip_lift=tl, wave=8.0))
+                out.append(hair(ctrl, 21, 9.5, lift, rng, tip_lift=tl, wave=8.0))
     return out
 
 
 # ------------------------------------------------------------------ Bart
-BEARD_GAP = 2.0     # halbe Breite der Lücke in der Bartmitte (Fadenschlitz)
-BEARD_A = [(9.5, 45, 2), (20, 47, -3), (31, 45, 4), (42, 48, -2), (53, 46, 5)]   # (y0, z_spitze, Schwung)
-BEARD_B = [(15, 62, 3), (27, 68, -3), (39, 64, 3), (50, 72, -3)]
+# Bart: dicke, wellige Locken mit Volumen nach vorn; Mitte überlappt (der Fadenschlitz liegt
+# innen hinter dem Bart und öffnet sich nur an der Kopfunterseite)
+# (y0, z_spitze, Spitzenschwung, lift, Breite): lange, sanft gewellte Locken vom Maul bis unten
+BEARD = [
+    (4, 44.5, 5, 6.5, 20), (18, 44.5, -5, 6.5, 20), (32, 44.5, 6, 6.0, 20), (46, 44.5, -5, 5.5, 19), (58, 44.5, 6, 5.0, 18),
+    (11, 57, -6, 11, 19), (25, 61, 6, 10.5, 19), (39, 59, -6, 9.5, 18), (52, 66, 6, 8.5, 17),
+]
 
 
 def beard(rng):
     out = []
+    z0 = 117.0
     for s in (1, -1):
-        for lst, lift, W in ((BEARD_A, 4.5, 14), (BEARD_B, 8.0, 13)):
-            for y0, ze, sw in lst:
-                ze += rng.uniform(0, 3)
-                ym = y0 * 0.9
-                ctrl = [(118, y0), (100, ym + 0.3 * sw), (0.5 * (100 + ze) - 4, ym - 0.4 * sw),
-                        (ze + 12, ym + 0.6 * sw), (ze, ym + 1.2 * sw)]
-                ymin = W / 2 + BEARD_GAP
-                ctrl = [(z, s * max(y, ymin)) for z, y in ctrl]
-                out.append(hair(ctrl, W, 7.0, lift, rng, tip_lift=1.5, wave=0.0, y_mode=True))
+        for k, (y0, ze, curl, lift, W) in enumerate(BEARD):
+            ze += rng.uniform(0, 3) if ze > 50 else 0.0
+            L = z0 - ze
+            fan = 0.1 * L                                 # leicht nach außen auffächernd
+            w = 2.2 * (1 if k % 2 else -1)
+            ctrl = [(z0, y0), (z0 - 0.3 * L, y0 + 0.3 * fan + w), (z0 - 0.62 * L, y0 + 0.65 * fan - w),
+                    (ze + 0.12 * L, y0 + fan + 0.3 * curl), (ze, y0 + fan + curl)]
+            ctrl = [(z, s * max(y, 0.5)) for z, y in ctrl]
+            out.append(hair(ctrl, W, 9.5, lift, rng, tip_lift=2.0, wave=0.0, y_mode=True))
     return out
 
 

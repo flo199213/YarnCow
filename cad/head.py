@@ -227,15 +227,19 @@ def _ellipsoid(c, axes, radii):
 def build_muzzle():
     man = muzzle_mesh()
     tools = []
-    for s in (-1, 1):                               # Nasenlöcher: tiefe Ovale, außen höher
-        p, n = muzzle_surface(s * 17.0, 132.5)
-        n = unit(n + np.array([0, 0, -0.15]))
-        l0 = unit(np.cross((0, 0, 1), n))
-        h0 = np.cross(n, l0)
-        a = math.radians(-22 * s)
-        l = l0 * math.cos(a) + h0 * math.sin(a)
-        h = np.cross(n, l)
-        tools.append(_ellipsoid(p - n * 1.2, (l, h, n), (6.0, 4.2, 6.5)))
+    for s in (-1, 1):                               # Nasenlöcher: kleine, tiefe Tropfen (wie im Bild)
+        p, n = muzzle_surface(s * 18.5, 134.0)
+        n = unit(n + np.array([0, 0, -0.1]))
+        l0 = unit(np.cross((0, 0, 1), n))            # waagrecht in der Maulfläche
+        h0 = np.cross(n, l0)                         # nach oben
+        a = math.radians(16.0)                       # oben leicht zur Mitte geneigt
+        dtip = s * l0 * math.sin(a) * np.sign(l0[1] if abs(l0[1]) > 1e-6 else 1) + h0 * math.cos(a)
+        tip_dir = unit(dtip)
+        cs = (m3.CrossSection.circle(4.0, 40) + m3.CrossSection.circle(2.9, 32).translate((0, 3.6))).hull()
+        hole = m3.Manifold.extrude(cs, 11.0).translate((0, -1.8, -10.0))   # Tiefe 10 mm, Rand 1 mm drüber
+        ex = unit(np.cross(tip_dir, n))
+        R = np.column_stack([ex, tip_dir, n])
+        tools.append(hole.transform(np.hstack([R, p[:, None]])))
     caps = []                                       # Lächeln: Rille aus Kugelketten
     pts = []
     for y, z in smile_path():
@@ -430,13 +434,17 @@ def _leaf_pts(n=60):
 
 
 def _ear_locks():
-    """Fächer aus schmalen, spitzen Haarsträhnen (Winkel 0 = nach außen, + = nach oben)."""
-    out = []
-    for k, ang in enumerate(np.linspace(-54, 44, 9)):
-        L = 46 + 16 * math.cos(math.radians(ang + 8)) ** 2 - (5 if k % 2 else 0)
-        out.append((float(ang), L, 16.0 if k % 2 else 17.0, 5.5, 9.0 * math.sin(math.radians(ang))))
-    out += [(-22, 44, 13, 4.5, -2), (10, 46, 13, 4.5, 4), (32, 38, 12, 4.0, 7)]
-    return out
+    """Breite, geschnitzte Locken (wie im Bild): oben über die Muschel nach außen und dann
+    nach unten hängend, an Spitze und Unterkante herabhängende Fransen.
+    (x0, y0, Winkel Start, Winkel Ende, Länge, Breite); Winkel 0 = nach außen, -90 = nach unten."""
+    return [(2, 16, 12, -10, 62, 16), (12, 19, 8, -16, 56, 15), (24, 18, 2, -22, 46, 14),
+            (6, -12, -30, -72, 40, 14), (16, -15, -38, -80, 40, 13), (27, -15, -46, -86, 38, 13),
+            (38, -12, -52, -90, 34, 12), (48, -8, -58, -94, 30, 12), (58, -3, -62, -98, 24, 11)]
+
+
+def _ear_lines():
+    """Feine Haarlinien in der Ohrmuschel (wie im Bild)."""
+    return [(8, 6, -4, -14, 34), (10, 1, -10, -24, 32), (12, -4, -18, -34, 28), (10, 10, 2, -8, 30)]
 
 
 EAR_LOCKS = _ear_locks()
@@ -449,21 +457,35 @@ def ear_local():
     leaf = m3.Manifold.extrude(CS(_leaf_pts()), EAR_T)
     locks = []
     rng = np.random.default_rng(5)
-    for k, (ang, L, W, T, v0) in enumerate(EAR_LOCKS):
-        a = math.radians(ang)
-        d = np.array([math.cos(a), math.sin(a)])
-        nrm = np.array([-d[1], d[0]])
+    for k, (x0, y0, a0, a1, L, W) in enumerate(EAR_LOCKS):
         P, Wl, Tl, N = [], [], [], []
-        for t, wf, tf, zc in ((0.0, 0.55, 0.6, EAR_T), (0.25, 1.0, 1.0, EAR_T), (0.55, 0.9, 1.0, EAR_T * 0.55),
-                              (0.78, 0.72, 0.85, 0.0), (0.92, 0.42, 0.6, 0.0), (1.0, 0.12, 0.35, 0.0)):
-            bend = 3.5 * math.sin(math.pi * t) * (1 if k % 2 else -1) - 6.0 * t * t * (1 if ang < 10 else 0.4)
-            q = np.array([4.0, v0]) + d * (L * t) + nrm * bend
-            P.append((q[0], q[1], zc))
-            Wl.append(W * wf); Tl.append(T * tf); N.append((0, 0, 1))
-        locks.append(tm2man(ribbon(P, N, Wl, Tl, grooves=3, gdepth=0.45, gspan=0.5, gwidth=0.11, k=24, step=1.2)))
+        q = np.array([x0, y0], float)
+        n_s = 14
+        for i in range(n_s + 1):
+            t = i / n_s
+            a = math.radians(a0 + (a1 - a0) * t ** 1.3)
+            if i:
+                q = q + np.array([math.cos(a), math.sin(a)]) * (L / n_s)
+            wf = (0.65 + 0.35 * min(1, t / 0.2)) * (1 - 0.9 * max(0.0, (t - 0.45) / 0.55) ** 1.2) + 0.05
+            tf = 1.0 - 0.55 * max(0.0, (t - 0.55) / 0.45)
+            zc = EAR_T * (1 - min(1.0, max(0.0, (t - 0.45) / 0.35)))     # Spitzen liegen auf dem Bett
+            P.append((q[0], q[1], zc)); Wl.append(W * wf); Tl.append(5.5 * tf); N.append((0, 0, 1))
+        locks.append(tm2man(ribbon(P, N, Wl, Tl, grooves=3, gdepth=0.3, gspan=0.45, gwidth=0.12, k=24,
+                                   expo=1.0, step=1.2)))
+    for x0, y0, a0, a1, L in _ear_lines():          # flache Haarlinien auf dem Blatt (Muschel)
+        P, Wl, Tl, N = [], [], [], []
+        q = np.array([x0, y0], float)
+        for i in range(9):
+            t = i / 8
+            a = math.radians(a0 + (a1 - a0) * t)
+            if i:
+                q = q + np.array([math.cos(a), math.sin(a)]) * (L / 8)
+            P.append((q[0], q[1], EAR_T - 0.6)); Wl.append(6.0 * (1 - 0.7 * t) + 0.5); Tl.append(1.8); N.append((0, 0, 1))
+        locks.append(tm2man(ribbon(P, N, Wl, Tl, grooves=2, gdepth=0.45, gspan=0.45, gwidth=0.14, k=18,
+                                   expo=0.7, step=1.2)))
     ear = union([leaf] + locks)
     ear = ear ^ m3.Manifold.cube([300, 300, 50]).translate([-150, -150, 0])      # flache Rückseite
-    cup = m3.Manifold.sphere(1.0, 48).scale((17, 9.5, 3.2)).translate((26, 0, EAR_T + 3.6))
+    cup = m3.Manifold.sphere(1.0, 48).scale((19, 10.5, 4.2)).translate((27, 1, EAR_T + 3.4))
     ear = ear - cup
     r = 3.2
     peg = m3.Manifold.extrude(CS([(0, 0.0), (r, r), (0, 2 * r), (-r, r)]), 13.0)
@@ -480,7 +502,7 @@ def build_ears():
                   [u[1], v[1], w[1], root[1] - w[1] * EAR_T],
                   [u[2], v[2], w[2], root[2] - w[2] * EAR_T]])
     from .mesh import printable_fill, printable_carve
-    left = printable_carve(printable_fill(ear_local(), 0.0, 0.2), 0.0, report=False).transform(M)
+    left = largest_component(printable_carve(printable_fill(ear_local(), 0.0, 0.2), 0.0, report=False)).transform(M)
     right = left.mirror((0, 1, 0))
     mir = np.array([1, -1, 1])
     return {"ohr_links": (left, w, u), "ohr_rechts": (right, w * mir, u * mir)}
@@ -563,7 +585,7 @@ def build_head(body_parts):
     head = subtract(head, [env, back, bed])
     print(f"   Fügeweg ({time.time()-t0:.1f}s, {_mem()})")
     from .mesh import printable_fill
-    keep = union([tf_man(union(cuts)), env, back])
+    keep = union([tf_man(union(cuts + [muzzle_mesh(MUZZLE_TOL)])), env, back])   # Maul selbst immer frei
     head = printable_fill(head, HEAD_Z0, 0.2, keep_out=keep)
     head = subtract(head, [keep])
     from .mesh import printable_carve
