@@ -277,14 +277,14 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   79.4,
-   145.9,
-   202.4
+   79.3,
+   147.9,
+   204.4
   ],
-  "ueberhang_mm2": 1069.9,
-  "groesste_stelle_mm2": 59.3,
-  "bruecken_mm2": 3128.7,
-  "volumen_cm3": 1247.6,
+  "ueberhang_mm2": 1234.1,
+  "groesste_stelle_mm2": 58.4,
+  "bruecken_mm2": 3187.4,
+  "volumen_cm3": 1256.8,
   "beschreibung": "Kopf mit Fell, wird senkrecht von oben auf die Schwalbenschwänze der Frontplatte geschoben"
  },
  {
@@ -293,14 +293,14 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   58.4,
-   76.7,
+   61.1,
+   76.2,
    44.6
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 5.1,
-  "volumen_cm3": 103.1,
+  "bruecken_mm2": 8.2,
+  "volumen_cm3": 112.6,
   "beschreibung": "Maul (abnehmbar): Nasenlöcher, Lächeln, Fadenloch, verdeckte Spirale"
  },
  {
@@ -341,14 +341,14 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   11.0,
-   11.0,
-   16.5
+   10.0,
+   10.0,
+   15.8
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 11.0,
-  "volumen_cm3": 0.8,
+  "bruecken_mm2": 10.0,
+  "volumen_cm3": 0.6,
   "beschreibung": "Auge, eingepresst"
  },
  {
@@ -357,14 +357,14 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   11.0,
-   11.0,
-   16.5
+   10.0,
+   10.0,
+   15.8
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 11.0,
-  "volumen_cm3": 0.8,
+  "bruecken_mm2": 10.0,
+  "volumen_cm3": 0.6,
   "beschreibung": "Auge, eingepresst"
  },
  {
@@ -373,14 +373,14 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   79.7,
-   83.2,
+   56.6,
+   67.1,
    9.2
   ],
-  "ueberhang_mm2": 346.2,
-  "groesste_stelle_mm2": 75.3,
-  "bruecken_mm2": 274.0,
-  "volumen_cm3": 16.1,
+  "ueberhang_mm2": 235.6,
+  "groesste_stelle_mm2": 87.0,
+  "bruecken_mm2": 193.0,
+  "volumen_cm3": 10.2,
   "beschreibung": "Ohr, flach gedruckt, von außen eingesteckt"
  },
  {
@@ -389,14 +389,14 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   81.8,
-   73.4,
+   67.7,
+   56.5,
    9.2
   ],
-  "ueberhang_mm2": 346.2,
-  "groesste_stelle_mm2": 75.3,
-  "bruecken_mm2": 274.0,
-  "volumen_cm3": 16.1,
+  "ueberhang_mm2": 235.6,
+  "groesste_stelle_mm2": 87.0,
+  "bruecken_mm2": 193.0,
+  "volumen_cm3": 10.2,
   "beschreibung": "Ohr, flach gedruckt, von außen eingesteckt"
  },
  {

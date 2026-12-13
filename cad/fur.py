@@ -54,55 +54,79 @@ def hair(ctrl, W, T, lift, rng, tip_lift=0.0, wave=0.0, n=18, sink=1.2, y_mode=F
         return ribbon(P, N, w, th, grooves=2, gdepth=0.45, gspan=0.5, gwidth=0.12, k=18, expo=0.7,
                       back=Bk, step=1.9)
     # geschnitzte Locke: kräftig gewölbt, zwei flache Linien (Maserung) statt vieler Rillen
-    return ribbon(P, N, w, th, grooves=2, gdepth=0.2, gspan=0.34, gwidth=0.16, k=24, expo=1.0,
+    return ribbon(P, N, w, th, grooves=GROOVES, gdepth=GDEPTH, gspan=0.55, gwidth=0.08, k=32, expo=0.6,
                   back=Bk, step=1.9)
+
+
+GROOVES, GDEPTH = 4, 0.28
 
 
 # ------------------------------------------------------------------ Stirnschopf
 PART = 3.0     # Scheitel leicht zur rechten Kopfseite versetzt (wie im Bild)
 
-# (p0, z0, pe, ze, curl, lift, W): Start am Scheitel, Ende (Spitze) seitlich unten
-FRINGE_BACK = [(4, 232, 74, 186, 10, 6, 22), (9, 231, 94, 190, 10, 5.5, 22), (15, 228, 116, 188, 8, 5, 21)]
-FRINGE_MID = [(2, 231, 44, 181, 12, 10, 21), (6, 230, 62, 179, 12, 9.5, 21), (10, 228, 84, 175, 10, 8.5, 20)]
-FRINGE_FRONT = [(0.5, 229, 20, 166, 6, 14, 20), (3, 228, 36, 182, 10, 12, 20), (6, 227, 58, 175, 12, 12.5, 19)]
+def phi_proj(z, y, lift):
+    """phi, bei dem eine Strähne mit Abstand lift in der Frontansicht bei Breite y liegt."""
+    sgn = 1.0 if y >= 0 else -1.0
+    lo, hi = 0.0, 90.0
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if (core_pt(z, m) + core_normal(z, m) * lift)[1] < abs(y):
+            lo = m
+        else:
+            hi = m
+    return sgn * (lo + hi) / 2
+
+
+# Schopf nach Referenz (aus Bildkoordinaten übertragen): kein Mittelscheitel, sondern zur
+# rechten Kopfseite (-y) gekämmt; breite C-Locken, deren Spitzen auf Augenhöhe nach links unten
+# einhaken.  (Lage, [(z, y Ansicht)], Breite, lift, Spitzenhub); Lage 0 unten ... 2 oben.
+FRINGE = [
+    (0, [(231, 18), (222, 40), (205, 52), (188, 58), (172, 56), (162, 50)], 20, 5.0, 3.0),
+    (0, [(231, -4), (222, -28), (205, -42), (188, -48), (172, -46), (163, -40)], 20, 5.0, 3.0),
+    (0, [(232, 10), (229, 28), (223, 44), (214, 56)], 16, 5.5, 6.0),        # Schwung nach außen
+    (0, [(232, 0), (226, -16), (215, -30), (200, -38), (185, -36), (176, -27)], 19, 6.0, 3.0),
+    (1, [(231, 15), (222, 37), (196, 51), (176, 56), (161, 51)], 19, 9.0, 3.0),
+    (1, [(231, 11), (222, 30), (196, 40), (178, 44), (165, 38)], 19, 9.5, 3.0),
+    (1, [(230, -2), (224, -12), (203, -25), (188, -29), (179, -18)], 19, 8.0, 3.0),
+    (1, [(214, 10), (196, 7), (180, 4), (170, -3), (164, -11)], 17, 11.0, 2.5),   # zwischen den Augen
+    (2, [(232, 7), (226, 23), (201, 30), (183, 25), (172, 14)], 20, 13.0, 3.0),
+    (2, [(232, 3), (227, 16), (206, 8), (189, 3), (177, -2), (171, -12)], 21, 14.0, 3.0),
+]
+
 
 def fringe(rng):
     out = []
-    for s in (1, -1):
-        for lst, sink in ((FRINGE_BACK, 1.2), (FRINGE_MID, 0.6), (FRINGE_FRONT, 0.2)):
-            for p0, z0, pe, ze, curl, lift, W in lst:
-                dp = pe - p0
-                p0s, j = PART + s * p0, rng.uniform(-2, 2)
-                ze = ze + rng.uniform(-2, 2)
-                ctrl = [(z0, p0s), (z0 - 4, PART + s * (p0 + 0.25 * dp)),
-                        (0.5 * (z0 + ze) + 10, PART + s * (p0 + 0.75 * dp) + j),
-                        (ze + 13, PART + s * (pe - 0.02 * dp)), (ze, PART + s * (pe + curl))]
-                out.append(hair(ctrl, W, 10.0, lift, rng, tip_lift=3.0, wave=4.0, sink=sink))
+    for i, (lay, pts, W, lift, tl) in enumerate(sorted(FRINGE, key=lambda f: f[0])):
+        lift += 1.5 * (-1) ** i
+        ctrl = [(z, phi_proj(z, y + rng.uniform(-1.0, 1.0) * (k > 1), lift)) for k, (z, y) in enumerate(pts)]
+        out.append(hair(ctrl, W, 13.0, lift, rng, tip_lift=tl, wave=1.5, sink=(1.2, 0.6, 0.2)[lay],
+                        pointed=0.7))
     return out
 
 
 def crown(rng):
     """Kleine aufstehende Locken oben auf dem Kopf (wie im Bild), steigend -> druckbar."""
     out = []
-    for k, (phi, z0, dirn) in enumerate(((-20, 226, -1), (8, 229, 1), (35, 224, 1), (-48, 220, -1),
-                                         (60, 217, 1), (150, 224, 1), (-150, 224, -1))):
+    for k, (phi, z0, dirn, sc) in enumerate(((-4, 229, -1, 1.1), (-30, 225, -1, 0.9), (-52, 219, -1, 0.85),
+                                             (22, 228, 1, 1.0), (150, 224, 1, 1.0), (-150, 224, -1, 1.0))):
         p0 = core_pt(z0, phi)
         n0 = core_normal(z0, phi)
         side = np.array([-math.sin(math.radians(phi)), math.cos(math.radians(phi)), 0.0]) * dirn
-        P = [p0 - n0 * 2.0, p0 + n0 * 3.0 + [0, 0, 3.5], p0 + n0 * 6.5 + [0, 0, 7.5] + side * 2.5,
-             p0 + n0 * 8.0 + [0, 0, 9.5] + side * 6.0, p0 + n0 * 7.5 + [0, 0, 9.0] + side * 9.0]
+        P = [p0 - n0 * 2.0, p0 + (n0 * 3.0 + [0, 0, 3.5]) * sc, p0 + (n0 * 6.5 + [0, 0, 7.5] + side * 2.5) * sc,
+             p0 + (n0 * 8.0 + [0, 0, 9.5] + side * 6.0) * sc, p0 + (n0 * 7.5 + [0, 0, 9.0] + side * 9.0) * sc]
         N = [n0, n0, unit_(n0 + [0, 0, 0.5]), unit_(side + [0, 0, 1.0]), side]
-        out.append(ribbon(P, N, [8, 11, 10, 6, 1.6], [4.5, 6.0, 5.5, 4.0, 1.4], grooves=2, gdepth=0.4,
-                          gspan=0.5, gwidth=0.1, k=24, expo=0.7))
+        out.append(ribbon(P, N, np.array([9, 13, 12, 8, 2.0]) * sc, np.array([5.0, 6.5, 6.0, 4.5, 1.5]) * sc ** 0.5,
+                          grooves=3, gdepth=0.3, gspan=0.5, gwidth=0.09, k=24, expo=0.7))
     return out
 
 
 def face_hair(rng):
-    """Kurzes Gesichtshaar: feine Rillen von der Stirn über die Augenpartie zum Maul."""
+    """Kurze Locken zwischen Schopf und Maul, die zur Seite ausschwingen (unter dem Schopf)."""
     out = []
-    for p in (-22, -8, 8, 22):                # wenige breite, flache Striche (Holzmaserung)
-        out.append(hair([(172, p), (162, p * 1.1), (150, p * 1.25)], 11.0, 1.4, 0.0, rng,
-                        sink=0.4, pointed=0.7))
+    for s in (1, -1):
+        out.append(hair([(178, s * 6), (168, s * 14), (159, s * 28)], 16.0, 5.0, 2.5, rng, sink=0.6, pointed=0.7))
+        out.append(hair([(168, s * 18), (160, s * 22), (152, s * 30)], 13.0, 5.0, 2.0, rng, sink=0.6, pointed=0.7))
+        out.append(hair([(157, s * 40), (147, s * 46), (134, s * 50)], 13.0, 5.0, 2.5, rng, sink=0.6, pointed=0.7))
     return out
 
 

@@ -113,16 +113,17 @@ def sweep(man, direction, length, step=1.0, jitter=0.2, back=0.0):
 
 
 # ------------------------------------------------------------------ Maul
-MZ = 128.0              # Höhe Maulmitte
+MZ = 130.5              # Höhe Maulmitte
 MX0 = 222.0             # Rückseite Maul (steckt in der Tasche)
 MB_BOT = 107.0          # Unterkante Maul
-SMILE_Z = 116.5         # tiefster Punkt des Lächelns = Fadenloch
+SMILE_Z = 118.5         # tiefster Punkt des Lächelns = Fadenloch
 MUZZLE_TOL = 0.20       # Steckpassung (abnehmbar)
 
 
 _MSEC = np.array([  # dx, Breite, Höhe, Exponent  (hinten oben 45°, PCHIP -> kein Überschwingen)
-    [0.0, 66, 30, 2.9], [7.5, 74, 36, 2.9], [15.0, 79, 42, 2.8], [24.0, 80, 42, 2.8],
-    [31.0, 77, 40.5, 2.7], [36.0, 71, 37, 2.6]])
+    [0.0, 64, 35, 2.9], [7.5, 72, 41, 2.9], [15.0, 77, 46.5, 2.8], [24.0, 78, 47, 2.8],
+    [31.0, 75, 45, 2.7], [36.0, 69, 41.5, 2.5]])
+M_H = 47.0
 M_DOME0, M_LEN = 36.0, 44.6
 
 
@@ -136,13 +137,13 @@ def muzzle_profile(dx, off=0.0, pocket=False):
     else:
         t = min(1.0, (dx - M_DOME0) / (M_LEN - M_DOME0))
         f = math.sqrt(max(0.0, 1 - t * t))
-        w, h, n = 71 * f, 37 * f, 2.6 - 0.5 * t
+        w, h, n = 69 * f, 41.5 * f, 2.5 - 0.4 * t
     if pocket:                          # Taschendecke steigt überall mit > 45° (kein Flachdach)
         h = max(h, 30.0 + 1.1 * dx)
         if dx > 15.0:
-            w, n = max(w, 79.0), 2.8
+            w, n = max(w, 78.0), 2.8
         return w + 2 * off, h + 2 * off, MB_BOT + h / 2, n
-    zc = MB_BOT + h / 2 if dx <= 24 else MZ - 0.15 - (42 - h) * 0.04
+    zc = MB_BOT + h / 2 if dx <= 24 else MZ - 0.15 - (M_H - h) * 0.04
     return w + 2 * off, h + 2 * off, zc, n
 
 
@@ -207,7 +208,7 @@ def muzzle_surface(y, z):
 
 def smile_path():
     ys = [-22.5, -21.6, -19.5, -14, -7, 0, 7, 14, 19.5, 21.6, 22.5]
-    zs = [121.6, 119.6, 118.2, 117.1, 116.6, SMILE_Z, 116.6, 117.1, 118.2, 119.6, 121.6]
+    zs = [SMILE_Z + d for d in (6.0, 4.0, 2.4, 1.0, 0.25, 0.0, 0.25, 1.0, 2.4, 4.0, 6.0)]
     return list(zip(ys, zs))
 
 
@@ -228,7 +229,7 @@ def build_muzzle():
     man = muzzle_mesh()
     tools = []
     for s in (-1, 1):                               # Nasenlöcher: kleine, tiefe Tropfen (wie im Bild)
-        p, n = muzzle_surface(s * 18.5, 134.0)
+        p, n = muzzle_surface(s * 18.0, 140.0)
         n = unit(n + np.array([0, 0, -0.1]))
         l0 = unit(np.cross((0, 0, 1), n))            # waagrecht in der Maulfläche
         h0 = np.cross(n, l0)                         # nach oben
@@ -257,7 +258,7 @@ def build_muzzle():
                                             m3.Manifold.sphere(rad[i + 1], 16).translate(tuple(dense[i + 1]))]))
     tools.append(union(caps))
     for s in (-1, 1):                               # Grübchen
-        p, n = muzzle_surface(s * 23.6, 123.0)
+        p, n = muzzle_surface(s * 24.0, SMILE_Z + 6.8)
         tools.append(m3.Manifold.sphere(1.8, 24).translate(tuple(p - n * 0.6)))
     front, _ = muzzle_surface(0, SMILE_Z)
     tools.append(thread_muzzle_cuts(front[0]))
@@ -327,8 +328,8 @@ def thread_muzzle_cuts(x_front):
 
 
 # ------------------------------------------------------------------ Augen
-EYE_D = 11.0
-EYE_Y, EYE_Z = 28.0, 165.0
+EYE_D = 10.0
+EYE_Y, EYE_Z = 35.0, 161.0
 
 
 def eye_solid():
@@ -410,14 +411,14 @@ def build_horn(s):
 
 
 # ------------------------------------------------------------------ Ohren
-EAR_ROOT = np.array([204.0, 46.0, 156.0])   # linkes Ohr, Kopf-lokal
-EAR_LEN = 62.0          # Blatt (ohne Haarspitzen)
-EAR_H = 46.0
+EAR_ROOT = np.array([204.0, 46.0, 160.0])   # linkes Ohr, Kopf-lokal
+EAR_LEN = 50.0          # Blatt (ohne Haarspitzen)
+EAR_H = 38.0
 EAR_T = 3.2             # Blattstärke; Strähnen liegen darauf (gesamt ~6.5)
 
 
 def ear_frame():
-    u = unit((0.45, 1.0, -0.30))                         # nach außen, vorne (Kopfdrehung!), hängend
+    u = unit((0.45, 1.0, -0.38))                         # nach außen, vorne (Kopfdrehung!), hängend
     v = unit(np.array([0, 0, 1.0]) - u * u[2])
     w = unit(np.cross(u, v))                              # Vorderseite (x>0)
     return EAR_ROOT, u, v, w
@@ -437,14 +438,14 @@ def _ear_locks():
     """Breite, geschnitzte Locken (wie im Bild): oben über die Muschel nach außen und dann
     nach unten hängend, an Spitze und Unterkante herabhängende Fransen.
     (x0, y0, Winkel Start, Winkel Ende, Länge, Breite); Winkel 0 = nach außen, -90 = nach unten."""
-    return [(2, 16, 12, -10, 62, 16), (12, 19, 8, -16, 56, 15), (24, 18, 2, -22, 46, 14),
-            (6, -12, -30, -72, 40, 14), (16, -15, -38, -80, 40, 13), (27, -15, -46, -86, 38, 13),
-            (38, -12, -52, -90, 34, 12), (48, -8, -58, -94, 30, 12), (58, -3, -62, -98, 24, 11)]
+    return [(2, 14, 10, -14, 50, 15), (12, 17, 2, -34, 44, 14), (24, 16, -12, -62, 36, 13),
+            (6, -11, -78, -102, 17, 12), (15, -14, -72, -96, 17, 12), (25, -15, -64, -88, 16, 12),
+            (34, -13, -52, -76, 15, 11), (42, -8, -38, -62, 14, 11)]
 
 
 def _ear_lines():
     """Feine Haarlinien in der Ohrmuschel (wie im Bild)."""
-    return [(8, 6, -4, -14, 34), (10, 1, -10, -24, 32), (12, -4, -18, -34, 28), (10, 10, 2, -8, 30)]
+    return [(8, 5, -4, -16, 30), (10, 0, -12, -28, 26), (12, -5, -22, -40, 22), (10, 9, 2, -10, 28)]
 
 
 EAR_LOCKS = _ear_locks()
@@ -485,7 +486,7 @@ def ear_local():
                                    expo=0.7, step=1.2)))
     ear = union([leaf] + locks)
     ear = ear ^ m3.Manifold.cube([300, 300, 50]).translate([-150, -150, 0])      # flache Rückseite
-    cup = m3.Manifold.sphere(1.0, 48).scale((19, 10.5, 4.2)).translate((27, 1, EAR_T + 3.4))
+    cup = m3.Manifold.sphere(1.0, 48).scale((17, 11, 4.8)).translate((23, -0.5, EAR_T + 3.2))
     ear = ear - cup
     r = 3.2
     peg = m3.Manifold.extrude(CS([(0, 0.0), (r, r), (0, 2 * r), (-r, r)]), 13.0)

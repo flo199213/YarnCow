@@ -14,7 +14,7 @@ Bildabgleich: `docs/vergleich/` (Gegenüberstellung und Checkliste).
 ## Eckdaten
 
 - **Innenraum für die Wolle:** Ø 116–140 mm (Fassform) × 160 mm (Vorgabe Ø 110 × 160)
-- **Gesamtmaß:** ca. 338 × 205 × 262 mm (L × B × H, mit Hörnern, Ohren und Schwanz)
+- **Gesamtmaß:** ca. 333 × 195 × 262 mm (L × B × H, mit Hörnern, Ohren und Schwanz)
 - **Material:** PLA, Düse 0,4 mm, Schicht 0,2 mm
 - **Alle Teile:** passen auf 300 × 300 mm und drucken **ohne Support**.
   Die 3MF-Dateien liegen bereits in Druckausrichtung.
@@ -53,12 +53,12 @@ Bildabgleich: `docs/vergleich/` (Gegenüberstellung und Checkliste).
 | ring_1 … 5 | 5 | Holzbraun | bis 144 × 156 × 16 | flach, größere Seite aufs Bett |
 | bein_1 … 4 | 4 | Holzbraun | 45 × 46 × 42 | Hüfte oben |
 | huf_1 … 4 | 4 | Dunkelbraun | 45 × 47 × 26 | Sohle aufs Bett |
-| kopf | 1 | Holzbraun | 78 × 145 × 202 | aufrecht. Empfehlung: 3 Wände, 10 % Gyroid, Naht „zufällig“ |
-| ohr_links / ohr_rechts | 2 | Holzbraun | 94 × 78 × 9 | flach, Innenseite oben |
+| kopf | 1 | Holzbraun | 79 × 148 × 204 | aufrecht. Empfehlung: 3 Wände, 10 % Gyroid, Naht „zufällig“ |
+| ohr_links / ohr_rechts | 2 | Holzbraun | 67 × 57 × 9 | flach, Innenseite oben |
 | schwanz | 1 | Holzbraun | 59 × 73 × 110 | aufrecht, Büschel unten |
-| maul | 1 | Hellbeige | 58 × 77 × 45 | Rückseite aufs Bett |
+| maul | 1 | Hellbeige | 61 × 76 × 45 | Rückseite aufs Bett |
 | horn_links / horn_rechts | 2 | Hellbeige | 55 × 53 × 80 | stehend, Wurzel aufs Bett |
-| auge_links / auge_rechts | 2 | Schwarz | 11 × 11 × 17 | Zapfen aufs Bett |
+| auge_links / auge_rechts | 2 | Schwarz | 10 × 10 × 16 | Zapfen aufs Bett |
 
 Allgemein reichen 3 Wände und 15 % Infill. Ringe und Platten profitieren von 4 Wänden.
 Kopf, Ohren und Schwanz enthalten bereits angeformte 45°-Stützkeile unter den Strähnenspitzen
