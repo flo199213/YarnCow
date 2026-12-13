@@ -33,7 +33,8 @@ def resample(P, N, W, T, step=1.6):
     return Pn, Nn, pch(W), pch(T)
 
 
-def ribbon(P, N, W, T, grooves=2, gdepth=0.28, inner=0.30, k=20, step=1.6, resample_pts=True, expo=0.6, back=None):
+def ribbon(P, N, W, T, grooves=2, gdepth=0.28, inner=0.30, k=20, step=1.6, resample_pts=True, expo=0.6, back=None,
+           gspan=0.45, gwidth=0.13):
     if back is not None:
         Bk = np.asarray(back, float)
         if resample_pts:
@@ -53,8 +54,8 @@ def ribbon(P, N, W, T, grooves=2, gdepth=0.28, inner=0.30, k=20, step=1.6, resam
     u = np.cos(th)
     s = np.sin(th)
     if grooves:
-        ug = np.linspace(-0.45, 0.45, grooves) if grooves > 1 else np.array([0.0])
-        g = np.exp(-((u[:, None] - ug[None, :]) / 0.13) ** 2).sum(1)
+        ug = np.linspace(-gspan, gspan, grooves) if grooves > 1 else np.array([0.0])
+        g = np.exp(-((u[:, None] - ug[None, :]) / gwidth) ** 2).sum(1)
     else:
         g = np.zeros_like(u)
     v = np.where(s >= 0, np.abs(s) ** expo * (1 - gdepth * g), -inner * np.abs(s) ** 0.6)

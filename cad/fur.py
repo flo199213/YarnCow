@@ -1,58 +1,83 @@
-"""Fell des Kopfes nach Referenzbild (große Kuh): dicke, S-förmig gewellte Bandsträhnen.
-Gruppen: Stirnschopf in 3 Lagen (vom Scheitel nach vorne über die Stirn, Spitzen knapp über den
-Augen), kurzes Gesichtshaar (flache Rillen zwischen Schopf und Maul), Wangensträhnen neben dem Maul,
-Seitensträhnen (unten ausgestellt), Bart unter dem Maul (Mitte frei für den Fadenschlitz),
-Scheitelwirbel.  Wegpunkte: (z, phi, lift, breite, dicke) auf dem Kern (headcore)."""
+"""Fell des Kopfes nach Referenzbild (große Kuh): geschnitzt wirkende Haarsträhnen.
+
+Jede Strähne (hair) ist ein schmales Band mit mehreren feinen Rillen, S-förmigem Schwung,
+Volumen in der Mitte und spitz auslaufendem, leicht abstehendem Ende.  Gruppen:
+- Stirnschopf mit Mittelscheitel: drei Lagen, die vom Scheitel nach außen und unten fallen,
+  die vorderen Spitzen hängen bis an die Augen (zwischen den Augen tiefer)
+- kurzes Gesichtshaar zwischen Schopf und Maul, Scheitelwirbel
+- Wangensträhnen neben dem Maul und lange Seitensträhnen, die das Gesicht einrahmen und unten
+  nach außen ausschwingen
+- welliger Bart unter dem Maul (Mitte frei für den Fadenschlitz)
+Koordinaten: (z, phi) auf dem Kern (headcore), phi = 0 vorne, + = linke Kopfseite."""
 import math
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
-from .headcore import core_pt, core_normal, phi_for_y, XC, CORE_Z1, HEAD_Z0
+from .headcore import core_pt, core_normal, phi_for_y, CORE_Z1
 from .ribbon import ribbon
 
 
-def lock_from_wps(wps, grooves=None):
-    P, N, W, T, Bk = [], [], [], [], []
-    for z, phi, lift, w, t in wps:
-        Bk.append(max(lift + 1.8, 0.6))
-        n = core_normal(z, phi)
-        P.append(core_pt(z, phi) + n * lift)
-        N.append(n)
-        W.append(w)
-        T.append(t)
-    if grooves is None:
-        grooves = 2 if max(W) >= 14 else 1
-    return ribbon(P, N, W, T, grooves=grooves, gdepth=0.36, expo=0.8, back=Bk)
+def _sm(t):
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * (3 - 2 * t)
 
 
-def _wave(rng, n, amp):
+def unit_(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+def hair(ctrl, W, T, lift, rng, tip_lift=0.0, wave=0.0, n=18, sink=1.2, y_mode=False, pointed=0.9):
+    """ctrl: [(z, phi)] (y_mode: [(z, y)]) Stützpunkte der Mittellinie auf dem Kern.
+    W/T: Breite/Dicke in der Mitte, lift: Abstand der Strähne vom Kern (Volumen),
+    tip_lift: Abheben der Spitze, wave: seitlicher S-Schwung (Grad bzw. mm)."""
+    c = np.asarray(ctrl, float)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
+    d /= d[-1]
+    t = np.linspace(0, 1, n)
+    zs = PchipInterpolator(d, c[:, 0])(t)
+    qs = PchipInterpolator(d, c[:, 1])(t)
     ph = rng.uniform(0, 2 * math.pi)
-    return [amp * math.sin(ph + i * 1.25) for i in range(n)]
+    qs = qs + wave * np.sin(2 * math.pi * 1.1 * t + ph) * np.sin(math.pi * t) ** 0.7
+    lf = (-sink * (1 - _sm(t / 0.12)) + lift * _sm(t / 0.28) * (1 - 0.5 * _sm((t - 0.72) / 0.28))
+          + tip_lift * _sm((t - 0.55) / 0.45))
+    w = W * (0.6 + 0.4 * _sm(t / 0.2)) * (1 - pointed * _sm((t - 0.5) / 0.5) ** 1.2) + 0.7
+    th = T * (0.75 + 0.25 * _sm(t / 0.2)) * (1 - 0.6 * _sm((t - 0.6) / 0.4)) + 0.9
+    P, N, Bk = [], [], []
+    for z, q, l in zip(zs, qs, lf):
+        phi = phi_for_y(z, q) if y_mode else q
+        nn = core_normal(z, phi)
+        P.append(core_pt(z, phi) + nn * l)
+        N.append(nn)
+        Bk.append(max(l + 1.8, 0.6))
+    g = 3 if W >= 12 else 2
+    return ribbon(P, N, w, th, grooves=g, gdepth=0.45, gspan=0.52, gwidth=0.11, k=22, expo=0.7,
+                  back=Bk, step=1.9)
 
 
-def fringe_lock(s, p0, pt, zt, curl, L, rng, wide=1.0):
-    w = _wave(rng, 4, 9.0)
-    j = rng.uniform(-1.5, 1.5)
-    return lock_from_wps([
-        (CORE_Z1 - 1.5, s * p0 * 0.5, -1.0, 8 * wide, 3.5),
-        (226, s * (p0 + 1), 0.45 * L, 15 * wide, 6.0),
-        (214, s * (p0 + 0.2 * (pt - p0)) + w[0], 0.85 * L, 20 * wide, 8.0),
-        (200, s * (p0 + 0.5 * (pt - p0)) + w[1], L, 21 * wide, 8.5),
-        (zt + 15, s * (p0 + 0.8 * (pt - p0)) + w[2] + j, 0.95 * L, 19 * wide, 8.0),
-        (zt + 6, s * (pt + 0.4 * curl) + j, 0.85 * L, 12 * wide, 6.0),
-        (zt, s * (pt + 1.6 * curl) + j, 0.25 * L, 2.6, 2.0),
-    ])
+# ------------------------------------------------------------------ Stirnschopf
+PART = 3.0     # Scheitel leicht zur rechten Kopfseite versetzt (wie im Bild)
 
+# (p0, z0, pe, ze, curl, lift, W): Start am Scheitel, Ende (Spitze) seitlich unten
+FRINGE_BACK = [(4, 232, 74, 186, 10, 6, 16), (8, 231, 92, 190, 10, 5.5, 16), (12, 229, 108, 186, 8, 5, 15),
+               (16, 227, 122, 190, 6, 4.5, 15)]
+FRINGE_MID = [(2, 231, 40, 176, 12, 10, 15), (5, 230, 58, 179, 12, 9.5, 15), (8, 229, 74, 177, 10, 9, 14),
+              (11, 228, 88, 174, 8, 8, 14)]
+FRINGE_FRONT = [(0.5, 229, 20, 166, 10, 14, 14), (2, 228, 34, 171, 12, 13.5, 14), (4, 227, 50, 174, 12, 13, 14),
+                (6, 226, 64, 176, 12, 12, 14)]
 
 def fringe(rng):
     out = []
-    lay_a = [(48, 78, 188, 6, 5.0), (60, 92, 192, 5, 4.5), (74, 108, 194, 5, 4.0), (90, 124, 196, 4, 3.5),
-             (108, 140, 198, 4, 3.0)]
-    lay_b = [(8, 14, 184, 3, 7.5), (17, 30, 182, 5, 7.0), (28, 45, 184, 5, 4.5), (40, 64, 174, 6, 4.5)]
-    lay_c = [(3, 7, 176, -5, 11.0), (12, 22, 175, 4, 10.0), (22, 36, 183, 5, 5.0), (33, 62, 168, 6, 5.5)]
     for s in (1, -1):
-        for lst in (lay_a, lay_b, lay_c):
-            for p0, pt, zt, c, L in lst:
-                out.append(fringe_lock(s, p0, pt, zt + rng.uniform(-1.5, 1.5), c, L, rng))
+        for lst, sink in ((FRINGE_BACK, 1.2), (FRINGE_MID, 0.6), (FRINGE_FRONT, 0.2)):
+            for p0, z0, pe, ze, curl, lift, W in lst:
+                dp = pe - p0
+                p0s, j = PART + s * p0, rng.uniform(-2, 2)
+                ze = ze + rng.uniform(-2, 2)
+                ctrl = [(z0, p0s), (z0 - 4, PART + s * (p0 + 0.25 * dp)),
+                        (0.5 * (z0 + ze) + 10, PART + s * (p0 + 0.75 * dp) + j),
+                        (ze + 13, PART + s * (pe - 0.02 * dp)), (ze, PART + s * (pe + curl))]
+                out.append(hair(ctrl, W, 8.0, lift, rng, tip_lift=2.5, wave=4.0, sink=sink))
     return out
 
 
@@ -67,88 +92,74 @@ def crown(rng):
         P = [p0 - n0 * 2.0, p0 + n0 * 3.0 + [0, 0, 3.5], p0 + n0 * 6.5 + [0, 0, 7.5] + side * 2.5,
              p0 + n0 * 8.0 + [0, 0, 9.5] + side * 6.0, p0 + n0 * 7.5 + [0, 0, 9.0] + side * 9.0]
         N = [n0, n0, unit_(n0 + [0, 0, 0.5]), unit_(side + [0, 0, 1.0]), side]
-        out.append(ribbon(P, N, [8, 12, 11, 7, 2.2], [4.5, 6.0, 5.5, 4.0, 1.6], grooves=1, gdepth=0.3, expo=0.8))
+        out.append(ribbon(P, N, [8, 11, 10, 6, 1.6], [4.5, 6.0, 5.5, 4.0, 1.4], grooves=2, gdepth=0.4,
+                          gspan=0.5, gwidth=0.1, k=24, expo=0.7))
     return out
-
-
-def unit_(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
 
 
 def face_hair(rng):
-    """Kurzes Gesichtshaar: flache Rillen von der Stirn über die Augenpartie zum Maul."""
+    """Kurzes Gesichtshaar: feine Rillen von der Stirn über die Augenpartie zum Maul."""
     out = []
-    for p in np.arange(-30, 31, 6.0):
+    for p in np.arange(-30, 31, 5.0):
         if 33 <= abs(p) <= 60:
             continue
-        z0 = 178 - 0.08 * abs(p) ** 1.3
-        out.append(lock_from_wps([(z0, p, -0.6, 3, 1.4), (z0 - 8, p * 1.08, 0.2, 6.5, 1.8),
-                                  (z0 - 18, p * 1.18, 0.2, 6.5, 1.8), (150, p * 1.3, -0.6, 2.5, 1.2)], grooves=1))
+        z0 = 176 - 0.08 * abs(p) ** 1.3
+        out.append(hair([(z0, p), (z0 - 12, p * 1.1), (150, p * 1.3)], 5.0, 1.6, 0.3, rng,
+                        sink=0.6, pointed=0.6))
     for s in (1, -1):                         # Bogen unter und neben den Augen
-        for k, (a0, a1, z0, z1) in enumerate(((36, 52, 157, 154), (52, 62, 172, 152), (56, 66, 178, 150))):
-            out.append(lock_from_wps([(z0, s * a0, -0.6, 3, 1.4), ((z0 + z1) / 2, s * (a0 + a1) / 2, 0.3, 6.5, 2.0),
-                                      (z1, s * a1, -0.6, 2.5, 1.2)], grooves=1))
+        for a0, a1, z0, z1 in ((36, 52, 157, 153), (52, 62, 172, 152), (56, 66, 178, 150)):
+            out.append(hair([(z0, s * a0), ((z0 + z1) / 2, s * (a0 + a1) / 2), (z1, s * a1)], 5.5, 1.8, 0.3,
+                            rng, sink=0.6, pointed=0.6))
     return out
 
 
+# ------------------------------------------------------------------ Wangen / Seiten
 def cheek_locks(rng):
     out = []
-    lst = [(46, 50, 120, -6, 5.5), (56, 56, 114, -6, 6.0), (66, 60, 108, -4, 6.5), (76, 66, 104, -2, 6.5)]
     for s in (1, -1):
-        for k, (p0, pt, zt, c, L) in enumerate(lst):
-            w = _wave(rng, 4, 2.5)
-            zt += rng.uniform(-3, 3)
-            out.append(lock_from_wps([
-                (186, s * (p0 - 4), -1.0, 9, 4),
-                (174, s * (p0 - 1) + w[0], 0.6 * L, 17, 6.5),
-                (156, s * (p0 + 0.3 * (pt - p0)) + w[1], L, 20, 7.5),
-                (138, s * (p0 + 0.7 * (pt - p0)) + w[2], L, 20, 7.5),
-                (zt + 10, s * pt + w[3], L * 0.95, 13, 5.5),
-                (zt, s * (pt + c), L * 0.3, 2.6, 2.0),
-            ]))
+        for p0, z0, pe, ze, lift in ((47, 168, 58, 114, 5.5), (54, 172, 64, 108, 6.0), (61, 176, 70, 104, 6.5)):
+            ze += rng.uniform(-3, 3)
+            ctrl = [(z0, s * p0), (z0 - 18, s * (p0 + 2)), (0.5 * (z0 + ze), s * (0.5 * (p0 + pe) - 1)),
+                    (ze + 14, s * (pe - 2)), (ze, s * (pe + 4))]
+            out.append(hair(ctrl, 13, 7.0, lift, rng, tip_lift=3.5, wave=3.0))
     return out
+
+
+SIDE_A = [(64, 206, 52), (74, 208, 46), (85, 208, 50), (97, 206, 46), (110, 204, 52), (124, 202, 48),
+          (138, 200, 56)]
+SIDE_B = [(68, 188, 96), (90, 190, 84), (114, 188, 92), (80, 140, 64), (102, 136, 58)]
 
 
 def side_locks(rng):
     out = []
     for s in (1, -1):
-        for k, ph in enumerate((86, 97, 108, 120, 133)):
-            zt = 98 + 7 * (k % 3) + rng.uniform(-3, 3)
-            w = _wave(rng, 6, 5.0)
-            out.append(lock_from_wps([
-                (216, s * ph, -1.0, 10, 4),
-                (204, s * (ph + 2) + w[0], 3.0, 18, 6.5),
-                (184, s * (ph + 3) + w[1], 4.5, 22, 7.5),
-                (160, s * (ph + 2) + w[2], 5.0, 22, 7.5),
-                (136, s * (ph + 4) + w[3], 7.0, 22, 8.0),
-                (zt + 12, s * (ph + 6) + w[4], 9.0, 14, 6.0),
-                (zt, s * (ph + 9), 3.0, 2.6, 2.0),
-            ]))
+        for lst, lift, tl in ((SIDE_A, 4.5, 7.0), (SIDE_B, 8.0, 5.0)):
+            for ph, z0, ze in lst:
+                ze = max(ze + rng.uniform(-3, 3), 45.0)
+                ctrl = [(z0, s * ph), (z0 - 20, s * (ph + 1)), (0.5 * (z0 + ze), s * (ph + 3)),
+                        (ze + 16, s * (ph + 8)), (ze, s * (ph + 18))]
+                out.append(hair(ctrl, 16, 7.5, lift, rng, tip_lift=tl, wave=8.0))
     return out
 
 
+# ------------------------------------------------------------------ Bart
 BEARD_GAP = 2.0     # halbe Breite der Lücke in der Bartmitte (Fadenschlitz)
+BEARD_A = [(9.5, 45, 2), (20, 47, -3), (31, 45, 4), (42, 48, -2), (53, 46, 5)]   # (y0, z_spitze, Schwung)
+BEARD_B = [(15, 62, 3), (27, 68, -3), (39, 64, 3), (50, 72, -3)]
 
 
 def beard(rng):
     out = []
     for s in (1, -1):
-        for layer, ys, lift in ((1, (12.5, 27, 41, 55), 5.0), (2, (20, 34, 48), 2.6)):
-            for i, y0 in enumerate(ys):
-                w = _wave(rng, 6, 2.2)
-                zt = 46 + 0.32 * y0 + (i % 2) * 4 + rng.uniform(0, 3) + (5 if layer == 2 else 0)
-                pts = []
-                prof = ((116, 0, -1.0, 10, 4), (104, w[0], lift * 0.7, 18, 6.5), (88, w[1], lift, 21, 7.5),
-                        (72, w[2], lift * 1.15, 20, 7.5), (zt + 11, w[3], lift * 1.25, 13, 5.5),
-                        (zt, w[4], lift * 0.45, 2.6, 2.0))
-                for z, dy, lf, wd, th in prof:
-                    conv = 1.0 - 0.18 * (116 - z) / 70.0          # nach unten zur Mitte zusammenlaufend
-                    yy = y0 * conv + dy
-                    if layer == 1 and i == 0:
-                        yy = max(yy, 9.0 + BEARD_GAP)
-                    pts.append((z, phi_for_y(z, s * yy), lf, wd, th))
-                out.append(lock_from_wps(pts))
+        for lst, lift, W in ((BEARD_A, 4.5, 14), (BEARD_B, 8.0, 13)):
+            for y0, ze, sw in lst:
+                ze += rng.uniform(0, 3)
+                ym = y0 * 0.9
+                ctrl = [(118, y0), (100, ym + 0.3 * sw), (0.5 * (100 + ze) - 4, ym - 0.4 * sw),
+                        (ze + 12, ym + 0.6 * sw), (ze, ym + 1.2 * sw)]
+                ymin = W / 2 + BEARD_GAP
+                ctrl = [(z, s * max(y, ymin)) for z, y in ctrl]
+                out.append(hair(ctrl, W, 7.0, lift, rng, tip_lift=1.5, wave=0.0, y_mode=True))
     return out
 
 

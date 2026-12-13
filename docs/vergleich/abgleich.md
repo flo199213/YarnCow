@@ -13,14 +13,14 @@ Der graue Körper im Modell ist ein Platzhalter für das Wollknäuel (nur im Ren
 ## Kopf
 | Merkmal | Ergebnis |
 |---|---|
-| Fell aus breiten, flachen, gewellten Strähnen mit Rillen | erfüllt: 82 Bandsträhnen mit Schnitzrillen, keine Röhren |
-| Stirnschopf fällt vom Scheitel nach vorn/zur Seite, Spitzen bis an die Augen | erfüllt: dreilagiger Schopf plus kleine aufstehende Wirbel am Scheitel |
-| Lange Wangensträhnen neben dem Maul | erfüllt |
-| Bart unter dem Maul bis etwa Beinoberkante | erfüllt. Abweichung: Der Bart wirkt etwas geschlossener (schürzenartig) als im Bild. Das ist gewollt: Die Strähnen müssen ohne Support auf dem Kopf aufliegen. |
-| Ohren groß, waagrecht seitlich unter den Hörnern, gefranst | erfüllt: separate Teile, die von außen eingesteckt werden, mit 8 Fransensträhnen |
+| Fell aus breiten, flachen, gewellten Strähnen mit Rillen | erfüllt (überarbeitet nach Kritik): 92 schmale, spitz auslaufende Strähnen mit S-Schwung und je 2–3 Schnitzrillen; Nahvergleich in `kopf_nah.png` |
+| Stirnschopf fällt vom Scheitel nach vorn/zur Seite, Spitzen bis an die Augen | erfüllt: Mittelscheitel, drei Lagen schwingen schräg zur Seite und nach unten, viel Volumen, Spitzen bis an die Augen; kleine aufstehende Wirbel am Scheitel |
+| Lange Wangensträhnen neben dem Maul | erfüllt: Seitenhaar rahmt das Gesicht ein, wellig, unten nach außen ausschwingend, bis zur Kopfunterkante |
+| Bart unter dem Maul bis etwa Beinoberkante | erfüllt: zwei Lagen wellige, spitze Strähnen bis zur Unterkante. Abweichung: Die Unterkante ist gerade (Druckbett), die Spitzen hängen nicht frei wie im Bild. |
+| Ohren groß, waagrecht seitlich unter den Hörnern, gefranst | erfüllt: separate Teile, die von außen eingesteckt werden, mit einem Fächer aus 12 spitzen Haarsträhnen |
 | Augen: schwarze Perlen, weit auseinander, unter dem Schopfrand | erfüllt |
 | Maul groß, hell, vorstehend, schräge Nasenlöcher, Lächeln mit Grübchen | erfüllt |
-| Faden tritt mittig aus dem Lächeln | erfüllt: Loch Ø 2,6 in der Mitte des Lächelns, davor eine verdeckte Spirale (1¼ Windungen) in der Maulrückwand. Kanal im Kopf zur Frontöffnung; Einfädelschlitz von unten, verdeckt in der Bartlücke. Von außen ist nur das Loch im Lächeln sichtbar. |
+| Faden tritt mittig aus dem Lächeln | erfüllt: Loch Ø 2,6 in der Mitte des Lächelns, davor eine verdeckte Spirale (1¼ Windungen) in der Maulrückwand. Kanal im Kopf zur Frontöffnung; der Einfädelschlitz öffnet sich nur an der Kopfunterseite. Am Maul läuft ein feiner Schlitz vom Loch nach unten, vorn schräg, sodass man nicht hindurchsieht. Er liegt genau dort, wo der Faden hängt. |
 
 ## Hörner
 | Merkmal | Ergebnis |

@@ -39,6 +39,32 @@ def tf_shape(s):
     return s.rotate(V(*PIVOT), V(*(PIVOT + [0, 0, 1])), HEAD_YAW)
 
 
+def largest_component(man):
+    """Größte zusammenhängende Komponente (speicherschonend statt Manifold.decompose)."""
+    import scipy.sparse as sp
+    from scipy.sparse.csgraph import connected_components
+    mesh = man.to_mesh()
+    V = np.asarray(mesh.vert_properties)[:, :3]
+    F = np.asarray(mesh.tri_verts)
+    nv = len(V)
+    rows = np.concatenate([F[:, 0], F[:, 1]])
+    cols = np.concatenate([F[:, 1], F[:, 2]])
+    g = sp.coo_matrix((np.ones(len(rows), np.int8), (rows, cols)), shape=(nv, nv))
+    n, lab = connected_components(g, directed=False)
+    if n <= 1:
+        return man
+    fl = lab[F[:, 0]]
+    vol = np.zeros(n)
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    np.add.at(vol, fl, np.einsum("ij,ij->i", a, np.cross(b, c)) / 6.0)
+    keep = int(np.argmax(vol))
+    print(f"   lose Splitter entfernt: {n - 1} Stück, zusammen {np.abs(vol).sum() - abs(vol[keep]):.1f} mm³")
+    Fk = F[fl == keep]
+    used, inv = np.unique(Fk, return_inverse=True)
+    return m3.Manifold(m3.Mesh(vert_properties=V[used].astype(np.float32),
+                               tri_verts=inv.reshape(-1, 3).astype(np.uint32)))
+
+
 def tm2man(tm):
     m = m3.Manifold(m3.Mesh(vert_properties=np.asarray(tm.vertices, np.float32),
                             tri_verts=np.asarray(tm.faces, np.uint32)))
@@ -281,7 +307,12 @@ def thread_muzzle_cuts(x_front):
     t.append(m3.Manifold.cylinder(x_front - MX0 + 3, THREAD_D / 2, THREAD_D / 2, 24)
              .transform(np.array([[0, 0, 1, MX0], [1, 0, 0, 0], [0, 1, 0, SMILE_Z]], float)))
     slit = m3.CrossSection.square((SLIT_W, SMILE_Z - zb)).translate((-SLIT_W / 2, zb))
-    t.append(yz_prism(slit, MX0 + BACK_WALL, x_front + 3))
+    # vorne schräg (45° in der Draufsicht): von vorn sieht man nicht durch den Schlitz;
+    # er trifft das Loch an der Oberfläche, dahinter läuft er seitlich versetzt in den Kegelraum
+    k, sl = 1.0, 6.0
+    xf = x_front - sl
+    t.append(yz_prism(slit.translate((-k * sl, 0)), MX0 + BACK_WALL, xf + 0.3))
+    t.append(yz_prism(slit, xf, x_front + 3).transform(np.array([[1, 0, 0, 0], [k, 1, 0, -k * x_front], [0, 0, 1, 0]], float)))
     cone = m3.Manifold.cylinder(ROOM_R - 0.4, ROOM_R, 0.4, 48)
     t.append(cone.transform(np.array([[0, 0, 1, MX0 + BACK_WALL - 0.01], [1, 0, 0, 0], [0, 1, 0, SMILE_Z]], float)))
     sp = spiral_pts()
@@ -398,10 +429,17 @@ def _leaf_pts(n=60):
     return pts
 
 
-EAR_LOCKS = [  # Winkel (Grad, 0 = nach außen, + = nach oben), Länge, Breite, Dicke, Startversatz v
-    (40, 40, 17, 5.0, 9), (22, 54, 19, 5.5, 6), (5, 62, 20, 6.0, 1), (-12, 60, 19, 5.5, -4),
-    (-30, 52, 18, 5.0, -8), (-50, 40, 16, 4.5, -10), (-4, 42, 15, 4.5, 3), (28, 36, 14, 4.5, 8)]
+def _ear_locks():
+    """Fächer aus schmalen, spitzen Haarsträhnen (Winkel 0 = nach außen, + = nach oben)."""
+    out = []
+    for k, ang in enumerate(np.linspace(-54, 44, 9)):
+        L = 46 + 16 * math.cos(math.radians(ang + 8)) ** 2 - (5 if k % 2 else 0)
+        out.append((float(ang), L, 16.0 if k % 2 else 17.0, 5.5, 9.0 * math.sin(math.radians(ang))))
+    out += [(-22, 44, 13, 4.5, -2), (10, 46, 13, 4.5, 4), (32, 38, 12, 4.0, 7)]
+    return out
 
+
+EAR_LOCKS = _ear_locks()
 
 def ear_local():
     """Ohr lokal: x nach außen, y nach oben, z = Dicke (z=0 Rückseite = Druckbett).
@@ -416,13 +454,13 @@ def ear_local():
         d = np.array([math.cos(a), math.sin(a)])
         nrm = np.array([-d[1], d[0]])
         P, Wl, Tl, N = [], [], [], []
-        for t, wf, tf, zc in ((0.0, 0.55, 0.6, EAR_T), (0.25, 1.0, 1.0, EAR_T), (0.55, 0.95, 1.0, EAR_T * 0.55),
-                              (0.8, 0.78, 0.85, 0.0), (0.93, 0.5, 0.65, 0.0), (1.0, 0.2, 0.4, 0.0)):
-            bend = 4.0 * math.sin(math.pi * t) * (1 if k % 2 else -1) - 6.0 * t * t * (1 if ang < 10 else 0.4)
+        for t, wf, tf, zc in ((0.0, 0.55, 0.6, EAR_T), (0.25, 1.0, 1.0, EAR_T), (0.55, 0.9, 1.0, EAR_T * 0.55),
+                              (0.78, 0.72, 0.85, 0.0), (0.92, 0.42, 0.6, 0.0), (1.0, 0.12, 0.35, 0.0)):
+            bend = 3.5 * math.sin(math.pi * t) * (1 if k % 2 else -1) - 6.0 * t * t * (1 if ang < 10 else 0.4)
             q = np.array([4.0, v0]) + d * (L * t) + nrm * bend
             P.append((q[0], q[1], zc))
             Wl.append(W * wf); Tl.append(T * tf); N.append((0, 0, 1))
-        locks.append(tm2man(ribbon(P, N, Wl, Tl, grooves=2, gdepth=0.3)))
+        locks.append(tm2man(ribbon(P, N, Wl, Tl, grooves=3, gdepth=0.45, gspan=0.5, gwidth=0.11, k=24, step=1.2)))
     ear = union([leaf] + locks)
     ear = ear ^ m3.Manifold.cube([300, 300, 50]).translate([-150, -150, 0])      # flache Rückseite
     cup = m3.Manifold.sphere(1.0, 48).scale((17, 9.5, 3.2)).translate((26, 0, EAR_T + 3.6))
@@ -502,7 +540,7 @@ def build_head(body_parts):
                                      MX0 + 2 - (HEAD_BACK_X - 5), (0, 0, 1)), 0.05, 0.3))
     slit = CS([(-1.1, HEAD_Z0 - 10), (1.1, HEAD_Z0 - 10), (1.1, SMILE_Z), (0, SMILE_Z + 1.1),
                              (-1.1, SMILE_Z)])
-    cuts.append(yz_prism(slit, HEAD_BACK_X - 5, MX0 + 60))
+    cuts.append(yz_prism(slit, HEAD_BACK_X - 5, MX0 + 2))     # nur bis in die Maultasche: Bart vorne bleibt zu
 
     from .mesh import roof_keepout
     cuts = [roof_keepout(union(cuts), HEAD_Z0, dz=0.2)] + pocket_cuts
@@ -531,11 +569,7 @@ def build_head(body_parts):
     from .mesh import printable_carve
     head = printable_carve(head, HEAD_Z0)
     print(f"   Stützfüllung ({time.time()-t0:.1f}s, {_mem()})")
-    comps = sorted(head.decompose(), key=lambda c: -c.volume())
-    dropped = [round(c.volume(), 1) for c in comps[1:]]
-    if dropped:
-        print(f"   lose Splitter entfernt: {len(dropped)} Stück, zusammen {sum(dropped):.1f} mm³")
-    head = comps[0]
+    head = largest_component(head)
     print(f"   Kopf fertig ({time.time()-t0:.1f}s, {_mem()})")
 
     parts["kopf"] = dict(mesh=head, shape=None, color="holz", up=(0, 0, 1), qty=1, layer_check=True,

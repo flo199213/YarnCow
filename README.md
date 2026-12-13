@@ -53,8 +53,8 @@ Bildabgleich: `docs/vergleich/` (Gegenüberstellung und Checkliste).
 | ring_1 … 5 | 5 | Holzbraun | bis 144 × 156 × 16 | flach, größere Seite aufs Bett |
 | bein_1 … 4 | 4 | Holzbraun | 45 × 46 × 42 | Hüfte oben |
 | huf_1 … 4 | 4 | Dunkelbraun | 45 × 47 × 26 | Sohle aufs Bett |
-| kopf | 1 | Holzbraun | 77 × 145 × 202 | aufrecht. Empfehlung: 3 Wände, 10 % Gyroid, Naht „zufällig“ |
-| ohr_links / ohr_rechts | 2 | Holzbraun | 78 × 78 × 9 | flach, Innenseite oben |
+| kopf | 1 | Holzbraun | 78 × 145 × 202 | aufrecht. Empfehlung: 3 Wände, 10 % Gyroid, Naht „zufällig“ |
+| ohr_links / ohr_rechts | 2 | Holzbraun | 94 × 78 × 9 | flach, Innenseite oben |
 | schwanz | 1 | Holzbraun | 59 × 73 × 110 | aufrecht, Büschel unten |
 | maul | 1 | Hellbeige | 58 × 77 × 45 | Rückseite aufs Bett |
 | horn_links / horn_rechts | 2 | Hellbeige | 55 × 53 × 80 | stehend, Wurzel aufs Bett |
@@ -91,9 +91,9 @@ Boden und Deckbrett, Kopf auf den Schienen.
 6. **Kopf ausstatten:** Maul mit den Rautenzapfen in die Tasche schieben. Hörner auf die Zapfen pressen,
    Ohren von außen einstecken, Augen einpressen. Bei Bedarf einen Tropfen Kleber verwenden.
 7. **Wolle einlegen:** Knäuel in das Fass legen und das Fadenende durch die Frontöffnung nach vorn führen.
-8. **Faden einfädeln:** Bei abgenommenem Maul den Faden von unten durch den Schlitz in der Bartlücke in
-   den Kanal des Kopfes legen. Am Maul den Faden von unten in die Spirale der Rückwand einführen und mit
-   1¼ Drehungen in die Mitte bringen. Dann von hinten durch das Loch im Lächeln ziehen und das Maul
+8. **Faden einfädeln:** Bei abgenommenem Maul den Faden von unten durch den Schlitz in der Kopfunterseite in
+   den Kanal des Kopfes legen (der Schlitz ist von vorn nicht sichtbar). Am Maul den Faden von unten in die Spirale der Rückwand einführen und mit
+   1¼ Drehungen in die Mitte bringen. Dann von unten durch den feinen Schlitz unter dem Loch ins Lächeln drücken und das Maul
    einstecken. Den Kopf von oben auf die Schienen schieben, bis er fest sitzt.
 9. Zum **Nachfüllen** den Kopf nach oben abziehen. Der Faden kann im Maul bleiben.
 
