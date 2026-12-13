@@ -192,3 +192,123 @@ def mesh_to_solid(tm):
         return solids[0]
     print(f"   Hinweis: {len(solids)} Schalen beim Nähen")
     return cq.Compound.makeCompound(solids)
+
+
+def slide_envelope(mans, z0, z1, tol=0.25, dz=0.5, roof=True):
+    """Bereich, den ein Teil, das senkrecht von oben aufgeschoben wird, in Endlage nicht belegen darf:
+    jeder Körperquerschnitt in Höhe z sperrt alles darunter (Abwärts-Sweep), um tol vergrößert.
+    roof=True: zusätzlich 45°-Dach (Querschnitt schrumpft nach oben um dz je dz), damit die
+    Unterseiten des aufgeschobenen Teils ohne Stützen druckbar bleiben."""
+    import manifold3d as m3
+    body = mans[0] if len(mans) == 1 else union(mans)
+    zs = np.arange(z1, z0 - dz, -dz)
+    cs = {}
+    for z in zs:
+        c = body.slice(float(z))
+        cs[z] = None if c.is_empty() else c.offset(tol, m3.JoinType.Round)
+    region = {}
+    acc = None
+    for i, z in enumerate(zs):                    # von oben nach unten akkumulieren
+        if cs[z] is not None:
+            acc = cs[z] if acc is None else (acc + cs[z])
+        r = acc
+        below = cs[zs[i + 1]] if i + 1 < len(zs) else None     # Merkmale, deren Oberkante
+        if below is not None:                                    # zwischen zwei Schnitten liegt
+            r = below if r is None else (r + below)
+        region[z] = r
+    slabs = []
+    prev = None
+    for z in zs[::-1]:                            # von unten nach oben: Dach
+        cur = region[z]
+        if roof and prev is not None:
+            sh = prev.offset(-dz, m3.JoinType.Miter)
+            cur = sh if cur is None else (cur + sh)
+        prev = cur
+        if cur is not None and not cur.is_empty():
+            slabs.append(m3.Manifold.extrude(cur, dz + 0.02).translate((0, 0, float(z) - dz)))
+    return union(slabs)
+
+
+def _levels(z0, lo, hi, h):
+    """Schichtmitten auf dem festen Raster z0 + h/2 + k·h (wie Slicer und Schichtprüfung)."""
+    k0 = max(0, int(math.floor((lo - z0) / h)))
+    k1 = int(math.ceil((hi - z0) / h))
+    return [z0 + h * 0.5 + k * h for k in range(k0, k1 + 1)]
+
+
+def _slab(cs, z, h):
+    import manifold3d as m3
+    return m3.Manifold.extrude(cs.offset(0.02, m3.JoinType.Miter), h + 0.02).translate((0, 0, float(z) - h * 0.5 - 0.01))
+
+
+def printable_fill(man, z0, dz=0.2, keep_out=None, angle=45.0, return_fill=False):
+    """Macht einen Körper (Druckrichtung +Z, Bett bei z0) stützenfrei druckbar, indem unter jedem
+    Überhang Material mit 'angle' (gegen die Senkrechte) bis zum darunterliegenden Körper bzw. zum
+    Bett ergänzt wird.  keep_out: Bereich, der frei bleiben muss (Steckwege, Taschen ...).
+    Ablauf auf dem Schichtraster von oben nach unten: F(z) = S(z) ∪ shrink(F(z+dz)) − K(z)."""
+    import manifold3d as m3
+    bb = man.bounding_box()
+    shrink = dz * math.tan(math.radians(angle))
+    F_prev = None
+    slabs = []
+    for z in reversed(_levels(z0, z0, bb[5], dz)):
+        S = man.slice(float(z))
+        F = S if (F_prev is None or F_prev.is_empty()) else S + F_prev.offset(-shrink, m3.JoinType.Miter)
+        if keep_out is not None:
+            K = keep_out.slice(float(z))
+            if not K.is_empty():
+                F = F - K
+        fill = (F - S).simplify(0.005)
+        if not fill.is_empty() and fill.area() > 0.02:
+            slabs.append(_slab(fill, z, dz))
+        F_prev = F
+    fill_m = union(slabs) if slabs else mf.Manifold()
+    if return_fill:
+        return fill_m
+    return union([man, fill_m])
+
+
+def roof_keepout(K, z0, dz=0.2, angle=45.0):
+    """Hohlraum/Freiraum K mit Dach versehen: nach oben darf er sich höchstens mit 'angle'
+    schließen (sonst hängt das Material darüber frei).  R(z+dz) = K(z+dz) ∪ shrink(R(z)).
+    Schichtraster wie printable_fill (z0 = Druckbett)."""
+    import manifold3d as m3
+    bb = K.bounding_box()
+    shrink = dz * math.tan(math.radians(angle))
+    slabs = []
+    R = None
+    for z in _levels(z0, bb[2], bb[5] + 150, dz):
+        S = K.slice(float(z))
+        R = S if (R is None or R.is_empty()) else S + R.offset(-shrink, m3.JoinType.Miter)
+        if R.is_empty() and z > bb[5]:
+            break
+        extra = (R - S).simplify(0.005)
+        if not extra.is_empty() and extra.area() > 0.02:
+            slabs.append(_slab(extra, z, dz))
+    return union([K] + slabs)
+
+
+def printable_carve(man, z0, h=0.2, angle=46.0, report=True):
+    """Letzter Schritt nach der Stützfüllung: entfernt schichtweise (Schichtraster wie der Slicer)
+    alles, was nicht auf der Schicht darunter aufliegt (Restinseln, Splitter).
+    C(z) = S(z) ∩ grow(C(z-h), h·tan(angle))."""
+    import manifold3d as m3
+    bb = man.bounding_box()
+    allow = h * math.tan(math.radians(angle))
+    prev = None
+    slabs = []
+    removed = 0.0
+    for z in _levels(z0, z0, bb[5], h):
+        S = man.slice(float(z))
+        if prev is None:
+            C = S
+        else:
+            C = (S ^ prev.offset(allow, m3.JoinType.Miter)).simplify(0.005)
+            R = (S - C).simplify(0.005)
+            if not R.is_empty() and R.area() > 0.01:
+                removed += R.area() * h
+                slabs.append(_slab(R.offset(0.03, m3.JoinType.Miter), z, h))
+        prev = C
+    if report:
+        print(f"   Restschnitt: {removed:.1f} mm³ in {len(slabs)} Schichten entfernt")
+    return subtract(man, slabs) if slabs else man

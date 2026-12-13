@@ -1,92 +1,63 @@
-"""Kopf (Holz, zottelig), Maul (Beige), Hörner (Beige), Augen (Schwarz)."""
+"""Kopf (Holz, Fell aus Bandsträhnen), Maul (Beige, abnehmbar, Fadenführung), Hörner (Beige),
+Ohren (Holz, separat, flach gedruckt), Augen (Schwarz).
+
+Alles wird im Kopf-eigenen System gebaut (Gesicht blickt nach +X) und dann mit head_tf()
+um HEAD_YAW um die senkrechte Achse gedreht."""
 import math
 import numpy as np
 import cadquery as cq
-from scipy.interpolate import PchipInterpolator
+import manifold3d as m3
 
 from .params import *
-from .util import (V, unit, strand, loft_sections, cyl, teardrop, fuse_all, cut_all, superellipse_pts,
-                   yz_face, extrude_x, _orient_solid)
-from .body import head_envelope
+from .util import V, unit, strand, loft_sections, teardrop, fuse_all, cut_all, superellipse_pts, _orient_solid
+from .headcore import core_pt, core_normal, phi_for_y, core_mesh, XC, HEAD_Z0, CORE_Z1
+from .mesh import union, subtract, to_manifold
 
-UP_Z = (0, 0, 1)
-
-# ------------------------------------------------------------------ Kern (analytisch)
-XC = 196.0           # vertikale Kopfachse
-X_BACK = 160.0       # Rückseite roh (Kapuze), wird durch Hüllkörper beschnitten
-# z, halbe Breite, Front-Tiefe (ab XC), Exponent Front
-_CORE = np.array([
-    #  z     w     a     n
-    [52.0, 49.0, 25.0, 2.4],
-    [70.0, 58.0, 33.0, 2.4],
-    [90.0, 66.0, 38.0, 2.6],
-    [110.0, 72.0, 40.0, 2.8],
-    [130.0, 74.0, 40.0, 2.8],
-    [150.0, 73.0, 39.0, 2.7],
-    [166.0, 69.0, 35.0, 2.6],
-    [180.0, 61.0, 29.0, 2.4],
-    [191.0, 50.0, 21.0, 2.3],
-    [199.0, 35.0, 12.0, 2.2],
-    [204.0, 18.0, 5.0, 2.2],
-])
-_w = PchipInterpolator(_CORE[:, 0], _CORE[:, 1])
-_a = PchipInterpolator(_CORE[:, 0], _CORE[:, 2])
-_n = PchipInterpolator(_CORE[:, 0], _CORE[:, 3])
-CORE_Z0, CORE_Z1 = _CORE[0, 0], _CORE[-1, 0]
+HEAD_YAW = 28.0                     # Grad, + = Gesicht zur linken Kuhseite (+Y)
+PIVOT = np.array([HEAD_BACK_X, 0.0, 0.0])
 
 
-def core_r(z, phi):
-    """Radius des Kerns in Höhe z, Winkel phi (0 = vorne/+X, 90° = links/+Y)."""
-    z = float(np.clip(z, CORE_Z0, CORE_Z1))
-    w, a, n = float(_w(z)), float(_a(z)), float(_n(z))
-    c = XC - X_BACK + 6.0       # hinten
-    p = math.radians(phi)
-    cp, sp = math.cos(p), math.sin(p)
-    A = a if cp >= 0 else c
-    nn = n if cp >= 0 else 4.0
-    return 1.0 / ((abs(cp) / A) ** nn + (abs(sp) / w) ** nn) ** (1.0 / nn)
+# ------------------------------------------------------------------ Transformation Kopf-lokal -> Montage
+def head_R():
+    a = math.radians(HEAD_YAW)
+    return np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1.0]])
 
 
-def core_pt(z, phi, off=0.0):
-    r = core_r(z, phi) + off
-    p = math.radians(phi)
-    return np.array([XC + r * math.cos(p), r * math.sin(p), z])
+def tf_dir(d):
+    return head_R() @ np.asarray(d, float)
 
 
-def phi_for_y(z, y):
-    """Winkel phi (vorne, -90..90), bei dem der Kern in Höhe z die Breite y hat."""
-    lo, hi = (0.0, 90.0) if y > 0 else (-90.0, 0.0)
-    for _ in range(40):
-        m = (lo + hi) / 2
-        if (core_pt(z, m)[1] < y) == (y > 0):
-            lo, hi = (m, hi) if y > 0 else (lo, m)
-        else:
-            lo, hi = (lo, m) if y > 0 else (m, hi)
-    return (lo + hi) / 2
+def tf_man(m):
+    R = head_R()
+    M = np.hstack([R, (PIVOT - R @ PIVOT)[:, None]])
+    return m.transform(M)
 
 
-def core_normal(z, phi, h=0.5):
-    p0 = core_pt(z, phi)
-    du = core_pt(z, phi + h) - core_pt(z, phi - h)
-    dv = core_pt(z + h, phi) - core_pt(z - h, phi)
-    n = np.cross(du, dv)
-    n = unit(n)
-    if np.dot(n, p0 - np.array([XC, 0, z])) < 0:
-        n = -n
-    return n
+def tf_shape(s):
+    if abs(HEAD_YAW) < 1e-9:
+        return s
+    return s.rotate(V(*PIVOT), V(*(PIVOT + [0, 0, 1])), HEAD_YAW)
 
 
-def build_core():
-    zs = list(np.linspace(CORE_Z0, CORE_Z1, 23))
-    wires = []
-    for z in zs:
-        pts = [core_pt(z, phi) for phi in np.linspace(0, 360, 48, endpoint=False)]
-        wires.append(cq.Wire.assembleEdges([cq.Edge.makeSpline([V(*p) for p in pts], periodic=True)]))
-    return loft_sections(wires)
+def tm2man(tm):
+    m = m3.Manifold(m3.Mesh(vert_properties=np.asarray(tm.vertices, np.float32),
+                            tri_verts=np.asarray(tm.faces, np.uint32)))
+    if m.status().name != "NoError":
+        raise RuntimeError(f"Netz nicht geschlossen: {m.status()}")
+    return m
 
 
-# ------------------------------------------------------------------ Strahl-Treffer
-def ray_hit(shape, origin, direction, far=False):
+def CS(pts):
+    return m3.CrossSection([np.asarray(pts, float)])
+
+
+def yz_prism(cs, x0, x1):
+    """CrossSection in (y, z) -> Prisma entlang X von x0 bis x1."""
+    m = m3.Manifold.extrude(cs, float(x1 - x0))
+    return m.transform(np.array([[0, 0, 1, x0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+
+
+def ray_hit(shape, origin, direction):
     from OCP.IntCurvesFace import IntCurvesFace_ShapeIntersector
     from OCP.gp import gp_Lin, gp_Pnt, gp_Dir
     it = IntCurvesFace_ShapeIntersector()
@@ -95,259 +66,489 @@ def ray_hit(shape, origin, direction, far=False):
     best = None
     for i in range(1, it.NbPnt() + 1):
         w = it.WParameter(i)
-        if best is None or (w > best[0] if far else w < best[0]):
+        if w > 0 and (best is None or w < best[0]):
             p = it.Pnt(i)
             best = (w, np.array([p.X(), p.Y(), p.Z()]))
     return None if best is None else best[1]
 
 
+def sweep(man, direction, length, step=1.0, jitter=0.2, back=0.0):
+    """Einfügeweg: Teil von der Endlage aus um 0..length entlang direction verschoben, seitlich
+    um jitter verbreitert (= Spiel), optional 'back' entgegen der Richtung (Spiel am Anschlag)."""
+    d = unit(direction)
+    a1 = unit(np.cross(d, (0, 0, 1) if abs(d[2]) < 0.9 else (1, 0, 0)))
+    a2 = np.cross(d, a1)
+    offs = [(0, 0)] if jitter <= 0 else [(0, 0), (jitter, 0), (-jitter, 0), (0, jitter), (0, -jitter)]
+    out = []
+    for k in np.arange(-back, length + 1e-9, step):
+        for j0, j1 in offs:
+            out.append(man.translate(tuple(d * k + a1 * j0 + a2 * j1)))
+    return union(out)
+
+
 # ------------------------------------------------------------------ Maul
-MZ = 118.0           # Mitte Maul (z)
-MX0 = 233.0          # Rückseite Maul
-MOUTH_Y = -27.0      # Mundwinkel mit Fadenführung (linke Bildseite = rechte Kuhseite)
-MOUTH_Z = 104.0      # Oberkante Fadenschlitz
-MB_W, MB_H = 76.0, 42.0   # Maul-Rückseite
+MZ = 128.0              # Höhe Maulmitte
+MX0 = 222.0             # Rückseite Maul (steckt in der Tasche)
+MB_BOT = 107.0          # Unterkante Maul
+SMILE_Z = 116.5         # tiefster Punkt des Lächelns = Fadenloch
+MUZZLE_TOL = 0.20       # Steckpassung (abnehmbar)
 
 
-def muzzle_sections(off=0.0):
-    # x, Breite, Höhe, z-Mitte, Exponent
-    sec = [
-        (MX0, MB_W, MB_H, MZ, 2.9),
-        (MX0 + 10, 82, 47, MZ, 2.7),
-        (MX0 + 21, 81, 46, MZ - 0.5, 2.55),
-        (MX0 + 30, 73, 40, MZ - 1.0, 2.4),
-        (MX0 + 37, 58, 30, MZ - 1.5, 2.3),
-        (MX0 + 41, 36, 17, MZ - 2.0, 2.2),
-        (MX0 + 42.8, 16, 7, MZ - 2.2, 2.0),
-    ]
-    return [(x, w + 2 * off, h + 2 * off, zc, n) for x, w, h, zc, n in sec]
+_MSEC = np.array([  # dx, Breite, Höhe, Exponent  (hinten oben 45°, PCHIP -> kein Überschwingen)
+    [0.0, 66, 30, 2.9], [7.5, 74, 36, 2.9], [15.0, 79, 42, 2.8], [24.0, 80, 42, 2.8],
+    [31.0, 77, 40.5, 2.7], [36.0, 71, 37, 2.6]])
+M_DOME0, M_LEN = 36.0, 44.6
 
 
-def muzzle_solid(off=0.0):
-    wires = []
-    for x, w, h, zc, n in muzzle_sections(off):
-        pts = superellipse_pts(w / 2, h / 2, n, 0, zc, 64)
-        wires.append(cq.Wire.assembleEdges([cq.Edge.makeSpline([V(x, y, z) for y, z in pts], periodic=True)]))
-    return loft_sections(wires)
+def muzzle_profile(dx, off=0.0, pocket=False):
+    """Breite, Höhe, z-Mitte, Exponent des Maulquerschnitts bei x = MX0 + dx.
+    Maul oben hinten mit 38.7° (druckbar auf der Rückseite); pocket=True: Tasche im Kopf mit
+    45°-Decke (druckbar im stehenden Kopf) – der kleine Keil dazwischen bleibt verdeckt."""
+    from scipy.interpolate import PchipInterpolator
+    if dx <= M_DOME0:
+        w, h, n = (float(PchipInterpolator(_MSEC[:, 0], _MSEC[:, i])(dx)) for i in (1, 2, 3))
+    else:
+        t = min(1.0, (dx - M_DOME0) / (M_LEN - M_DOME0))
+        f = math.sqrt(max(0.0, 1 - t * t))
+        w, h, n = 71 * f, 37 * f, 2.6 - 0.5 * t
+    if pocket:                          # Taschendecke steigt überall mit > 45° (kein Flachdach)
+        h = max(h, 30.0 + 1.1 * dx)
+        if dx > 15.0:
+            w, n = max(w, 79.0), 2.8
+        return w + 2 * off, h + 2 * off, MB_BOT + h / 2, n
+    zc = MB_BOT + h / 2 if dx <= 24 else MZ - 0.15 - (42 - h) * 0.04
+    return w + 2 * off, h + 2 * off, zc, n
 
 
-def muzzle_pegs():
-    pegs = []
-    for s in (-1, 1):
-        f = yz_face([(s * 16 - 3.5, MZ), (s * 16, MZ + 3.5), (s * 16 + 3.5, MZ), (s * 16, MZ - 3.5)])
-        pegs.append(extrude_x(f, MX0 - 2, MX0 + 7))
-    return pegs
+def muzzle_mesh(off=0.0, nring=96, pocket=False):
+    xs = np.concatenate([np.linspace(0, M_DOME0, 30), M_DOME0 + (M_LEN - M_DOME0) * np.sin(np.linspace(0, 1, 26)[1:-1] * math.pi / 2)])
+    rings = []
+    for dx in xs:
+        w, h, zc, n = muzzle_profile(dx, off, pocket)
+        pts = superellipse_pts(w / 2, h / 2, n, 0, zc, nring)
+        rings.append([(MX0 + dx - (off if dx == 0 else 0), y, z) for y, z in pts[:nring]])
+    V = np.array([p for r in rings for p in r])
+    m = len(rings)
+    F = []
+    for i in range(m - 1):
+        for j in range(nring):
+            a0, b0 = i * nring + j, i * nring + (j + 1) % nring
+            c0, d0 = (i + 1) * nring + (j + 1) % nring, (i + 1) * nring + j
+            F += [(a0, b0, c0), (a0, c0, d0)]
+    w, h, zc, n = muzzle_profile(M_LEN, off)
+    _, _, zc0, _ = muzzle_profile(0, off)
+    V = np.vstack([V, [MX0 - off, 0, zc0], [MX0 + M_LEN + off, 0, muzzle_profile(M_LEN - 0.01)[2]]])
+    cb, cf = len(V) - 2, len(V) - 1
+    for j in range(nring):
+        F.append((cb, (j + 1) % nring, j))
+        F.append((cf, (m - 1) * nring + j, (m - 1) * nring + (j + 1) % nring))
+    F = np.array(F)
+    mm = m3.Manifold(m3.Mesh(vert_properties=V.astype(np.float32), tri_verts=F.astype(np.uint32)))
+    if mm.status().name != "NoError" or mm.volume() <= 0:
+        mm = m3.Manifold(m3.Mesh(vert_properties=V.astype(np.float32), tri_verts=F[:, ::-1].astype(np.uint32)))
+    assert mm.status().name == "NoError" and mm.volume() > 0, mm.status()
+    return mm
+
+
+def muzzle_inside(x, y, z):
+    dx = x - MX0
+    if dx < 0 or dx > M_LEN:
+        return False
+    w, h, zc, n = muzzle_profile(dx)
+    return (abs(y) / (w / 2)) ** n + (abs(z - zc) / (h / 2)) ** n <= 1.0
+
+
+def muzzle_surface(y, z):
+    """Vorderster Oberflächenpunkt des Mauls bei (y, z) und Normale (numerisch)."""
+    def front_x(yy, zz):
+        lo, hi = MX0, MX0 + M_LEN + 0.01
+        if not muzzle_inside(MX0 + 20, yy, zz):
+            return None
+        lo = MX0 + 20
+        for _ in range(50):
+            mid = (lo + hi) / 2
+            if muzzle_inside(mid, yy, zz):
+                lo = mid
+            else:
+                hi = mid
+        return lo
+    x = front_x(y, z)
+    e = 0.3
+    gy = (front_x(y + e, z) - front_x(y - e, z)) / (2 * e)
+    gz = (front_x(y, z + e) - front_x(y, z - e)) / (2 * e)
+    return np.array([x, y, z]), unit(np.array([1.0, -gy, -gz]))
+
+
+def smile_path():
+    ys = [-22.5, -21.6, -19.5, -14, -7, 0, 7, 14, 19.5, 21.6, 22.5]
+    zs = [121.6, 119.6, 118.2, 117.1, 116.6, SMILE_Z, 116.6, 117.1, 118.2, 119.6, 121.6]
+    return list(zip(ys, zs))
+
+
+MUZZLE_PEGS = [(-23.0, 120.5), (23.0, 120.5)]
+PEG_R = 3.4
+
+
+def diamond_cs(y, z, r):
+    return CS([(y - r, z), (y, z - r), (y + r, z), (y, z + r)])
+
+
+def _ellipsoid(c, axes, radii):
+    M = np.column_stack([np.asarray(axes[i], float) * radii[i] for i in range(3)] + [np.asarray(c, float)])
+    return m3.Manifold.sphere(1.0, 48).transform(M)
 
 
 def build_muzzle():
-    m = muzzle_solid()
-    cuts = []
-    # Löcher für Rauten-Zapfen
-    for s in (-1, 1):
-        r = 3.5 + TOL_PRESS * 1.414
-        f = yz_face([(s * 16 - r, MZ), (s * 16, MZ + r), (s * 16 + r, MZ), (s * 16, MZ - r)])
-        cuts.append(extrude_x(f, MX0 - 1, MX0 + 7.5))
-        # Pyramidenspitze statt flacher Decke (Druck mit +X nach oben)
-        x1 = MX0 + 7.5
-        base = cq.Wire.makePolygon([V(x1, s * 16 - r, MZ), V(x1, s * 16, MZ + r),
-                                    V(x1, s * 16 + r, MZ), V(x1, s * 16, MZ - r)], close=True)
-        tip = cq.Wire.makePolygon([V(x1 + r, s * 16 - 0.05, MZ), V(x1 + r, s * 16, MZ + 0.05),
-                                   V(x1 + r, s * 16 + 0.05, MZ), V(x1 + r, s * 16, MZ - 0.05)], close=True)
-        cuts.append(loft_sections([base, tip], ruled=True))
-    # Nasenlöcher
-    for s in (-1, 1):
-        p = ray_hit(m, (MX0 + 80, s * 15.5, MZ + 7), (-1, 0, 0))
-        e = cq.Solid.makeSphere(1.0)
-        e = e.transformGeometry(cq.Matrix([[6.5, 0, 0, 0], [0, 4.6, 0, 0], [0, 0, 7.6, 0]]))
-        e = e.rotate(V(0, 0, 0), V(1, 0, 0), s * 30)
-        cuts.append(e.translate(V(*(p + np.array([0.4, 0, 0])))))
-    # Lächeln (Kerbe)
-    path = []
-    for t in np.linspace(-1, 1, 17):
-        y = t * (-MOUTH_Y)
-        z = MOUTH_Z + 1.0 - 3.5 * (1 - t * t)
-        p = ray_hit(m, (MX0 + 80, y, z), (-1, 0, 0))
-        path.append(p - np.array([0.3, 0, 0]))
-    path = np.array(path)
-    groove = strand(path, [4.0] * len(path), [2.2] * len(path), (1, 0, 0))
-    cuts.append(groove)
-    # Fadenkerbe im linken Mundwinkel (durchgehend nach hinten)
-    cuts.append(cq.Solid.makeBox(60, 2.4, MOUTH_Z - 85.0, V(MX0 - 5, MOUTH_Y - 1.2, 85)))
-    from .mesh import to_manifold, subtract
-    mesh = subtract(to_manifold(m, 0.03, 0.15), [to_manifold(c, 0.03, 0.15) for c in cuts])
-    m = cut_all(m, cuts).clean()
-    return m, mesh
+    man = muzzle_mesh()
+    tools = []
+    for s in (-1, 1):                               # Nasenlöcher: tiefe Ovale, außen höher
+        p, n = muzzle_surface(s * 17.0, 132.5)
+        n = unit(n + np.array([0, 0, -0.15]))
+        l0 = unit(np.cross((0, 0, 1), n))
+        h0 = np.cross(n, l0)
+        a = math.radians(-22 * s)
+        l = l0 * math.cos(a) + h0 * math.sin(a)
+        h = np.cross(n, l)
+        tools.append(_ellipsoid(p - n * 1.2, (l, h, n), (6.0, 4.2, 6.5)))
+    caps = []                                       # Lächeln: Rille aus Kugelketten
+    pts = []
+    for y, z in smile_path():
+        for k in range(1):
+            p, n = muzzle_surface(y, z)
+            pts.append(p - n * 0.35)
+    from scipy.interpolate import CubicSpline
+    pts = np.array(pts)
+    t = np.linspace(0, 1, len(pts))
+    cs = CubicSpline(t, pts)
+    dense = cs(np.linspace(0, 1, 60))
+    rad = 1.35 - 0.45 * np.abs(np.linspace(-1, 1, 60)) ** 6
+    for i in range(len(dense) - 1):
+        caps.append(m3.Manifold.batch_hull([m3.Manifold.sphere(rad[i], 16).translate(tuple(dense[i])),
+                                            m3.Manifold.sphere(rad[i + 1], 16).translate(tuple(dense[i + 1]))]))
+    tools.append(union(caps))
+    for s in (-1, 1):                               # Grübchen
+        p, n = muzzle_surface(s * 23.6, 123.0)
+        tools.append(m3.Manifold.sphere(1.8, 24).translate(tuple(p - n * 0.6)))
+    front, _ = muzzle_surface(0, SMILE_Z)
+    tools.append(thread_muzzle_cuts(front[0]))
+    for y, z in MUZZLE_PEGS:                        # Rautenlöcher mit Spitzdach (Druck: Rückseite unten)
+        r = PEG_R + MUZZLE_TOL * 1.414
+        tools.append(yz_prism(diamond_cs(y, z, r), MX0 - 1, MX0 + 6.5))
+        tip = m3.Manifold.cylinder(r, r * 1.0, 0.01, 4)
+        tools.append(tip.transform(np.array([[0, 0, 1, MX0 + 6.49], [1, 0, 0, y], [0, 1, 0, z]], float)))
+    return subtract(man, tools)
+
+
+# ------------------------------------------------------------------ Fadenführung
+THREAD_D = 2.6          # Loch im Lächeln
+SLIT_W = 1.1            # Haarschlitz vom Loch nach unten (der Faden hängt genau davor)
+SPIRAL_W = 1.3
+SPIRAL_R = 7.0
+SPIRAL_TURNS = 1.25
+BACK_WALL = 3.0         # Rückwand mit Spiralschlitz
+ROOM_R = 8.0            # Kegelraum zwischen Rückwand und Loch
+CHANNEL_D = 5.0         # Kanal im Kopf hinter dem Maul
+
+
+def spiral_pts(n=90):
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        a = -math.pi / 2 + 2 * math.pi * SPIRAL_TURNS * t
+        r = SPIRAL_R * (1 - t)
+        pts.append((r * math.cos(a), SMILE_Z + r * math.sin(a)))
+    return pts
+
+
+def _capsules(pts, w):
+    cs = []
+    circ = [(w / 2 * math.cos(a), w / 2 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 14, endpoint=False)]
+    for (y0, z0), (y1, z1) in zip(pts[:-1], pts[1:]):
+        cs.append(m3.CrossSection.hull_points(np.array([(y0 + cy, z0 + cz) for cy, cz in circ] +
+                                              [(y1 + cy, z1 + cz) for cy, cz in circ])))
+    out = cs[0]
+    for c in cs[1:]:
+        out = out + c
+    return out
+
+
+def thread_muzzle_cuts(x_front):
+    """Loch im Lächeln -> Kegelraum -> Spiralschlitz in der Rückwand -> Kanal im Kopf.
+    Einfädeln: Faden von unten in den Haarschlitz bis ins Loch schieben, hinter dem Maul den
+    Faden 1¼ Runden durch die Spirale in die Mitte führen, Maul einstecken."""
+    zb = MB_BOT - 5
+    t = []
+    t.append(m3.Manifold.cylinder(x_front - MX0 + 3, THREAD_D / 2, THREAD_D / 2, 24)
+             .transform(np.array([[0, 0, 1, MX0], [1, 0, 0, 0], [0, 1, 0, SMILE_Z]], float)))
+    slit = m3.CrossSection.square((SLIT_W, SMILE_Z - zb)).translate((-SLIT_W / 2, zb))
+    t.append(yz_prism(slit, MX0 + BACK_WALL, x_front + 3))
+    cone = m3.Manifold.cylinder(ROOM_R - 0.4, ROOM_R, 0.4, 48)
+    t.append(cone.transform(np.array([[0, 0, 1, MX0 + BACK_WALL - 0.01], [1, 0, 0, 0], [0, 1, 0, SMILE_Z]], float)))
+    sp = spiral_pts()
+    cs = _capsules(sp, SPIRAL_W)
+    cs = cs + m3.CrossSection.square((SPIRAL_W, sp[0][1] - zb)).translate((sp[0][0] - SPIRAL_W / 2, zb))
+    t.append(yz_prism(cs, MX0 - 1, MX0 + BACK_WALL + 0.5))
+    return union(t)
 
 
 # ------------------------------------------------------------------ Augen
-EYE_D = 12.0
+EYE_D = 11.0
+EYE_Y, EYE_Z = 28.0, 165.0
 
 
 def eye_solid():
-    """Auge entlang +Z gebaut: Zapfen (z<0), Kegel, Kuppel. Ursprung = Kegelrand (Oberfläche)."""
+    """Perle mit Zapfen, entlang +Z gebaut, Ursprung = Gesichtsoberfläche. Druck: Zapfen unten."""
     r = EYE_D / 2
-    peg = cq.Solid.makeCylinder(2.0, 4.0, V(0, 0, -4.0 - 3.0))
-    cone = cq.Solid.makeCone(2.0, r, r - 2.0, V(0, 0, -(r - 2.0)))
-    dome = cq.Solid.makeSphere(r, angleDegrees1=0, angleDegrees2=90).transformGeometry(
-        cq.Matrix([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0.62, 0]]))
-    return fuse_all([peg, cone, dome])
+    zc = r * 0.15
+    zcut = zc - r * 0.55
+    ball = cq.Solid.makeSphere(r, V(0, 0, zc), angleDegrees1=-90)
+    ball = ball.cut(cq.Solid.makeBox(40, 40, 40, V(-20, -20, zcut - 40)))
+    rc = math.sqrt(r * r - (zc - zcut) ** 2)
+    neck = cq.Solid.makeCone(rc, 2.4, rc - 2.4, V(0, 0, zcut + 0.4), V(0, 0, -1))
+    peg = cq.Solid.makeCylinder(2.4, 7.0, V(0, 0, zcut - 8.0))
+    return fuse_all([ball, neck, peg]).clean()
 
 
-def eye_socket(loc_p, d):
-    """Sitz für das Auge: Zapfenloch + Kegel + Freiraum nach vorne (Tropfenform, Spitze oben)."""
-    r = EYE_D / 2 + TOL_PRESS
-    cone = cq.Solid.makeCone(2.0 + TOL_PRESS, r, r - 2.0, V(0, 0, -(r - 2.0)))
-    cone = _orient_solid(cone, loc_p, d)
-    top = teardrop(loc_p, d, 2 * r, 8.0, (0, 0, 1))
-    peg = teardrop(np.asarray(loc_p) - np.asarray(d) * 7.5, d, 2 * (2.0 + TOL_PRESS), 5.0, (0, 0, 1))
-    return [peg, cone, top]
+def eye_frame(s):
+    phi = phi_for_y(EYE_Z, s * EYE_Y)
+    p = core_pt(EYE_Z, phi)
+    d = unit(core_normal(EYE_Z, phi) + np.array([0.35, 0, 0]))
+    return p + d * 1.0, d
+
+
+def eye_socket(p, d):
+    r = EYE_D / 2
+    zcut = -r * 0.4
+    return [teardrop(p + d * (zcut - 0.15), d, 2 * r + 0.4, 30, (0, 0, 1)),
+            teardrop(p + d * (zcut - 2.6), d, 2 * (r * 0.835) + 0.4, 2.7, (0, 0, 1)),
+            teardrop(p + d * (zcut - 8.6), d, 4.8 + 2 * TOL_PRESS, 7.0, (0, 0, 1))]
 
 
 # ------------------------------------------------------------------ Hörner
+HORN_PEG_D = 14.0
+HORN_PEG_L = 12.0
+
+
 def horn_path(s):
-    """Mittellinie des Horns (Montagelage). s = +1 links, -1 rechts."""
-    ctrl = [
-        (192.0, 52.0, 186.0),
-        (196.0, 72.0, 192.0),
-        (199.0, 92.0, 202.0),
-        (202.0, 106.0, 216.0),
-        (204.0, 111.0, 231.0),
-        (203.0, 109.0, 243.0),
-    ]
+    ctrl = [(196.0, 34.0, 201.0), (199.0, 56.0, 205.0), (200.5, 77.0, 211.0),
+            (200.0, 93.0, 223.0), (197.5, 100.0, 240.0), (193.5, 98.5, 257.0)]
     return np.array([(x, s * y, z) for x, y, z in ctrl])
 
 
-def horn_samples(s, n=16):
+def horn_samples(s, n=26):
     from scipy.interpolate import CubicSpline
     ctrl = horn_path(s)
     t = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ctrl, axis=0), axis=1))])
     cs = CubicSpline(t, ctrl, bc_type="natural")
     tt = np.linspace(0, t[-1], n)
-    pts = cs(tt)
     u = tt / t[-1]
-    rad = 12.6 * (1 - u) ** 0.85 + 2.6 * u
-    return pts, rad
-
-
-def horn_raw(s):
-    pts, rad = horn_samples(s)
-    t_end = unit(pts[-1] - pts[-2])
-    pts = np.vstack([pts, pts[-1] + t_end * 2.2, pts[-1] + t_end * 3.6])
-    rad = np.concatenate([rad, [rad[-1] * 0.7, 0.6]])
-    return strand(pts, 2 * rad, 2 * rad, (1, 0, 0))
+    rad = 19.5 * (1 - u) ** 0.85 + 5.8 * u ** 1.1
+    return cs(tt), rad
 
 
 def horn_frame(s):
-    """Druckrichtung (Montagelage) und Ebene der Hornwurzel."""
-    pts = horn_path(s)
+    """Wurzelpunkt und Druck-/Steckrichtung (zwischen Wurzel- und Spitzentangente, leicht
+    gekippt: so bleibt das ganze Horn ohne Überhang)."""
+    pts = horn_path(1)
     t0 = unit(pts[1] - pts[0])
     t1 = unit(pts[-1] - pts[-2])
-    up = unit(t0 + t1)          # Winkelhalbierende -> Druck-oben
-    return up
+    base = unit(t0 + t1)
+    e1 = unit(np.cross(base, (1, 0, 0)))
+    e2 = unit(np.cross(base, e1))
+    up = unit(base + 0.15 * e2)
+    mir = np.array([1, s, 1])
+    return (pts[0] + t0 * 11.0) * mir, up * mir
+
+
+def build_horn(s):
+    pts, rad = horn_samples(s)
+    t_end = unit(pts[-1] - pts[-2])
+    pts = np.vstack([pts, pts[-1] + t_end * 2.6, pts[-1] + t_end * 4.6, pts[-1] + t_end * 5.5])
+    rad = np.concatenate([rad, [rad[-1] * 0.86, rad[-1] * 0.5, 0.6]])
+    h = strand(pts, 2 * rad, 2 * rad, (1, 0, 0))
+    root, up = horn_frame(s)
+    h = h.cut(_orient_solid(cq.Solid.makeBox(300, 300, 200, V(-150, -150, -200)), root, up))
+    rh = HORN_PEG_D / 2 + TOL_PRESS
+    h = h.cut(_orient_solid(cq.Solid.makeCylinder(rh, HORN_PEG_L + 1.0, V(0, 0, -0.5)), root, up))
+    h = h.cut(_orient_solid(cq.Solid.makeCone(rh, 0.05, rh, V(0, 0, HORN_PEG_L + 0.49)), root, up))
+    return h.clean(), root, up
+
+
+# ------------------------------------------------------------------ Ohren
+EAR_ROOT = np.array([204.0, 46.0, 156.0])   # linkes Ohr, Kopf-lokal
+EAR_LEN = 62.0          # Blatt (ohne Haarspitzen)
+EAR_H = 46.0
+EAR_T = 3.2             # Blattstärke; Strähnen liegen darauf (gesamt ~6.5)
+
+
+def ear_frame():
+    u = unit((0.45, 1.0, -0.30))                         # nach außen, vorne (Kopfdrehung!), hängend
+    v = unit(np.array([0, 0, 1.0]) - u * u[2])
+    w = unit(np.cross(u, v))                              # Vorderseite (x>0)
+    return EAR_ROOT, u, v, w
+
+
+def _leaf_pts(n=60):
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        x = EAR_LEN / 2 * (1 + math.cos(a))               # 0..EAR_LEN
+        y = EAR_H / 2 * math.sin(a) * (0.55 + 0.45 * max(0.0, math.sin(math.pi * x / EAR_LEN)) ** 0.5) - 2.0
+        pts.append((x, y))
+    return pts
+
+
+EAR_LOCKS = [  # Winkel (Grad, 0 = nach außen, + = nach oben), Länge, Breite, Dicke, Startversatz v
+    (40, 40, 17, 5.0, 9), (22, 54, 19, 5.5, 6), (5, 62, 20, 6.0, 1), (-12, 60, 19, 5.5, -4),
+    (-30, 52, 18, 5.0, -8), (-50, 40, 16, 4.5, -10), (-4, 42, 15, 4.5, 3), (28, 36, 14, 4.5, 8)]
+
+
+def ear_local():
+    """Ohr lokal: x nach außen, y nach oben, z = Dicke (z=0 Rückseite = Druckbett).
+    Blatt + aufliegende Haarsträhnen (Spitzen über den Rand hinaus, flach auf dem Bett),
+    Ohrmuschel als Mulde, Rautenzapfen + Wurzelklotz zum Einstecken in die Kopfseite."""
+    from .ribbon import ribbon
+    leaf = m3.Manifold.extrude(CS(_leaf_pts()), EAR_T)
+    locks = []
+    rng = np.random.default_rng(5)
+    for k, (ang, L, W, T, v0) in enumerate(EAR_LOCKS):
+        a = math.radians(ang)
+        d = np.array([math.cos(a), math.sin(a)])
+        nrm = np.array([-d[1], d[0]])
+        P, Wl, Tl, N = [], [], [], []
+        for t, wf, tf, zc in ((0.0, 0.55, 0.6, EAR_T), (0.25, 1.0, 1.0, EAR_T), (0.55, 0.95, 1.0, EAR_T * 0.55),
+                              (0.8, 0.78, 0.85, 0.0), (0.93, 0.5, 0.65, 0.0), (1.0, 0.2, 0.4, 0.0)):
+            bend = 4.0 * math.sin(math.pi * t) * (1 if k % 2 else -1) - 6.0 * t * t * (1 if ang < 10 else 0.4)
+            q = np.array([4.0, v0]) + d * (L * t) + nrm * bend
+            P.append((q[0], q[1], zc))
+            Wl.append(W * wf); Tl.append(T * tf); N.append((0, 0, 1))
+        locks.append(tm2man(ribbon(P, N, Wl, Tl, grooves=2, gdepth=0.3)))
+    ear = union([leaf] + locks)
+    ear = ear ^ m3.Manifold.cube([300, 300, 50]).translate([-150, -150, 0])      # flache Rückseite
+    cup = m3.Manifold.sphere(1.0, 48).scale((17, 9.5, 3.2)).translate((26, 0, EAR_T + 3.6))
+    ear = ear - cup
+    r = 3.2
+    peg = m3.Manifold.extrude(CS([(0, 0.0), (r, r), (0, 2 * r), (-r, r)]), 13.0)
+    peg = peg.transform(np.array([[0, 0, -1, 0.5], [1, 0, 0, 0], [0, 1, 0, 0]], float))   # entlang -x
+    block = m3.Manifold.extrude(CS([(-12, 0), (12, 0), (12, EAR_T + 2.0), (0, EAR_T + 6.0),
+                                                   (-12, EAR_T + 2.0)]), 10.0)
+    block = block.transform(np.array([[0, 0, -1, 4.0], [1, 0, 0, 0], [0, 1, 0, 0]], float))
+    return union([ear, peg, block])
+
+
+def build_ears():
+    root, u, v, w = ear_frame()
+    M = np.array([[u[0], v[0], w[0], root[0] - w[0] * EAR_T],
+                  [u[1], v[1], w[1], root[1] - w[1] * EAR_T],
+                  [u[2], v[2], w[2], root[2] - w[2] * EAR_T]])
+    from .mesh import printable_fill, printable_carve
+    left = printable_carve(printable_fill(ear_local(), 0.0, 0.2), 0.0, report=False).transform(M)
+    right = left.mirror((0, 1, 0))
+    mir = np.array([1, -1, 1])
+    return {"ohr_links": (left, w, u), "ohr_rechts": (right, w * mir, u * mir)}
 
 
 # ------------------------------------------------------------------ Aufbau
-def mesh_ray(tm, origin, direction):
-    loc, idx, _ = tm.ray.intersects_location([origin], [unit(direction)])
-    if len(loc) == 0:
-        return None
-    d = np.linalg.norm(loc - np.asarray(origin), axis=1)
-    return loc[np.argmin(d)]
+def _mem():
+    import resource
+    return f"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB"
 
 
-def build_head(body_parts=None, fur=True):
-    from .mesh import to_manifold, union, subtract, to_trimesh
+def build_head(body_parts):
     import time
+    from .fur import all_fur
     t0 = time.time()
     parts = {}
-    core = build_core()
-    mans = [to_manifold(core, 0.05, 0.2)]
-    if fur:
-        from .fur import fur_waypoints, make_strand
-        from .fur import tuft_strands, ear_strands
-        for g, lst in fur_waypoints().items():
-            for wp in lst:
-                mans.append(to_manifold(make_strand(core_pt, core_normal, wp), 0.05, 0.25))
-        for st in ear_strands(1) + ear_strands(-1):
-            mans.append(to_manifold(st, 0.05, 0.25))
-    head = union(mans)
-    print(f"   Kopf: {len(mans)} Körper vereinigt ({time.time()-t0:.1f}s)")
-    adds, cuts = [], []
-    # Unterseite plan (Druckbett)
-    cuts.append(to_manifold(cq.Solid.makeBox(400, 400, 50, V(0, -200, CORE_Z0 - 50))))
 
-    # ---- Hörner: Auflagefläche, Zapfen
+    head = union([tm2man(core_mesh())] + [tm2man(l) for l in all_fur()])
+    adds, cuts, late = [], [], []
+    pocket_cuts = []
+
+    # Maul + Tasche (Steckweg nach vorne)
+    muzzle_man = build_muzzle()
+    pocket_cuts.append(sweep(muzzle_mesh(MUZZLE_TOL, 64, pocket=True), (1, 0, 0), 70, step=1.0, jitter=0.0))
+    pocket_floor = superellipse_pts(36, 20, 3.0, 0, 120.5, 72)
+    adds.append(yz_prism(CS(pocket_floor), MX0 - 16, MX0 + 1))
+    for y, z in MUZZLE_PEGS:
+        late.append(yz_prism(diamond_cs(y, z, PEG_R), MX0 - 3, MX0 + 6.0))
+    print(f"   Maul ({time.time()-t0:.1f}s, {_mem()})")
+
+    # Augen
+    eyes = {}
+    for s, nm in ((1, "auge_links"), (-1, "auge_rechts")):
+        p, d = eye_frame(s)
+        cuts += [to_manifold(c, 0.05, 0.3) for c in eye_socket(p, d)]
+        eyes[nm] = (_orient_solid(eye_solid(), p, d), d)
+
+    # Hörner: Sockel + Zapfen am Kopf, Steckweg frei
     horns = {}
-    pegs = []
     for s, nm in ((1, "horn_links"), (-1, "horn_rechts")):
-        up = horn_frame(s)
-        pts = horn_path(s)
-        root = pts[0] + unit(pts[1] - pts[0]) * 4.0
-        h = horn_raw(s)
-        big = _orient_solid(cq.Solid.makeBox(200, 200, 100, V(-100, -100, -100)), root, up)
-        h = h.cut(big)
-        peg_len, peg_d = 10.0, 10.0
-        rh = peg_d / 2 + TOL_PRESS
-        h = h.cut(_orient_solid(cq.Solid.makeCylinder(rh, peg_len + 1.0, V(0, 0, -0.5)), root, up))
-        # Kegelspitze statt flacher Decke im Sackloch
-        h = h.cut(_orient_solid(cq.Solid.makeCone(rh, 0.05, rh, V(0, 0, peg_len + 0.49)), root, up))
+        h, root, up = build_horn(s)
         horns[nm] = (h, up)
-        adds.append(to_manifold(_orient_solid(cq.Solid.makeCylinder(9.0, 18.0, V(0, 0, -18.0)), root, up)))
-        hm = to_manifold(h, 0.1, 0.3)
-        a1 = unit(np.cross(up, (1, 0, 0)))
-        a2 = np.cross(up, a1)
-        sweep = []
-        for k in np.arange(0, 60, 1.0):
-            for j in ((0, 0), (0.3, 0), (-0.3, 0), (0, 0.3), (0, -0.3)):
-                sweep.append(hm.translate(tuple(up * k + a1 * j[0] + a2 * j[1])))
-        cuts.append(union(sweep))
-        pegs.append(to_manifold(_orient_solid(cq.Solid.makeCylinder(peg_d / 2, peg_len, V(0, 0, -1.0)), root, up)))
+        cuts.append(sweep(to_manifold(h, 0.1, 0.3), up, 70, step=1.0, jitter=0.12))
+        adds.append(to_manifold(_orient_solid(cq.Solid.makeCylinder(16.0, 24.0, V(0, 0, -24.0)), root, up)))
+        late.append(to_manifold(_orient_solid(cq.Solid.makeCylinder(HORN_PEG_D / 2, HORN_PEG_L, V(0, 0, -1.0)),
+                                              root, up)))
+    print(f"   Hörner ({time.time()-t0:.1f}s, {_mem()})")
 
-    # ---- Maul
-    sec = muzzle_sections(TOL_PRESS)[1]
-    cuts.append(to_manifold(muzzle_solid(TOL_PRESS)))
-    sface = yz_face(superellipse_pts(sec[1] / 2, sec[2] / 2, sec[4], 0, sec[3], 96)).translate(V(MX0, 0, 0))
-    cuts.append(to_manifold(cq.Solid.extrudeLinear(sface, V(80, 0, 0))))
-    cuts.append(to_manifold(cq.Solid.extrudeLinear(sface, V(60, 0, 60))))
-    cuts.append(to_manifold(extrude_x(yz_face(superellipse_pts(MB_W / 2 + TOL_PRESS, MB_H / 2 + TOL_PRESS, 3.2, 0, MZ, 64)),
-                                      MX0, MX0 + 12)))
-    adds.append(to_manifold(extrude_x(yz_face(superellipse_pts(MB_W / 2 - 1, MB_H / 2 - 1, 3.2, 0, MZ, 64)), MX0 - 30, MX0)))
+    # Ohren: Steckweg nach außen
+    ears = build_ears()
+    for nm, (e, w, u) in ears.items():
+        cuts.append(sweep(e, u, 60, step=1.0, jitter=0.2))
+    print(f"   Ohren ({time.time()-t0:.1f}s, {_mem()})")
+
+    # Fadenkanal: hinter dem Maul waagrecht nach hinten, Einführschlitz von unten (Bartlücke)
+    cuts.append(to_manifold(teardrop((HEAD_BACK_X - 5, 0, SMILE_Z), (1, 0, 0), CHANNEL_D,
+                                     MX0 + 2 - (HEAD_BACK_X - 5), (0, 0, 1)), 0.05, 0.3))
+    slit = CS([(-1.1, HEAD_Z0 - 10), (1.1, HEAD_Z0 - 10), (1.1, SMILE_Z), (0, SMILE_Z + 1.1),
+                             (-1.1, SMILE_Z)])
+    cuts.append(yz_prism(slit, HEAD_BACK_X - 5, MX0 + 60))
+
+    from .mesh import roof_keepout
+    cuts = [roof_keepout(union(cuts), HEAD_Z0, dz=0.2)] + pocket_cuts
+    print(f"   Freiräume mit Dach ({time.time()-t0:.1f}s, {_mem()})")
     head = union([head] + adds)
     head = subtract(head, cuts)
-    head = union([head] + pegs + [to_manifold(p) for p in muzzle_pegs()])
+    head = union([head] + late)
+    print(f"   Kopf lokal ({time.time()-t0:.1f}s, {_mem()})")
 
-    # ---- Augen
-    eyes = {}
-    tm = to_trimesh(head)
-    ecuts = []
-    for s, nm in ((1, "auge_links"), (-1, "auge_rechts")):
-        d = unit((1.0, s * 0.30, 0.05))
-        tgt = np.array([XC, s * 31.0, 147.0])
-        p = mesh_ray(tm, tgt + d * 200, -d)
-        loc_p = p - d * 1.2
-        ecuts += [to_manifold(x) for x in eye_socket(loc_p, d)]
-        eyes[nm] = (_orient_solid(eye_solid(), loc_p, d), d)
+    # Montagelage, Fügeweg (senkrecht von oben auf die Frontplatte) freischneiden
+    head = tf_man(head)
+    from .mesh import slide_envelope
+    from .body import rail_solid
+    rails = [to_manifold(rail_solid(s, TOL_DOVETAIL), 0.05, 0.3) for s in (-1, 1)]
+    rails = [union([r.translate((-k, 0, 0)) for k in (0, 4, 8, 12)]) for r in rails]   # nach hinten verlängert:
+    env = slide_envelope(rails,                                                         # Dach lehnt an der Platte
+                         HEAD_Z0 - 5, PLANK_ZT + 2, tol=0.0, dz=0.4)
+    back = m3.Manifold.cube([300, 600, 600]).translate([HEAD_BACK_X + TOL_SLIDE - 300, -300, -100])
+    bed = m3.Manifold.cube([800, 800, 300]).translate([-200, -400, HEAD_Z0 - 300])
+    head = subtract(head, [env, back, bed])
+    print(f"   Fügeweg ({time.time()-t0:.1f}s, {_mem()})")
+    from .mesh import printable_fill
+    keep = union([tf_man(union(cuts)), env, back])
+    head = printable_fill(head, HEAD_Z0, 0.2, keep_out=keep)
+    head = subtract(head, [keep])
+    from .mesh import printable_carve
+    head = printable_carve(head, HEAD_Z0)
+    print(f"   Stützfüllung ({time.time()-t0:.1f}s, {_mem()})")
+    comps = sorted(head.decompose(), key=lambda c: -c.volume())
+    dropped = [round(c.volume(), 1) for c in comps[1:]]
+    if dropped:
+        print(f"   lose Splitter entfernt: {len(dropped)} Stück, zusammen {sum(dropped):.1f} mm³")
+    head = comps[0]
+    print(f"   Kopf fertig ({time.time()-t0:.1f}s, {_mem()})")
 
-    # ---- Rückseite (Aufschieben von oben), Ebene, Fadenschlitz
-    ecuts.append(to_manifold(head_envelope()))
-    ecuts.append(to_manifold(cq.Solid.makeBox(100, 400, 400, V(X_BACK - 100, -200, 0))))
-    ecuts.append(to_manifold(cq.Solid.makeBox(150, 2.2, MOUTH_Z - 30, V(X_BACK - 5, MOUTH_Y - 1.1, 30))))
-    # Giebel über dem Schlitz (keine flache Decke)
-    gf = yz_face([(MOUTH_Y - 1.1, MOUTH_Z - 0.01), (MOUTH_Y + 1.1, MOUTH_Z - 0.01), (MOUTH_Y, MOUTH_Z + 1.1)])
-    ecuts.append(to_manifold(extrude_x(gf, X_BACK - 5, X_BACK + 145)))
-    head = subtract(head, ecuts)
-    head = union([c for c in head.decompose() if c.volume() > 5.0])
-    print(f"   Kopf fertig ({time.time()-t0:.1f}s)")
-
-    parts["kopf"] = dict(mesh=head, shape=None, color="holz", up=UP_Z, qty=1,
-                         # Rest: verstreute Rundungen von Strähnenspitzen, je Stelle <= 3,5 mm²
-                         overhang_ok=25.0,
-                         desc="Kopf mit Fell, wird von oben aufgeschoben")
-    mshape, mmesh = build_muzzle()
-    parts["maul"] = dict(shape=mshape, mesh=mmesh, color="beige", up=(1, 0, 0), qty=1,
-                         desc="Maul mit Nasenlöchern, Lächeln und Fadenkerbe")
+    parts["kopf"] = dict(mesh=head, shape=None, color="holz", up=(0, 0, 1), qty=1, layer_check=True,
+                         desc="Kopf mit Fell, wird senkrecht von oben auf die Schwalbenschwänze der Frontplatte geschoben")
+    parts["maul"] = dict(mesh=tf_man(muzzle_man), shape=None, color="beige", up=tuple(tf_dir((1, 0, 0))), qty=1,
+                         desc="Maul (abnehmbar): Nasenlöcher, Lächeln, Fadenloch, verdeckte Spirale")
     for nm, (h, up) in horns.items():
-        parts[nm] = dict(shape=h, color="beige", up=tuple(up), qty=1, desc="Horn (auf Zapfen gepresst)")
+        parts[nm] = dict(shape=tf_shape(h), color="beige", up=tuple(tf_dir(up)), qty=1,
+                         desc="Horn, auf Zapfen gepresst")
     for nm, (e, d) in eyes.items():
-        parts[nm] = dict(shape=e, color="schwarz", up=tuple(d), qty=1, desc="Auge (eingepresst)")
+        parts[nm] = dict(shape=tf_shape(e), color="schwarz", up=tuple(tf_dir(d)), qty=1,
+                         desc="Auge, eingepresst")
+    for nm, (e, w, u) in ears.items():
+        parts[nm] = dict(mesh=tf_man(e), shape=None, color="holz", up=tuple(tf_dir(w)), qty=1, layer_check=True,
+                         insert=tuple(tf_dir(u)), desc="Ohr, flach gedruckt, von außen eingesteckt")
     return parts

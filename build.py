@@ -30,9 +30,11 @@ def collect(only=None):
     from cad.body import build_body
     parts = {}
     parts.update(build_body())
-    from cad.head import build_head
-    parts.update(build_head(parts))
-    if os.path.exists(os.path.join(ROOT, "cad", "tail.py")):
+    skip = [s for s in os.environ.get("YARNCOW_SKIP", "").split(",") if s]   # nur für die Entwicklung
+    if "head" not in skip:
+        from cad.head import build_head
+        parts.update(build_head(parts))
+    if "tail" not in skip:
         from cad.tail import build_tail
         parts.update(build_tail(parts))
     parts = {k: v for k, v in parts.items() if not k.startswith("_")}
@@ -70,6 +72,34 @@ def overhang_check(m, max_deg=OVERHANG_MAX + 2.5, bed_eps=0.3):
     bad = (n[:, 2] < lim) & (c[:, 2] > bed_eps)
     bridge = bad & (n[:, 2] < -0.9995)
     return bad & ~bridge, m.area_faces[bad & ~bridge].sum(), m.area_faces[bridge].sum()
+
+
+def layer_check(man, h=0.2, max_deg=OVERHANG_MAX + 2.5):
+    """Prüfung wie im Slicer: jede Schicht muss auf der vorherigen aufliegen (seitlicher Überstand
+    höchstens h*tan(max_deg)).  Liefert (größte freie Stelle in mm², Summe, Anzahl freier Inseln)."""
+    import manifold3d as m3
+    bb = man.bounding_box()
+    allow = h * math.tan(math.radians(max_deg))
+    prev = None
+    worst, total, islands = 0.0, 0.0, 0
+    z = bb[2] + h * 0.5
+    while z < bb[5]:
+        S = man.slice(float(z))
+        if prev is not None and not S.is_empty():
+            free = S - prev.offset(allow, m3.JoinType.Round)
+            if not free.is_empty():
+                for part in free.decompose():
+                    a = part.area()
+                    if a < 0.05:
+                        continue
+                    total += a
+                    worst = max(worst, a)
+                for comp in S.decompose():
+                    if (comp ^ prev).is_empty() and comp.area() > 0.3:
+                        islands += 1
+        prev = S
+        z += h
+    return worst, total, islands
 
 
 def max_cluster(m, mask):
@@ -114,7 +144,12 @@ def main():
         fits = all(e <= BED for e in ext)
         bad, area, barea = overhang_check(tp)
         cmax = max_cluster(tp, bad)
-        ok = valid and nsol == 1 and fits and area < p.get("overhang_ok", 1.0) and cmax < 5.0
+        if p.get("layer_check"):          # Treppen aus der Stützfüllung: Prüfung schichtweise wie im Slicer
+            lw, lt, isl = layer_check(pm)
+            ok = valid and nsol == 1 and fits and lw < 5.0 and isl == 0
+            print(f"   Schichtprüfung {name}: größte freie Stelle {lw:.1f} mm², Summe {lt:.1f} mm², freie Inseln {isl}")
+        else:
+            ok = valid and nsol == 1 and fits and area < p.get("overhang_ok", 1.0) and cmax < 5.0
         ok_all &= ok
         vol = man.volume() / 1000
         report.append(dict(teil=name, farbe=COLORS[p["color"]][0], ok=bool(ok), koerper=nsol,
@@ -170,6 +205,10 @@ def main():
             dict(name="oben", dir=[0.25, -0.35, 1.0]),
         ]
         out = os.path.join(TMP, "scene.json")
+        if only and os.path.exists(out):           # Teilbau: übrige Teile aus dem letzten Lauf behalten
+            names = {sp["name"] for sp in scene_parts}
+            old = json.load(open(out))["parts"]
+            scene_parts = scene_parts + [sp for sp in old if sp["name"] not in names and os.path.exists(sp["stl"])]
         with open(out, "w") as fh:
             json.dump(dict(parts=scene_parts, views=views), fh)
         prev = os.path.join(EXP, "preview") if not args.no_export else os.path.join(TMP, "preview")
