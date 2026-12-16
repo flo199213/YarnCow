@@ -24,11 +24,11 @@ scene = json.load(open(os.path.join(TMP, "scene.json")))
 # Wollknäuel nur zur Anschauung (kein Bauteil): Innenraum Ø110 x 160
 sys.path.insert(0, ROOT)
 import trimesh
-from cad.params import ZC
-wf = os.path.join(TMP, "wolle_dummy.stl")
+from cad.koerper import ZC
+wf = os.path.join(TMP, "wolle_dummy2.stl")
 if not os.path.exists(wf):
     ball = trimesh.creation.icosphere(5, 1.0)
-    ball.apply_scale((76, 55, 55)); ball.apply_translation((80, 0, ZC))
+    ball.apply_scale((80, 55, 55)); ball.apply_translation((-89.5, 0, ZC))
     ball.export(wf)
 scene["parts"] = [p for p in scene["parts"] if p.get("name") != "wolle"] + [dict(stl=wf, color="#E9DFCB", name="wolle")]
 views = [dict(name="foto", dir=[float(v) for v in a.dir.split(",")], zoom=a.zoom, light=[0.5, 1.0, 1.6])]

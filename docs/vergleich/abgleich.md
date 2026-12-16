@@ -1,3 +1,57 @@
+# Abgleich Schritt 2 – Körper, Platten, Hinterteil, Beine (Stand 16.12.2026)
+
+Grundlage: Vorgabe des Auftraggebers für Schritt 2 (`docs/VORGABE.md`, markiertes Bild
+`docs/referenz/schritt2_markiert.jpg`). Der Kopf aus Schritt 1 bleibt unverändert. Einzige Ergänzung am Kopf:
+4 Bohrungen für Ruthex M3 in der ebenen Rückseite, an denen die Platten angeschraubt werden.
+Vom Körper der Vorlage-3MF wird nichts übernommen.
+
+![Foto gegen Modell](vergleich.png)
+
+## Umsetzung der Vorgabe
+
+| Vorgabe | Umsetzung |
+|---|---|
+| 5 Ringe, je ein Teil, Mitte etwas größer, hinten kleiner | Außenradien 67 / 71 / 73 / 71 / 67 mm, Profil 18 breit × 8 dick, flach liegend gedruckt |
+| breite Aussparungen oben/unten für Deck- und Bodenplatte | Nut 64,5 mm breit (Platte 64 + 2 × 0,25), oben z ≥ 146, unten z ≤ 18 |
+| Platten von oben bzw. unten mit den Ringen verschraubt | je Ring 2 × M3-Senkkopf pro Platte, Ruthex kurz im Ring |
+| Hinterteil steckbar, Schwalbenschwanz gefast, Aussparung | Deck- und Bodenplatte enden hinten in einem Schwalbenschwanz (Hals 9, Kopf 13, Länge 7, Fase 1). Das Hinterteil hat passende Nuten mit 0,25 mm Spiel, Einlauffasen und eine Tasche unter der oberen Nut |
+| Hinterteil höher ansetzen, waagrecht einschieben, nach unten drücken | 9,5 mm höher ansetzen, nach vorn schieben, absenken. Danach ist das Teil formschlüssig verriegelt (Prüfung: 3 mm nach hinten ohne Anheben → 113 mm³ Überdeckung) |
+| Beine zweiteilig, gepresst, nach außen gespreizt, unten dicker | Bein + Huf (dunkel), Pressfitzapfen Ø 12 (0,15 mm). Spreizung 6° seitlich / 3° längs, r 17 → 18,6 → 19,6 |
+| Rundung unten, kleine Rundung an der Teilung | Sohle R 4, Kante am Bein unten R 2 |
+| Bodenplatte flach gedruckt, dicke Erhebungen in den Ecken zwischen den Ringen, ihrer Form folgend | 4 Hüftsockel (runder Beinansatz mit Kuppel plus Steg in der Lücke zwischen Ring 1/2 bzw. 4/5, der Ringkrümmung folgend, 45°-Fase zur Platte) |
+| Beine von innen angeschraubt | je Bein 2 × M3-Senkkopf von innen durch den Sockel (Auflage z = 22), Ruthex normal im Bein |
+| Faden-Loch | bleibt wie in Schritt 1 (Ø 3 im Maul), Fadenführung folgt später |
+| Werkzeug (Nadeln, Schere) | entfällt laut Vorgabe |
+
+## Montageprüfung (`tools/fit_check.py`)
+
+Keine Durchdringung in Montagelage. Alle Fügewege sind frei:
+- Ringe von oben auf die Bodenplatte (180 mm);
+- Deckplatte von oben (40 mm);
+- Beine und Hufe von unten (20 / 12 mm);
+- Hinterteil: 1) 9,5 mm anheben, 2) 20 mm nach hinten abziehen;
+- Kopfteile wie in Schritt 1.
+
+Montagereihenfolge:
+1. Bodenplatte mit dem Flansch an den Kopf schrauben (2 × M3 × 10, Ruthex im Kopf).
+2. Ringe 1–5 von oben in die Bodenplatte setzen, von unten verschrauben.
+3. Deckplatte von oben in die Ringnuten legen, verschrauben, Flansch an den Kopf schrauben.
+4. Beine von innen an die Hüftsockel schrauben, Hufe aufpressen.
+5. Knäuel einlegen, Hinterteil erhöht ansetzen, nach vorn schieben, nach unten drücken.
+
+## Hinweise / Grenzen
+
+- **Sichtbare Schrauben:** Die Deckplatte wird laut Vorgabe von oben verschraubt. Dadurch sind 10 Senkköpfe
+  oben bündig sichtbar. Unsichtbar ginge es nur mit Schrauben von innen aus den Ringen, das widerspricht
+  aber „von oben“.
+- **Flanschschrauben zum Kopf:** Sie werden von innen durch den Fassraum gesetzt. Die obere ist nur bei
+  abgenommenem Hinterteil und ohne Knäuel mit einem langen Schraubendreher (Klinge ≥ 180 mm) gerade von hinten erreichbar.
+  Deshalb Schritt 3 vor dem Einlegen der Wolle ausführen.
+- **Schwanz:** in Schritt 2 nicht vorgegeben, daher noch nicht modelliert.
+- **Hufaufnahme:** ebener Grund Ø 12,3 als kurze Brücke (119 mm²), druckt ohne Support.
+
+---
+
 # Abgleich Schritt 1 – Kopf aus der Vorlage zerlegt (Stand 16.12.2026)
 
 Grundlage ist die vom Auftraggeber gelieferte Vorlage `cad/assets/kuh_vorlage.3mf`

@@ -55,6 +55,37 @@ im Screenshot (Farbvarianten, andere Tiere) sind **keine** Vorlage.
 - **Schritt 2 (Körper) beginnt erst nach Freigabe von Schritt 1 durch den Auftraggeber.**
 - Code: `cad/kopf_import.py`. Abgleich Schritt 1: `docs/vergleich/abgleich.md`.
 
+## Schritt 2 – Körper (Vorgabe des Auftraggebers, 16.12.2026)
+
+Schritt 1 (Kopf) ist freigegeben. **Der Kopf bleibt, wie er ist.** Ergänzt werden nur die
+Befestigungspunkte an seiner ebenen Rückseite.
+
+- **Fadenloch/Fadenführung:** vorerst nicht bearbeiten (kommt später).
+- **Kopf fest montiert.** Die Wolle wird über das **steckbare Hinterteil** eingelegt.
+  - Deck- und Bodenplatte enden hinten in einem **gefasten Schwalbenschwanz**.
+  - Das Hinterteil wird von oben aufgesteckt.
+  - Das Hinterteil hat eine **Aussparung**: Man setzt es etwas höher als die Endlage an, schiebt
+    es waagrecht heran und drückt es dann nach unten.
+  - Toleranzen und Fasen so wählen, dass der Mechanismus reibungslos läuft.
+- **Körper** (blau markiert im Bild, `docs/referenz/schritt2_markiert.jpg`):
+  - **fünf Ringe**, jeder am Stück gedruckt;
+  - zur Mitte hin leicht größer im Durchmesser, nach hinten wieder kleiner;
+  - Profil breiter als dick, flach liegend gedruckt;
+  - oben und unten **breite Einkerbungen** für Deck- und Bodenplatte;
+  - die Platten werden von oben bzw. von unten an die Ringe geschraubt.
+- **Beine** (rot markiert):
+  - zweiteilig (Bein + Huf), per **Pressfit** gesteckt;
+  - laufen **leicht nach außen** und werden **nach unten leicht dicker**;
+  - Rundung unten am Boden, kleine Rundung am Übergang der beiden Teile.
+- **Montage der Beine:**
+  - Die Bodenplatte wird flach liegend gedruckt.
+  - Sie hat an den vier Ecken **dicke Erhöhungen** zwischen den Ringen, die deren Form folgen.
+  - Dort werden die Beine angeschraubt, Schraube **von innen**.
+- **Orange durchgestrichen** (Werkzeuge: Häkelnadeln, Schere, Köcher): **komplett ignorieren**.
+- Alle Schraubverbindungen: **Ruthex M3 + M3 Senkkopf**.
+- Abschließende **Montageprüfung**. Melden, wenn etwas den Vorgaben widerspricht, weil es so nicht
+  montierbar wäre.
+
 ## Merkmale des Originals (Checkliste für den Bildabgleich)
 
 Proportionen beziehen sich auf die Ansicht im Bild (schräg von vorne links, leicht von oben).
