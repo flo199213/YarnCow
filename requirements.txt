@@ -6,3 +6,4 @@ rtree
 scipy
 numpy
 fast_simplification
+scikit-image

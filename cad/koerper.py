@@ -4,8 +4,10 @@ Koordinaten wie beim Kopf: x nach vorn, y nach links, z nach oben; Kopfrückseit
 Aufbau (von vorn nach hinten):
   - Kopf (fest): Deck- und Bodenplatte sind vorn mit je einer Lasche an seine Rückseite
     geschraubt (M3-Senkkopf von innen, Ruthex im Kopf).
-  - 5 Ringe (Fassform, Mitte größer), oben/unten eingekerbt für die Platten, von oben bzw. unten
-    mit den Platten verschraubt (M3-Senkkopf, Ruthex kurz im Ring).
+  - 5 Ringe (Fassform, Mitte größer), oben/unten eingekerbt für die Platten.  Vorderster und
+    hinterster Ring zweigeteilt, die Hälften schräg montiert (Draufsicht: außen nach vorn bzw. hinten).
+    Deckplatte: Schraube von innen durch den Ring in Ruthex kurz in der Platte (oben unsichtbar);
+    Bodenplatte: Schraube von unten durch die Platte in Ruthex kurz im Ring.
   - Bodenplatte mit vier Hüften zwischen den Ringen; dort sitzen die Beine (Schraube von innen).
   - Hinterteil: wird auf die gefasten Schwalbenschwänze am Ende von Deck- und Bodenplatte gesteckt.
     Eine Tasche unter dem oberen Schlitz erlaubt: etwas höher ansetzen, waagrecht heranschieben,
@@ -24,9 +26,13 @@ ZC = 82.0                                   # Fassachse (Höhe im Kopf-Koordinat
 RING_R = [67.0, 71.0, 73.0, 71.0, 67.0]     # Außenradius je Ring (Mitte größer)
 RING_T = 8.0                                # radiale Stärke
 RING_W = 18.0                               # Breite (x), > Stärke
-RING_PITCH = 37.5
-RING_C = [-14.5 - RING_PITCH * i for i in range(5)]
+RING_C = [-22.5, -54.5, -89.5, -124.5, -151.6]   # Ringmitte (Endringe: Drehachse am Plattenrand)
 RING_CH = 1.0
+# Endringe (1 und 5) zweigeteilt, die Hälften schräg (Draufsicht: außen nach vorn bzw. hinten)
+TILT = {0: 1.0, 4: -1.0}                    # Ringindex -> Richtung, in die die Außenseite ausweicht (+x vorn)
+TILT_DEG = 15.0
+TILT_U = 20.0                               # Drehachse (senkrecht) im Abstand |y| = 20
+HALF_U0 = 3.0                               # Hälften enden bei |y| = 3 (Spalt unter den Platten)
 
 PLATE_HW = 32.0                             # halbe Plattenbreite
 PLATE_T = 8.0
@@ -52,7 +58,6 @@ REAR_R = 67.0
 
 # Beine
 GROUND = -26.0
-LEG_X = [-33.25, -145.75]                   # zwischen Ring 1/2 und Ring 4/5
 LEG_Y = 40.0
 LEG_SPLAY_Y, LEG_SPLAY_X = 6.0, 3.0         # Grad nach außen / nach vorn bzw. hinten
 LEG_R_TOP, LEG_R_JOINT, LEG_R_SOLE = 17.0, 18.6, 19.6
@@ -101,12 +106,56 @@ def _chamfer_faces(sol, sel, d):
 
 
 # ------------------------------------------------------------------ Ringe
+def half_beta(i, s):
+    """Drehwinkel (Grad, um +z) der Ringhälfte s (+1 links, -1 rechts) von Endring i."""
+    return -s * TILT[i] * TILT_DEG
+
+
+def tilt_xy(i, s, x, y):
+    """Punkt (x, y) einer ungedrehten Ringhälfte in die Montagelage drehen."""
+    if i not in TILT:
+        return np.array([x, y], float)
+    b = math.radians(half_beta(i, s))
+    px, py = RING_C[i], s * TILT_U
+    dx, dy = x - px, y - py
+    return np.array([px + dx * math.cos(b) - dy * math.sin(b), py + dx * math.sin(b) + dy * math.cos(b)])
+
+
+def _tilt(sol, i, s):
+    return sol.rotate(V(RING_C[i], s * TILT_U, 0), V(RING_C[i], s * TILT_U, 1), half_beta(i, s))
+
+
+def ring_face_x(i, s, y, side):
+    """x der Vorder- (side=+1) bzw. Rückseite (-1) von Ring i auf der Seite s bei |y| (Montagelage)."""
+    if i not in TILT:
+        return RING_C[i] + side * RING_W / 2
+    # ungedrehter Punkt (c + side*W/2, s*u) landet bei |y|: u numerisch suchen
+    us = np.linspace(0, 100, 2001)
+    ys = np.array([abs(tilt_xy(i, s, RING_C[i] + side * RING_W / 2, s * u)[1]) for u in us])
+    u = np.interp(abs(y), ys, us)
+    return float(tilt_xy(i, s, RING_C[i] + side * RING_W / 2, s * u)[0])
+
+
+def ring_screw_pts(i):
+    """(x, y) der Schrauben Ring <-> Platten (oben und unten gleich), Montagelage."""
+    return [tuple(tilt_xy(i, s, RING_C[i], s * RING_SCREW_Y)) for s in (-1, 1)]
+
+
+def _half_box(s, off=0.0):
+    u0 = HALF_U0 - off
+    return _box(-400, 400, u0, 300, -300, 300) if s > 0 else _box(-400, 400, -300, -u0, -300, 300)
+
+
 def ring_envelope(i, off=0.0):
+    """Hüllkörper (für Aussparungen) in Montagelage; Endringe als zwei gedrehte Halbscheiben."""
     c, R = RING_C[i], RING_R[i]
-    return _xcyl(R + off, c - RING_W / 2 - off, c + RING_W / 2 + off)
+    full = _xcyl(R + off, c - RING_W / 2 - off, c + RING_W / 2 + off)
+    if i not in TILT:
+        return full
+    return fuse_all([_tilt(full.intersect(_half_box(s, off)), i, s) for s in (-1, 1)])
 
 
-def ring(i):
+def _ring_body(i):
     c, R = RING_C[i], RING_R[i]
     x0, x1 = c - RING_W / 2, c + RING_W / 2
     r = _xcyl(R, x0, x1)
@@ -116,11 +165,34 @@ def ring(i):
     hw = PLATE_HW + NOTCH_TOL
     r = r.cut(_box(x0 - 1, x1 + 1, -hw, hw, TOP_Z0, 300))
     r = r.cut(_box(x0 - 1, x1 + 1, -hw, hw, -300, BOT_Z1))
+    return r
+
+
+def _ring_holes(i, sides=(-1, 1)):
+    """oben: Durchgang mit Senkung von innen (Schraube von unten in die Deckplatte);
+    unten: Ruthex kurz (Schraube von unten durch die Bodenplatte)."""
+    c = RING_C[i]
     holes = []
-    for s in (-1, 1):
-        holes.append(teardrop((c, s * RING_SCREW_Y, TOP_Z0 + 0.01), DN_Z, INSERT_D, INSERT_L_SHORT + 1.0, UP_X))
+    for s in sides:
+        holes.append(csk_hole((c, s * RING_SCREW_Y, CHORD_T), UP_Z, TOP_Z0 - CHORD_T + 1.0, tip_up=UP_X))
         holes.append(teardrop((c, s * RING_SCREW_Y, BOT_Z1 - 0.01), UP_Z, INSERT_D, INSERT_L_SHORT + 1.0, UP_X))
-    return cut_all(r, holes).clean()
+    return holes
+
+
+def ring(i):
+    return cut_all(_ring_body(i), _ring_holes(i)).clean()
+
+
+def ring_half(i, s):
+    """Hälfte s eines Endrings, flach gedruckt, in Montagelage gedreht."""
+    h = _ring_body(i).intersect(_half_box(s))
+    h = cut_all(h, _ring_holes(i, (s,))).clean()
+    return _tilt(h, i, s)
+
+
+def ring_half_up(i, s):
+    b = math.radians(half_beta(i, s))
+    return (math.cos(b), math.sin(b), 0.0)
 
 
 # ------------------------------------------------------------------ Platten
@@ -149,11 +221,13 @@ def _plate(z0, z1, flange, ch_sel, ch):
 
 
 def deckplatte():
+    """Deckplatte: von unten mit den Ringen verschraubt (Ruthex kurz in der Platte, Schraube von innen
+    durch den Ring) -> oben keine Schraubenköpfe."""
     p = _plate(TOP_Z0, TOP_Z1, TOP_FLANGE, ">Z", 1.2)
     holes = []
-    for c in RING_C:
-        for s in (-1, 1):
-            holes.append(csk_hole((c, s * RING_SCREW_Y, TOP_Z1), DN_Z, PLATE_T + 1.0))
+    for i in range(5):
+        for px, py in ring_screw_pts(i):
+            holes.append(_blind_hole((px, py, TOP_Z0), UP_Z, INSERT_D, INSERT_L_SHORT + 1.0))
     for s in (-1, 1):
         holes.append(csk_hole((-FLANGE_T, s * TOP_FLANGE["sy"], TOP_FLANGE["sz"]), UP_X, FLANGE_T + 1.0, tip_up=DN_Z))
     return cut_all(p, holes).clean()
@@ -168,10 +242,10 @@ def _hip(xl, s):
         _box(xl - 30, xl + 30, yc - 30, yc + 30, HIP_Z1 - 0.01, HIP_Z1 + 30))
     sock = sock.fuse(dome)
     sock = sock.fuse(_box(xl - HIP_HX, xl + HIP_HX, min(s * HIP_Y0, yc), max(s * HIP_Y0, yc), BOT_Z0, BOT_Z1))
-    # Bogen zwischen den Ringen (folgt der Fassform), nur in der Lücke
-    gap = [(RING_C[i] - RING_W / 2, RING_C[i + 1] + RING_W / 2) for i in range(4)]
-    g0, g1 = [g for g in gap if g[1] < xl < g[0]][0]
-    rmin = min(RING_R[i] for i in range(5) if abs(RING_C[i] - xl) < RING_PITCH)
+    # Bogen zwischen den Ringen (folgt der Fassform), nur in der Lücke; am schrägen Endring wird er
+    # unten mit dessen Hüllkörper beschnitten (folgt so der schrägen Ringfläche)
+    g1, g0 = hip_gap(xl)
+    rmin = min(RING_R[0], RING_R[1]) if xl > -90 else min(RING_R[3], RING_R[4])
     # Querschnitt: Fassbogen (Radius des kleineren Nachbarrings) bis zur 45°-Stelle, darunter 45°-Fase
     a45 = math.radians(45)
     y45, z45 = rmin * math.cos(a45), ZC - rmin * math.sin(a45)
@@ -187,6 +261,27 @@ def _hip(xl, s):
     return h
 
 
+def hip_gap(xl):
+    """x-Bereich des Hüftbogens: von der Fläche des inneren Nachbarrings bis in den schrägen Endring."""
+    if xl > -90:      # vorn: Ring 2 (gerade) .. Ring 1 (schräg)
+        lo = RING_C[1] + RING_W / 2
+        hi = min(ring_face_x(0, 1, y, 1) for y in (HIP_Y0, HIP_Y1)) - 0.5
+    else:             # hinten: Ring 5 (schräg) .. Ring 4 (gerade)
+        lo = max(ring_face_x(4, 1, y, -1) for y in (HIP_Y0, HIP_Y1)) + 0.5
+        hi = RING_C[3] - RING_W / 2
+    return lo, hi
+
+
+def _leg_x():
+    """Beine mittig in der Lücke Ring 1/2 bzw. 4/5 auf Höhe der Beinachse (|y| = LEG_Y)."""
+    front = 0.5 * (ring_face_x(0, 1, LEG_Y, -1) + RING_C[1] + RING_W / 2)
+    rear = 0.5 * (ring_face_x(4, 1, LEG_Y, 1) + RING_C[3] - RING_W / 2)
+    return [round(front, 2), round(rear, 2)]
+
+
+LEG_X = _leg_x()
+
+
 def leg_screw_pts(xl, s):
     return [(xl, s * (LEG_Y - LEG_SCREW_DY)), (xl, s * (LEG_Y + LEG_SCREW_DY))]
 
@@ -196,9 +291,9 @@ def bodenplatte():
     hips = [_hip(xl, s) for xl in LEG_X for s in (-1, 1)]
     p = fuse_all([p] + hips)
     cuts = [ring_envelope(i, 0.3).intersect(_box(-300, 300, -300, 300, BOT_Z1, 300)) for i in range(5)]
-    for c in RING_C:
-        for s in (-1, 1):
-            cuts.append(csk_hole((c, s * RING_SCREW_Y, BOT_Z0), UP_Z, PLATE_T + 1.0))
+    for i in range(5):
+        for px, py in ring_screw_pts(i):
+            cuts.append(csk_hole((px, py, BOT_Z0), UP_Z, PLATE_T + 1.0))
     for s in (-1, 1):
         cuts.append(csk_hole((-FLANGE_T, s * BOT_FLANGE["sy"], BOT_FLANGE["sz"]), UP_X, FLANGE_T + 1.0, tip_up=UP_Z))
     for xl in LEG_X:
@@ -301,8 +396,14 @@ def kopf_insert_holes():
 def build_koerper():
     parts = {}
     for i in range(5):
-        parts[f"ring_{i + 1}"] = dict(shape=ring(i), color="holz", up=UP_X,
-                                      desc=f"Ring {i + 1}, Ø{2 * RING_R[i]:.0f}, flach gedruckt")
+        if i in TILT:
+            for s, nm in ((1, "links"), (-1, "rechts")):
+                parts[f"ring_{i + 1}_{nm}"] = dict(shape=ring_half(i, s), color="holz", up=ring_half_up(i, s),
+                                                   desc=f"Ring {i + 1} {nm}e Hälfte, Ø{2 * RING_R[i]:.0f}, "
+                                                        f"{TILT_DEG:.0f}° schräg montiert, flach gedruckt")
+        else:
+            parts[f"ring_{i + 1}"] = dict(shape=ring(i), color="holz", up=UP_X,
+                                          desc=f"Ring {i + 1}, Ø{2 * RING_R[i]:.0f}, flach gedruckt")
     parts["deckplatte"] = dict(shape=deckplatte(), color="holz", up=DN_Z,
                                desc="Deckplatte: Lasche an den Kopf, Schwalbenschwanz hinten")
     parts["bodenplatte"] = dict(shape=bodenplatte(), color="holz", up=UP_Z,

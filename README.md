@@ -3,7 +3,7 @@
 Wollknäuel-Spender in Form eines Hochlandrinds.
 
 **Stand: Schritt 2 – Körper.** Der Kopf aus Schritt 1 (Vorlage `cad/assets/kuh_vorlage.3mf`, 1:1) bleibt
-unverändert. Neu dazugekommen sind:
+unverändert. Neu dazugekommen sind (Stand 16.12.2026, 3. Änderung: Endringe geteilt und schräg, Deckplatte von unten verschraubt):
 - 5 Ringe;
 - Deck- und Bodenplatte;
 - das steckbare Hinterteil (Schwalbenschwanz);
@@ -17,12 +17,13 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 
 | Teil | Farbe | Druckmaß (mm) | Drucklage | Verbindung |
 |---|---|---|---|---|
-| kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **Stützen an den Ohren** | 4 × Ruthex M3 normal in der Rückseite |
-| maul | Hellbeige | 45 × 63 × 28 | Rückseite aufs Bett | 2 Rautenzapfen am Kopf |
+| kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite |
+| maul | Hellbeige | 46 × 65 × 36 | Zapfenende aufs Bett | Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm), Rand 2° konisch, bündig |
 | horn_links / horn_rechts | Hellbeige | 26 × 35 × 54 / 34 × 38 × 59 | Zapfenende aufs Bett, **Brim** | Rautenzapfen in den Kopf |
 | auge_links / auge_rechts | Schwarz | Ø 8,6 × 5–6 | Flachseite aufs Bett | einpressen |
-| ring_1 … ring_5 | Holzbraun | bis 131 × 146 × 18 | flach | je 4 × Ruthex M3 kurz, mit den Platten verschraubt |
-| deckplatte | Holzbraun | 181 × 64 × 28 | Oberseite aufs Bett | 10 × M3 × 12 in die Ringe, 2 × M3 × 10 in den Kopf |
+| ring_2 … ring_4 | Holzbraun | bis 131 × 146 × 18 | flach | unten 2 × Ruthex M3 kurz; oben 2 × Senkung für die Schraube in die Deckplatte |
+| ring_1_links/rechts, ring_5_links/rechts | Holzbraun | 128 × 81 × 18 | flach | Endringe zweigeteilt, Hälften 15° schräg; je 1 × Ruthex kurz unten, 1 × Senkung oben |
+| deckplatte | Holzbraun | 181 × 64 × 28 | Oberseite aufs Bett | 10 × Ruthex M3 kurz von unten (Schrauben von innen durch die Ringe, oben keine Köpfe), 2 × M3 × 10 in den Kopf |
 | bodenplatte | Holzbraun | 181 × 123 × 45 | Unterseite aufs Bett | 10 × M3 × 12 in die Ringe, 2 × M3 × 10 in den Kopf, 8 × M3 × 16 in die Beine |
 | hinterteil | Holzbraun | 148 × 134 × 12 | Rückseite aufs Bett | Schwalbenschwanz, einschieben + absenken |
 | bein_1 … bein_4 | Holzbraun | 37 × 38 × 30 | Oberseite aufs Bett | je 2 × Ruthex M3 normal, Zapfen zum Huf |
@@ -30,25 +31,27 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 
 ### Stückliste Verbindungselemente
 
-| Teil | Menge |
-|---|---|
-| M3 × 12 Senkkopf (ISO 10642) | 20 |
-| M3 × 10 Senkkopf | 4 |
-| M3 × 16 Senkkopf | 8 |
-| Ruthex M3 kurz (× 4) | 20 (Ringe) |
-| Ruthex M3 normal (× 5,7) | 12 (4 Kopf, 8 Beine) |
+| Teil | Menge | Wo |
+|---|---|---|
+| M3 × 10 Senkkopf (ISO 10642) | 14 | 10 × Ring → Deckplatte (von innen), 4 × Laschen → Kopf |
+| M3 × 12 Senkkopf | 10 | Bodenplatte → Ringe (von unten) |
+| M3 × 16 Senkkopf | 8 | Bodenplatte → Beine (von innen) |
+| Ruthex M3 kurz (× 4) | 20 | 10 Ringe unten, 10 Deckplatte |
+| Ruthex M3 normal (× 5,7) | 12 | 4 Kopf, 8 Beine |
 
 ### Montage
 
-1. Bodenplatte mit dem Flansch an den Kopf schrauben.
-2. Ringe von oben einsetzen, von unten verschrauben.
-3. Deckplatte auflegen, verschrauben, Flansch an den Kopf schrauben (langer Schraubendreher, von hinten).
-4. Beine von innen anschrauben, Hufe aufpressen.
+1. Bodenplatte mit der Lasche an den Kopf schrauben.
+2. Deckplatte umgedreht hinlegen, Ringe 2–4 und die vier Endring-Hälften einsetzen und von innen
+   (durch den offenen Ring) in die Deckplatte schrauben.
+3. Diese Einheit von oben auf die Bodenplatte setzen, von unten verschrauben, Lasche der Deckplatte an den
+   Kopf schrauben (langer Schraubendreher, von hinten durch das Fass).
+4. Beine von innen anschrauben, Hufe aufpressen. Maul in die Kopftasche drücken.
 5. Knäuel einlegen. Hinterteil 9,5 mm höher ansetzen, nach vorn schieben, nach unten drücken.
 
 - **Faden:** Loch Ø 3 mitten im Lächeln; die Fadenführung folgt später.
-- **Kopf mit Stützen an den Ohren:** Hinter den Ohren gibt es keine angeformten Stützkeile mehr. Im Slicer
-  Stützen nur an den Ohren setzen (Stützenblocker/-maler, Baumstützen). Der Rest druckt ohne Support.
+- **Kopf mit Stützen:** Der Kopf hat keine angeformten Stützkeile mehr und wird mit Slicer-Stützen gedruckt
+  (Baumstützen empfohlen). Alle anderen Teile drucken ohne Support.
 - **Druckempfehlung:** Kopf mit 3 Wänden, 10 % Gyroid, Naht „zufällig“. Ringe, Platten und Beine mit
   4 Wänden, 20 % Füllung.
 

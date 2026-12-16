@@ -5,6 +5,7 @@ Aufruf: python3 tools/fit_check.py [--fast]
 import sys, os, itertools
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
+import manifold3d as m3
 import build
 from cad.mesh import transform
 
@@ -41,12 +42,14 @@ for n1, n2 in itertools.combinations(man, 2):
         print(f" {flag} {n1:12s} ∩ {n2:12s} {v:8.2f} mm³")
 
 
-def sweep(name, direction, dist, others, step=2.0, start=(0, 0, 0), label=""):
+def sweep(name, direction, dist, others, step=2.0, start=(0, 0, 0), label="", group=None):
+    """name bewegt sich (mit group: alle Teile der Gruppe gemeinsam, als ein Körper)."""
     global bad
     d = np.array(direction, float); d /= np.linalg.norm(d)
     worst = (0.0, None, 0.0)
+    mv = man[name] if group is None else m3.Manifold.batch_boolean([man[g] for g in group], m3.OpType.Add)
     for s in np.arange(step, dist + 1e-6, step):
-        mm = moved(man[name], d * s + np.asarray(start, float))
+        mm = moved(mv, d * s + np.asarray(start, float))
         for o in others:
             v = inter(mm, man[o])
             if v > worst[0]:
@@ -69,12 +72,16 @@ for n in ("auge_links", "auge_rechts"):
 body = [n for n in man if n.startswith(("ring_", "deckplatte", "bodenplatte", "bein_", "huf_", "kopf"))]
 sweep("hinterteil", (0, 0, 1), KO.LIFT, body, step=0.5, label="1) ")
 sweep("hinterteil", (-1, 0, 0), 20, body, step=1.0, start=(0, 0, KO.LIFT), label="2) ")
+RINGS = sorted(n for n in man if n.startswith("ring_"))
 # Hufe nach unten vom Zapfen, Beine nach unten von der Hüfte (Schrauben gelöst)
 for k in range(1, 5):
     sweep(f"huf_{k}", (0, 0, -1), 12, [f"bein_{k}", "bodenplatte"], step=1.0)
-    sweep(f"bein_{k}", (0, 0, -1), 20, ["bodenplatte"] + [f"ring_{i}" for i in range(1, 6)], step=1.0)
-# Deckplatte nach oben (Hinterteil ab), dann die Ringe nach oben aus der Bodenplatte
-sweep("deckplatte", (0, 0, 1), 40, [f"ring_{i}" for i in range(1, 6)] + ["kopf", "bodenplatte", "horn_links", "horn_rechts"])
-for i in range(1, 6):
-    sweep(f"ring_{i}", (0, 0, 1), 180, ["bodenplatte", "kopf", "horn_links", "horn_rechts"] + [f"ring_{j}" for j in range(1, 6) if j != i], step=4.0)
+    sweep(f"bein_{k}", (0, 0, -1), 20, ["bodenplatte"] + RINGS, step=1.0)
+# Deckplatte und Ringe sind vorab verschraubt (Schrauben von innen) und gehen gemeinsam nach oben
+# aus der Bodenplatte (Schrauben unten gelöst, Hinterteil ab)
+sweep("deckplatte", (0, 0, 1), 180, ["kopf", "bodenplatte", "horn_links", "horn_rechts"],
+      step=4.0, group=["deckplatte"] + RINGS, label="+ Ringe ")
+# einzeln: Ring von der Deckplatte nach unten lösen (Bodenplatte noch nicht montiert)
+for r in RINGS:
+    sweep(r, (0, 0, -1), 12, ["deckplatte"] + [o for o in RINGS if o != r], step=1.0)
 print("FEHLER" if bad else "ALLE PASSUNGEN OK")

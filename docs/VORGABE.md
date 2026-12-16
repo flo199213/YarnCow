@@ -91,6 +91,16 @@ Befestigungspunkte an seiner ebenen Rückseite.
 - Die ergänzten Stützkeile hinter den Ohren entfallen, weil sie unschön aussehen. Die Ohren werden mit Stützen gedruckt
   (Ausnahme von „ohne Support“, nur für die Ohren am Kopf).
 
+## Änderung 16.12.2026 – Kopf, Maul, Endringe (Bilder mit roten Markierungen)
+
+- Rest des Rings am Kopf entfernen und durch Fell wie daneben ersetzen (notfalls von der anderen Seite
+  spiegeln), Übergänge glatt; die Rückseite (Druckfläche) darf seitlich wachsen, aber nicht durchstoßen werden.
+- Alle ergänzten Stützkeile entfernen – der Kopf wird mit Support gedruckt.
+- Maul ohne Riefen, glatt wie in der Vorlage; nur im Kopf innen ein Steckteil am Maul, Ausschnitt im
+  Kopf mit Toleranz zum Einpressen.
+- Vorderster und hinterster Ring zweigeteilt drucken und schräg montieren (Draufsicht), Bodenplatte anpassen.
+- Alle Ringe von unten an die Deckplatte schrauben (Schraubprinzip umdrehen).
+
 ## Merkmale des Originals (Checkliste für den Bildabgleich)
 
 Proportionen beziehen sich auf die Ansicht im Bild (schräg von vorne links, leicht von oben).

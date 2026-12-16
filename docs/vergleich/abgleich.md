@@ -1,3 +1,24 @@
+# Änderung 3 (16.12.2026) – Kopf-Rückseite, Maul, Endringe
+
+![Änderungen](aenderung_3.png)
+
+| Vorgabe | Umsetzung |
+|---|---|
+| Ringrest am Kopf entfernen, durch Fell wie daneben ersetzen, Übergänge glatt, Rückseite nicht durchstoßen | Der Ringrest der Vorlage liegt auf der linken Kopfseite (+y, x 0–16, z 22–120). Er ist durch das gespiegelte Fell der rechten Seite ersetzt. Abstandsfelder beider Seiten sind über 4 mm weich überblendet. Die Rückseite x = 0 bleibt eben; die Druckfläche wird dabei nur seitlich größer. |
+| Ergänzten Support entfernen | Alle angeformten Stützkeile sind entfernt. Der Kopf wird mit Slicer-Stützen gedruckt. |
+| Maul ohne Riefen, glatt wie die Vorlage; Steckteil nur innen; Tasche im Kopf mit Presspassung | Die Riefen kamen von der gezackten Farbgrenze, die als gerades Prisma geschnitten wurde, und von 0,2 mm Spiel außen. Jetzt gilt: Die Trennwand liegt 0,5 mm außerhalb der beigen Silhouette, ist geglättet und hat 2° Konus. Kopf und Maul stoßen an der Oberfläche spaltlos aneinander, sichtbar ist nur die Vorlagenoberfläche. Hinten hat das Maul einen 8 mm langen Zapfen. Die Kopftasche hat dafür 0,15 mm Spiel pro Seite (Presspassung). Die alten Rautenzapfen am Kopf entfallen. |
+| Vorderster und hinterster Ring zweigeteilt und schräg montiert, Bodenplatte anpassen | Ring 1 und 5 bestehen aus je zwei Hälften. Jede Hälfte ist flach gedruckt und um 15° um eine senkrechte Achse bei \|y\| = 20 gedreht. Vorn weichen die Außenseiten nach vorn zum Kopf aus, hinten nach hinten (Draufsicht wie die Skizze). Die Ringe 2–4 rücken dafür etwas zusammen (−54,5 / −89,5 / −124,5). Hüftbögen und Beine sitzen in der neuen, keilförmigen Lücke; die Bögen folgen der schrägen Ringfläche. |
+| Ringe von unten an die Deckplatte schrauben | Die Ruthex-Einsätze (kurz) sitzen jetzt in der Deckplatte. Die Schraube kommt von innen durch den Ring (Senkung an der Ring-Innenseite). Oben auf der Deckplatte sind keine Schraubenköpfe mehr. Die Bodenplatte bleibt von unten verschraubt. |
+
+**Montageprüfung:** keine Durchdringung. Freie Wege:
+- Deckplatte samt Ringen gemeinsam nach oben aus der Bodenplatte;
+- jeder Ring nach unten von der Deckplatte;
+- Beine, Hufe, Hinterteil, Maul, Hörner, Augen.
+
+Montagereihenfolge siehe README.
+
+---
+
 # Abgleich Schritt 2 – Körper, Platten, Hinterteil, Beine (Stand 16.12.2026)
 
 Grundlage: Vorgabe des Auftraggebers für Schritt 2 (`docs/VORGABE.md`, markiertes Bild

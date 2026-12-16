@@ -69,15 +69,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   44.7,
-   63.2,
-   28.4
+   45.5,
+   64.7,
+   36.4
   ],
   "ueberhang_mm2": 0.3,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 49.0,
-  "beschreibung": "Maul, entlang der Farbgrenze abgetrennt, gesteckt"
+  "bruecken_mm2": 18.7,
+  "volumen_cm3": 69.6,
+  "beschreibung": "Maul (Oberfläche wie Vorlage), Zapfen in den Kopf eingepresst"
  },
  {
   "teil": "kopf",
@@ -89,27 +89,43 @@
    178.0,
    72.7
   ],
-  "ueberhang_mm2": 4119.6,
-  "groesste_stelle_mm2": 1427.2,
-  "bruecken_mm2": 1429.6,
-  "volumen_cm3": 639.5,
-  "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; Ohren mit Stützen drucken"
+  "ueberhang_mm2": 5124.1,
+  "groesste_stelle_mm2": 1428.3,
+  "bruecken_mm2": 748.7,
+  "volumen_cm3": 594.9,
+  "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken"
  },
  {
-  "teil": "ring_1",
+  "teil": "ring_1_links",
   "farbe": "Holzbraun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
    128.0,
-   134.0,
+   80.6,
    18.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 54.6,
-  "beschreibung": "Ring 1, Ø134, flach gedruckt"
+  "volumen_cm3": 26.5,
+  "beschreibung": "Ring 1 linkse Hälfte, Ø134, 15° schräg montiert, flach gedruckt"
+ },
+ {
+  "teil": "ring_1_rechts",
+  "farbe": "Holzbraun",
+  "ok": true,
+  "koerper": 1,
+  "druckmass_mm": [
+   128.0,
+   80.6,
+   18.0
+  ],
+  "ueberhang_mm2": 0.0,
+  "groesste_stelle_mm2": 0.0,
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 26.5,
+  "beschreibung": "Ring 1 rechtse Hälfte, Ø134, 15° schräg montiert, flach gedruckt"
  },
  {
   "teil": "ring_2",
@@ -121,10 +137,10 @@
    142.0,
    18.0
   ],
-  "ueberhang_mm2": 0.0,
+  "ueberhang_mm2": 0.1,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 57.0,
+  "volumen_cm3": 56.9,
   "beschreibung": "Ring 2, Ø142, flach gedruckt"
  },
  {
@@ -137,7 +153,7 @@
    146.0,
    18.0
   ],
-  "ueberhang_mm2": 0.0,
+  "ueberhang_mm2": 0.1,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
   "volumen_cm3": 58.3,
@@ -153,27 +169,43 @@
    142.0,
    18.0
   ],
-  "ueberhang_mm2": 0.0,
+  "ueberhang_mm2": 0.1,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 57.0,
+  "volumen_cm3": 56.9,
   "beschreibung": "Ring 4, Ø142, flach gedruckt"
  },
  {
-  "teil": "ring_5",
+  "teil": "ring_5_links",
   "farbe": "Holzbraun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
    128.0,
-   134.0,
+   80.6,
    18.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 54.6,
-  "beschreibung": "Ring 5, Ø134, flach gedruckt"
+  "volumen_cm3": 26.5,
+  "beschreibung": "Ring 5 linkse Hälfte, Ø134, 15° schräg montiert, flach gedruckt"
+ },
+ {
+  "teil": "ring_5_rechts",
+  "farbe": "Holzbraun",
+  "ok": true,
+  "koerper": 1,
+  "druckmass_mm": [
+   128.0,
+   80.6,
+   18.0
+  ],
+  "ueberhang_mm2": 0.0,
+  "groesste_stelle_mm2": 0.0,
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 26.5,
+  "beschreibung": "Ring 5 rechtse Hälfte, Ø134, 15° schräg montiert, flach gedruckt"
  },
  {
   "teil": "deckplatte",
@@ -188,7 +220,7 @@
   "ueberhang_mm2": 0.1,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 95.1,
+  "volumen_cm3": 95.3,
   "beschreibung": "Deckplatte: Lasche an den Kopf, Schwalbenschwanz hinten"
  },
  {
@@ -204,7 +236,7 @@
   "ueberhang_mm2": 0.1,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 173.9,
+  "volumen_cm3": 170.1,
   "beschreibung": "Bodenplatte mit 4 Hüften für die Beine, Lasche an den Kopf, Schwalbenschwanz hinten"
  },
  {

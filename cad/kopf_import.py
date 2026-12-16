@@ -15,8 +15,8 @@ Eingriffe in die Vorlage (sonst nichts):
   - ein verdrehtes Dreieck repariert (Netz danach geschlossen)
   - der aus dem Maul hängende Wollfaden der Vorlage entfernt, die Ansatzstelle glatt geschlossen
   - Span des Vorderbeins vor der Schnittebene entfernt
-  - 45°-Stützkeile auf der Rückseite überhängender Strähnen (stützenfreier Druck), nicht hinter den Ohren
-    (dort Slicer-Stützen, Vorgabe 16.12.2026)
+  - Ringrest der Vorlage auf der linken Kopfseite durch gespiegeltes Fell der rechten Seite ersetzt
+  - keine angeformten Stützkeile: der Kopf wird mit Slicer-Stützen gedruckt (Vorgabe 16.12.2026)
   - Fügeweg der Hörner unter der Hornwurzel freigeräumt
 """
 import math
@@ -46,8 +46,6 @@ C_MUZZLE, C_STRAND, C_EYE = 3, 5, 6
 
 
 # ------------------------------------------------------------------ Laden und Reparieren
-EAR_FILL_Y = 45.0           # Füllstücke mit |y-Mitte| darüber gehören zu den Ohren
-EAR_FILL_Z = (88.0, 150.0)
 
 
 def _mat(s):
@@ -282,6 +280,83 @@ def diamond_prism(r, length):
     return m3.Manifold.extrude(cs, length)
 
 
+# ------------------------------------------------------------------ Ringrest links (+y) durch Fell ersetzen
+# Die Vorlage hat auf der linken Kopfseite (+y) zwischen Ohr und Unterkante einen Rest des Körperrings
+# (glattes Band, x 0..16, |y| 28..48, z 22..120).  Er wird durch das gespiegelte Fell der rechten Seite
+# ersetzt: vorzeichenbehaftete Abstandsfelder beider Seiten, im Bereich des Rings auf die Spiegelseite
+# überblendet (weicher Übergang 4 mm), geglättet, Rückseite x = 0 bleibt eben und wird nicht durchstoßen.
+PATCH_H = 0.2
+PATCH_BOX = (-2.0, 30.0, 16.0, 66.0, 10.0, 140.0)       # x0, x1, y0, y1, z0, z1
+PATCH_LIM = dict(y=50.0, z=120.0)                        # Ringrest: |y| <= 50 (Ohr bleibt), z <= 120
+PATCH_CACHE = "/tmp/yarncow_build/kopf_fellpatch.npz"
+
+
+def _occupancy(man, box, h):
+    from skimage.draw import polygon as dpoly
+    x0, x1, y0, y1, z0, z1 = box
+    nx, ny, nz = (int(round((b - a) / h)) for a, b in ((x0, x1), (y0, y1), (z0, z1)))
+    man = man ^ m3.Manifold.cube((x1 - x0, y1 - y0, z1 - z0)).translate((x0, y0, z0))
+    O = np.zeros((nx, ny, nz), bool)
+    for k in range(nz):
+        cs = man.slice(float(z0 + (k + 0.5) * h))
+        if cs.is_empty():
+            continue
+        m = np.zeros((nx, ny), bool)
+        for poly in cs.to_polygons():
+            P = np.asarray(poly)
+            rr, cc = dpoly((P[:, 0] - x0) / h - 0.5, (P[:, 1] - y0) / h - 0.5, shape=(nx, ny))
+            t = np.zeros((nx, ny), bool); t[rr, cc] = True
+            m ^= t
+        O[:, :, k] = m
+    return O
+
+
+def _mc(field, lvl, box, h):
+    from skimage.measure import marching_cubes
+    G = np.pad(field, 1, constant_values=float(field.max()))
+    v, f, _, _ = marching_cubes(G, lvl, spacing=(h, h, h))
+    v = v + np.array(box[::2]) - 0.5 * h
+    m = mk(v, f)
+    return m if m.volume() > 0 else mk(v, f[:, ::-1])
+
+
+def ring_remnant_patch(head):
+    """-> (Bereich, neues Fell im Bereich) für den Ringrest auf der +y-Seite."""
+    if os.path.exists(PATCH_CACHE) and os.path.getmtime(PATCH_CACHE) > os.path.getmtime(SRC) and \
+            os.path.getmtime(PATCH_CACHE) > os.path.getmtime(__file__):
+        d = np.load(PATCH_CACHE)
+        return mk(d["ov"], d["of"]), mk(d["pv"], d["pf"])
+    from scipy import ndimage
+    box, h = PATCH_BOX, PATCH_H
+    A = _occupancy(head, box, h)
+    B = _occupancy(head.mirror((0, 1, 0)), box, h)
+    nx, ny, nz = A.shape
+    ys = box[2] + (np.arange(ny) + 0.5) * h
+    zs = box[4] + (np.arange(nz) + 0.5) * h
+    D = ndimage.binary_opening(A & ~B, iterations=2)
+    D &= ((ys[:, None] <= PATCH_LIM["y"]) & (zs[None, :] <= PATCH_LIM["z"]))[None]
+    lab, n = ndimage.label(D)
+    D = lab == (np.argmax(ndimage.sum(D, lab, range(1, n + 1))) + 1)
+    dist = ndimage.distance_transform_edt(~D) * h
+    q = np.clip((dist - 1.5) / 4.0, 0, 1)
+    W = 1 - q * q * (3 - 2 * q)
+
+    def sdf(O):
+        return np.where(O, -(ndimage.distance_transform_edt(O) - 0.5),
+                        ndimage.distance_transform_edt(~O) - 0.5) * h
+    F = ndimage.gaussian_filter((1 - W) * sdf(A) + W * sdf(B), 1.5)
+    i0 = int(np.ceil((0.1 - box[0]) / h - 0.5))
+    F[:i0] = F[i0][None]                                  # Rückseite: hinter x = 0 durchziehen, dann eben schneiden
+    P = _mc(F, 0.0, box, h) ^ halfspace((0, 0, 0), (1, 0, 0))
+    Om = _mc(-ndimage.gaussian_filter(W, 1.0), -0.02, box, h)
+    P = P ^ Om
+    mo, mp = Om.to_mesh(), P.to_mesh()
+    os.makedirs(os.path.dirname(PATCH_CACHE), exist_ok=True)
+    np.savez(PATCH_CACHE, ov=np.asarray(mo.vert_properties)[:, :3], of=np.asarray(mo.tri_verts),
+             pv=np.asarray(mp.vert_properties)[:, :3], pf=np.asarray(mp.tri_verts))
+    return Om, P
+
+
 # ------------------------------------------------------------------ Augen
 EYE_R = 4.3              # größter Radius ohne Lidfell im Knopf (Vorlage gemessen: 4,4 / 4,8)
 EYE_GRIP = 2.5           # zylindrische Presslänge unter der Augenoberfläche
@@ -454,12 +529,64 @@ def horn_peg(name, tol=0.0):
 
 
 # ------------------------------------------------------------------ Maul
-MUZZLE_PEGS = [(-11.0, -3.0), (11.0, -3.0)]   # Rautenzapfen am Taschenboden (Ebenen-Koordinaten)
-MUZZLE_PEG_R, MUZZLE_PEG_L = 3.2, 7.0
+# Sichtbare Oberfläche = Maul der Vorlage, unverändert.  Trennung entlang der (geglätteten) Farbgrenze
+# mit einer leicht konischen Wand (MUZZLE_DRAFT): Maul und Kopf schließen an der Oberfläche bündig ohne
+# Spalt (keine sichtbare Wand), beim Einstecken schleift nichts.  Hinten am Maul ein Zapfen, der in eine
+# Tasche im Kopf eingepresst wird (TOL_PRESS pro Seite).
+MUZZLE_DRAFT = 2.0       # Grad
+MUZZLE_SMOOTH = 1.0      # mm, Glättung der Farbgrenze (Treppen der Dreieckskanten)
+MUZZLE_PLUG_L = 8.0      # Zapfenlänge
 THREAD_D = 3.0
 
 
+def _smooth_loop(uv, step=0.25, sigma=MUZZLE_SMOOTH):
+    from scipy.ndimage import gaussian_filter1d
+    P = np.vstack([uv, uv[:1]])
+    sl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    t = np.arange(0, sl[-1], step)
+    Q = np.column_stack([np.interp(t, sl, P[:, 0]), np.interp(t, sl, P[:, 1])])
+    return gaussian_filter1d(Q, sigma / step, axis=0, mode="wrap")
+
+
+MUZZLE_CACHE = "/tmp/yarncow_build/maul_umriss.npz"
+MUZZLE_OFF = 0.5         # Trennwand so weit außerhalb der beigen Silhouette
+
+
+def _front_silhouette(v, f, c, m, R, d_back, lo, hi, h=0.25):
+    """Raster entlang -n: Zellen, deren vorderste Fläche beige ist -> Außenumriss (u, w)."""
+    import trimesh
+    from scipy import ndimage
+    from skimage.measure import find_contours
+    L = (v - m) @ R
+    ct = L[f].mean(1)
+    sel = (ct[:, 0] > lo[0] - 5) & (ct[:, 0] < hi[0] + 5) & (ct[:, 1] > lo[1] - 5) & (ct[:, 1] < hi[1] + 5) & \
+          (ct[:, 2] > d_back - 15)
+    tm = trimesh.Trimesh(L, f[sel], process=False)
+    cols = c[sel]
+    us, ws = np.arange(lo[0], hi[0], h), np.arange(lo[1], hi[1], h)
+    U, W = np.meshgrid(us, ws, indexing="ij")
+    O = np.column_stack([U.ravel(), W.ravel(), np.full(U.size, 300.0)])
+    loc, ir, it = tm.ray.intersects_location(O, np.tile([0, 0, -1.0], (len(O), 1)), multiple_hits=True)
+    o = np.lexsort((-loc[:, 2], ir))
+    ir, it = ir[o], it[o]
+    first = np.r_[True, ir[1:] != ir[:-1]]
+    FC = np.full(len(O), -1)
+    FC[ir[first]] = cols[it[first]]
+    mask = ndimage.binary_fill_holes((FC == C_MUZZLE).reshape(U.shape))
+    lab, n = ndimage.label(mask)
+    mask = lab == (np.argmax(ndimage.sum(mask, lab, range(1, n + 1))) + 1)
+    cont = max(find_contours(np.pad(mask, 1).astype(float), 0.5), key=len) - 1
+    return np.column_stack([lo[0] + cont[:, 0] * h, lo[1] + cont[:, 1] * h])
+
+
 def muzzle_outline(v, f, c):
+    """Trennebene/-richtung aus der Farbgrenze Maul/Fell, Umriss = Silhouette der beigen
+    Maul-Oberfläche in Steckrichtung (auch über die Grenze hinausgewölbte Teile gehören zum Maul)."""
+    if os.path.exists(MUZZLE_CACHE) and os.path.getmtime(MUZZLE_CACHE) > os.path.getmtime(SRC) and \
+            os.path.getmtime(MUZZLE_CACHE) > os.path.getmtime(__file__):
+        d = np.load(MUZZLE_CACHE)
+        return dict(center=d["center"], n=d["n"], R=d["R"], uv=d["uv"], d_back=float(d["d_back"]),
+                    d_ref=float(d["d_ref"]), d_top=float(d["d_top"]))
     ct = v[f].mean(1)
     sel = np.where((c == C_MUZZLE) & (ct[:, 0] > 30) & (np.abs(ct[:, 1]) < 45) & (ct[:, 2] > 55) & (ct[:, 2] < 125))[0]
     lab = _face_components(f, sel)
@@ -471,17 +598,49 @@ def muzzle_outline(v, f, c):
     _, _, vt = np.linalg.svd(P - m)
     n = vt[2] if vt[2][0] > 0 else -vt[2]          # Normale nach vorn
     R = frame_from(n)
-    uv = (P - m) @ R[:, :2]
-    d_back = ((P - m) @ n).min() - 1.0
-    return dict(center=m, n=n, R=R, uv=uv, d_back=d_back)
+    uv0 = (P - m) @ R[:, :2]
+    d = (P - m) @ n
+    sil = _front_silhouette(v, f, c, m, R, d.min() - 1.0, uv0.min(0) - 8, uv0.max(0) + 8)
+    uv = _smooth_loop(sil)
+    if np.sum(uv[:, 0] * np.roll(uv[:, 1], -1) - np.roll(uv[:, 0], -1) * uv[:, 1]) < 0:
+        uv = uv[::-1]                                 # gegen den Uhrzeigersinn
+    cs = m3.CrossSection([uv.tolist()]).offset(MUZZLE_OFF, m3.JoinType.Round)
+    uv = np.asarray(max(cs.to_polygons(), key=len))
+    out = dict(center=m, n=n, R=R, uv=uv, d_back=d.min() - 1.0, d_ref=float(np.median(d)), d_top=d.max())
+    os.makedirs(os.path.dirname(MUZZLE_CACHE), exist_ok=True)
+    np.savez(MUZZLE_CACHE, **out)
+    return out
 
 
-def muzzle_prism(mo, off=0.0, depth=90.0, back_extra=0.0):
-    cs = m3.CrossSection([mo["uv"].tolist()])
-    if off:
-        cs = cs.offset(off, m3.JoinType.Round)
-    pr = m3.Manifold.extrude(cs, depth + back_extra).translate((0, 0, mo["d_back"] - back_extra))
-    return pr.transform(np.hstack([mo["R"], mo["center"][:, None]]))
+def _muzzle_cs(mo, t, off=0.0):
+    """Umriss in der Tiefe t (konisch um d_ref), optional versetzt."""
+    k = math.tan(math.radians(MUZZLE_DRAFT)) * (t - mo["d_ref"])
+    uv = mo["uv"]
+    half = (uv.max(0) - uv.min(0)) / 2
+    cs = m3.CrossSection([(uv * (1 + k / half)).tolist()])
+    return cs.offset(off, m3.JoinType.Round) if off else cs
+
+
+def _to_world(man, mo, t0):
+    return man.translate((0, 0, t0)).transform(np.hstack([mo["R"], mo["center"][:, None]]))
+
+
+def muzzle_taper(mo, top_extra=40.0):
+    """Konischer Trennkörper von d_back bis weit vor das Maul."""
+    t0, t1 = mo["d_back"], mo["d_top"] + top_extra
+    uv = mo["uv"]; half = (uv.max(0) - uv.min(0)) / 2
+    tn = math.tan(math.radians(MUZZLE_DRAFT))
+    s0 = 1 + tn * (t0 - mo["d_ref"]) / half
+    s1 = 1 + tn * (t1 - mo["d_ref"]) / half
+    pr = m3.Manifold.extrude(_muzzle_cs(mo, t0), t1 - t0, scale_top=tuple((s1 / s0).tolist()))
+    return _to_world(pr, mo, t0)
+
+
+def muzzle_plug(mo, tol=0.0, extra=0.0):
+    """Zapfen hinter dem Maul (Umriss wie die Trennwand am Grund), mit Toleranz für die Tasche."""
+    L = MUZZLE_PLUG_L + extra
+    pr = m3.Manifold.extrude(_muzzle_cs(mo, mo["d_back"], tol), L + 0.02)
+    return _to_world(pr, mo, mo["d_back"] - L)
 
 
 def muzzle_point(mo, u, w, d=0.0):
@@ -499,6 +658,10 @@ def build_parts(report=True):
     M = mk(v, f)
     head, comps = largest(M ^ halfspace((0, 0, 0), (1, 0, 0)))
     del M
+    Om, P = ring_remnant_patch(head)
+    head = largest((head - Om) + P)[0]
+    if report:
+        print(f"   kopf: Ringrest links durch gespiegeltes Fell ersetzt (Bereich {Om.volume() / 1000:.0f} cm³)")
     if report:
         print(f"   Kopf aus Vorlage: {head.volume() / 1000:.0f} cm³, {head.num_tri()} Dreiecke, "
               f"{comps - 1} lose Teile hinter/neben dem Schnitt verworfen")
@@ -530,61 +693,26 @@ def build_parts(report=True):
         if report:
             print(f"   {name}: {horn.volume() / 1000:.1f} cm³ ({hc} Teile im Bereich)")
 
-    # Maul
+    # Maul: Vorlagenoberfläche + Zapfen nach hinten; Kopf: gleiche Trennwand + Tasche mit Presspassung
     mo = muzzle_outline(v, f, c)
-    pr = muzzle_prism(mo)
-    muz, mc = largest(head ^ pr)
-    tools = []
-    for u, w in MUZZLE_PEGS:
-        p = muzzle_point(mo, u, w, -0.01)
-        hole = diamond_prism(MUZZLE_PEG_R + TOL_PLUG, MUZZLE_PEG_L + 0.5)
-        roof = m3.Manifold.cylinder(MUZZLE_PEG_R + TOL_PLUG, MUZZLE_PEG_R + TOL_PLUG, 0.01, 4).translate((0, 0, MUZZLE_PEG_L + 0.5))
-        tools.append(place(m3.Manifold.batch_hull([hole, roof]), p, mo["n"]))
-    tools.append(cyl(J, -mo["n"], THREAD_D / 2, -3.0, float((J - muzzle_point(mo, 0, 0, 0)) @ mo["n"]) + 1.0, 24))
-    muz = muz - m3.Manifold.batch_boolean(tools, m3.OpType.Add)
-    parts["maul"] = dict(man=muz, up=mo["n"], color="beige", desc="Maul, entlang der Farbgrenze abgetrennt, gesteckt")
-    cuts.append(muzzle_prism(mo, TOL_PLUG, back_extra=0.0))
-    for u, w in MUZZLE_PEGS:
-        adds.append(place(diamond_prism(MUZZLE_PEG_R, MUZZLE_PEG_L + 1.0).translate((0, 0, -1.0)),
-                          muzzle_point(mo, u, w, 0.0), mo["n"]))
+    tp = muzzle_taper(mo)
+    muz, mc = largest(head ^ tp)
+    muz = muz + muzzle_plug(mo, -TOL_PRESS)
+    t_end = float((J - muzzle_point(mo, 0, 0, 0)) @ mo["n"]) + 1.0
+    muz = muz - cyl(J, -mo["n"], THREAD_D / 2, -3.0, t_end + MUZZLE_PLUG_L + 1.0, 24)
+    parts["maul"] = dict(man=muz, up=mo["n"], color="beige",
+                         desc="Maul (Oberfläche wie Vorlage), Zapfen in den Kopf eingepresst")
+    cuts.append(tp)
+    cuts.append(muzzle_plug(mo, 0.0, 0.5))
     if report:
-        print(f"   maul: {muz.volume() / 1000:.1f} cm³, Ebene n={np.round(mo['n'], 3)}")
+        print(f"   maul: {muz.volume() / 1000:.1f} cm³, Ebene n={np.round(mo['n'], 3)}, "
+              f"Zapfen {MUZZLE_PLUG_L:.0f} mm, Konus {MUZZLE_DRAFT:.0f}°")
 
     keep = m3.Manifold.batch_boolean(cuts, m3.OpType.Add)
     head = head - keep - m3.Manifold.batch_boolean(list(regs.values()), m3.OpType.Add) - leg_stub_box()
-    head = head + m3.Manifold.batch_boolean(adds, m3.OpType.Add)
+    if adds:
+        head = head + m3.Manifold.batch_boolean(adds, m3.OpType.Add)
     head, hc = largest(head)
-    # stützenfrei: unter Fellüberhängen (zur Rückseite hin) 45°-Material ergänzen, Steckräume frei
-    from cad.mesh import printable_fill, rot_to_z, transform
-    Rp = rot_to_z(np.array([1.0, 0, 0]))
-    fill = printable_fill(transform(head, Rp), 0.0, keep_out=transform(keep, Rp), return_fill=True)
-    fill = transform(fill, Rp.T)
-    # keine Ergänzung hinter den Ohren (Vorgabe 16.12.2026): die Ohren werden mit Slicer-Stützen gedruckt
-    keep_f, ear_v = [], 0.0
-    for c in fill.decompose():
-        b = c.bounding_box()
-        if abs(0.5 * (b[1] + b[4])) > EAR_FILL_Y and b[5] > EAR_FILL_Z[0] and b[2] < EAR_FILL_Z[1]:
-            ear_v += c.volume()
-        else:
-            keep_f.append(c)
-    fill = m3.Manifold.batch_boolean(keep_f, m3.OpType.Add) if keep_f else m3.Manifold()
-    if report:
-        print(f"   kopf: Stützkeile hinter den Ohren entfernt ({ear_v / 1000:.1f} cm³) – Ohren mit Stützen drucken")
-    head, nf = largest(head + fill)
-    if report and nf > 1:
-        print(f"   kopf: {nf - 1} lose Füllstücke verworfen")
-    # Strähnen, die vorne auf der Hornwurzel aufliegen, bekommen ihre Stütze im Hornraum:
-    # dort wird das Horn ausgespart (in Steckrichtung durchgezogen, damit es sich einschieben lässt)
-    for name, reg in regs.items():
-        fp = fill ^ reg
-        if fp.volume() < 0.5:
-            continue
-        sy = 1.0 if name == "horn_links" else -1.0
-        sweep = m3.Manifold.batch_boolean([fp.translate((0, sy * k, 0)) for k in np.arange(0, HORN_PEG_L + 2, 0.5)],
-                                          m3.OpType.Add)
-        parts[name]["man"] = largest(parts[name]["man"] - sweep)[0]
-        if report:
-            print(f"   {name}: Aussparung für Fellstütze {fp.volume():.0f} mm³")
     # Fügeweg der Hörner (seitlich entlang ±y) freiräumen: der Ohr-/Fellhals unter der Hornwurzel
     # umgreift das nach außen dünner werdende Horn und würde das Einschieben sperren
     for name in regs:
@@ -599,7 +727,5 @@ def build_parts(report=True):
     parts["kopf"] = dict(man=head, up=np.array([1.0, 0, 0]), color="holz",
                          desc="Kopf mit Fell und Ohren, Rückseite eben (x = 0)")
     if report:
-        print(f"   kopf: {head.volume() / 1000:.0f} cm³, {hc - 1} Splitter entfernt, "
-              f"Druckergänzung {fill.volume() / 1000:.1f} cm³")
-    parts["kopf"]["fill"] = fill
+        print(f"   kopf: {head.volume() / 1000:.0f} cm³, {hc - 1} Splitter entfernt (Druck mit Stützen)")
     return parts, dict(J=J, muzzle=mo)
