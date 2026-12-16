@@ -17,7 +17,7 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 
 | Teil | Farbe | Druckmaß (mm) | Drucklage | Verbindung |
 |---|---|---|---|---|
-| kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett | 4 × Ruthex M3 normal in der Rückseite |
+| kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **Stützen an den Ohren** | 4 × Ruthex M3 normal in der Rückseite |
 | maul | Hellbeige | 45 × 63 × 28 | Rückseite aufs Bett | 2 Rautenzapfen am Kopf |
 | horn_links / horn_rechts | Hellbeige | 26 × 35 × 54 / 34 × 38 × 59 | Zapfenende aufs Bett, **Brim** | Rautenzapfen in den Kopf |
 | auge_links / auge_rechts | Schwarz | Ø 8,6 × 5–6 | Flachseite aufs Bett | einpressen |
@@ -47,6 +47,8 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 5. Knäuel einlegen. Hinterteil 9,5 mm höher ansetzen, nach vorn schieben, nach unten drücken.
 
 - **Faden:** Loch Ø 3 mitten im Lächeln; die Fadenführung folgt später.
+- **Kopf mit Stützen an den Ohren:** Hinter den Ohren gibt es keine angeformten Stützkeile mehr. Im Slicer
+  Stützen nur an den Ohren setzen (Stützenblocker/-maler, Baumstützen). Der Rest druckt ohne Support.
 - **Druckempfehlung:** Kopf mit 3 Wänden, 10 % Gyroid, Naht „zufällig“. Ringe, Platten und Beine mit
   4 Wänden, 20 % Füllung.
 

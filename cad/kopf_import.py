@@ -15,7 +15,8 @@ Eingriffe in die Vorlage (sonst nichts):
   - ein verdrehtes Dreieck repariert (Netz danach geschlossen)
   - der aus dem Maul hängende Wollfaden der Vorlage entfernt, die Ansatzstelle glatt geschlossen
   - Span des Vorderbeins vor der Schnittebene entfernt
-  - 45°-Stützkeile auf der Rückseite überhängender Strähnen (stützenfreier Druck)
+  - 45°-Stützkeile auf der Rückseite überhängender Strähnen (stützenfreier Druck), nicht hinter den Ohren
+    (dort Slicer-Stützen, Vorgabe 16.12.2026)
   - Fügeweg der Hörner unter der Hornwurzel freigeräumt
 """
 import math
@@ -45,6 +46,10 @@ C_MUZZLE, C_STRAND, C_EYE = 3, 5, 6
 
 
 # ------------------------------------------------------------------ Laden und Reparieren
+EAR_FILL_Y = 45.0           # Füllstücke mit |y-Mitte| darüber gehören zu den Ohren
+EAR_FILL_Z = (88.0, 150.0)
+
+
 def _mat(s):
     a = [float(x) for x in s.split()]
     M = np.eye(4)
@@ -554,6 +559,17 @@ def build_parts(report=True):
     Rp = rot_to_z(np.array([1.0, 0, 0]))
     fill = printable_fill(transform(head, Rp), 0.0, keep_out=transform(keep, Rp), return_fill=True)
     fill = transform(fill, Rp.T)
+    # keine Ergänzung hinter den Ohren (Vorgabe 16.12.2026): die Ohren werden mit Slicer-Stützen gedruckt
+    keep_f, ear_v = [], 0.0
+    for c in fill.decompose():
+        b = c.bounding_box()
+        if abs(0.5 * (b[1] + b[4])) > EAR_FILL_Y and b[5] > EAR_FILL_Z[0] and b[2] < EAR_FILL_Z[1]:
+            ear_v += c.volume()
+        else:
+            keep_f.append(c)
+    fill = m3.Manifold.batch_boolean(keep_f, m3.OpType.Add) if keep_f else m3.Manifold()
+    if report:
+        print(f"   kopf: Stützkeile hinter den Ohren entfernt ({ear_v / 1000:.1f} cm³) – Ohren mit Stützen drucken")
     head, nf = largest(head + fill)
     if report and nf > 1:
         print(f"   kopf: {nf - 1} lose Füllstücke verworfen")

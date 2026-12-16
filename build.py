@@ -41,7 +41,11 @@ def collect(only=None):
     # Kopf: Ruthex-Einsätze an der Rückseite für die Laschen von Deck- und Bodenplatte
     holes = m3.Manifold.batch_boolean([to_manifold(h, 0.02, 0.15) for h in kopf_insert_holes()], m3.OpType.Add)
     parts["kopf"]["mesh"] = parts["kopf"]["mesh"] - holes
-    parts["kopf"]["desc"] += "; 4 Ruthex M3 an der Rückseite"
+    parts["kopf"]["desc"] += "; 4 Ruthex M3 an der Rückseite; Ohren mit Stützen drucken"
+    # Stützbereich: Ohren samt Strähnenrändern, die bisher auf den Ohr-Stützkeilen auflagen
+    zy, z0, z1 = 42.0, 78.0, 162.0
+    zone = [m3.Manifold.cube((200, 100, z1 - z0)).translate((-50, y0, z0)) for y0 in (zy, -zy - 100.0)]
+    parts["kopf"]["support_zone"] = zone[0] + zone[1]
     parts.update(build_koerper())
     if only:
         parts = {k: v for k, v in parts.items() if any(k.startswith(o) for o in only)}
@@ -151,9 +155,14 @@ def main():
         bad, area, barea = overhang_check(tp)
         cmax = max_cluster(tp, bad)
         if p.get("layer_check"):          # Treppen aus der Stützfüllung: Prüfung schichtweise wie im Slicer
-            lw, lt, isl = layer_check(pm)
+            sz = p.get("support_zone")    # Bereich, der bewusst mit Slicer-Stützen gedruckt wird
+            lw, lt, isl = layer_check(print_pose(man - sz, p) if sz is not None else pm)
             ok = valid and nsol == 1 and fits and lw < 5.0 and isl == 0
-            print(f"   Schichtprüfung {name}: größte freie Stelle {lw:.1f} mm², Summe {lt:.1f} mm², freie Inseln {isl}")
+            print(f"   Schichtprüfung {name}: größte freie Stelle {lw:.1f} mm², Summe {lt:.1f} mm², freie Inseln {isl}"
+                  + (" (ohne Stützbereich)" if sz is not None else ""))
+            if sz is not None:
+                sw, st, si = layer_check(print_pose(man ^ sz, p))
+                print(f"   Stützbereich {name}: freie Fläche {st:.0f} mm², größte {sw:.0f} mm² → im Slicer Stützen nur dort")
         else:
             ok = valid and nsol == 1 and fits and area < p.get("overhang_ok", 1.0) and cmax < 5.0
         ok_all &= ok

@@ -86,6 +86,11 @@ Befestigungspunkte an seiner ebenen Rückseite.
 - Abschließende **Montageprüfung**. Melden, wenn etwas den Vorgaben widerspricht, weil es so nicht
   montierbar wäre.
 
+## Änderung 16.12.2026 – Ohren
+
+- Die ergänzten Stützkeile hinter den Ohren entfallen, weil sie unschön aussehen. Die Ohren werden mit Stützen gedruckt
+  (Ausnahme von „ohne Support“, nur für die Ohren am Kopf).
+
 ## Merkmale des Originals (Checkliste für den Bildabgleich)
 
 Proportionen beziehen sich auf die Ansicht im Bild (schräg von vorne links, leicht von oben).

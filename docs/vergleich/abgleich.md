@@ -48,6 +48,10 @@ Montagereihenfolge:
   abgenommenem Hinterteil und ohne Knäuel mit einem langen Schraubendreher (Klinge ≥ 180 mm) gerade von hinten erreichbar.
   Deshalb Schritt 3 vor dem Einlegen der Wolle ausführen.
 - **Schwanz:** in Schritt 2 nicht vorgegeben, daher noch nicht modelliert.
+- **Ohren mit Stützen (Vorgabe 16.12.2026):** Die Stützkeile hinter den Ohren (7,5 cm³) sind entfernt, damit
+  die Ohren auch von hinten ihr Fell zeigen. Der Kopf wird an den Ohren mit Slicer-Stützen gedruckt
+  (freie Fläche dort ca. 1 550 mm²). Außerhalb der Ohren bleibt er stützenfrei (Schichtprüfung: größte freie Stelle 0,9 mm²).
+  ![Ohren ohne Stützkeile](ohren_ohne_stuetzkeile.png)
 - **Hufaufnahme:** ebener Grund Ø 12,3 als kurze Brücke (119 mm²), druckt ohne Support.
 
 ---
@@ -90,7 +94,7 @@ linkes Horn nah, rechtes Horn nah.
 | Rest des Vorderbeins unten | Ein 3 mm dünner Span vor der Schnittebene ist entfernt. | Gehört zum Bein. |
 | Linke Hornwurzel | Die ersten 9 mm (y 47–56) bleiben am Kopf (Holzbraun). | Dort liegt vorne eine Stirnsträhne auf dem Horn. In der Vorlage ist diese Stelle ohnehin fellfarbig bemalt. |
 | Unter beiden Hornwurzeln | Der Ohr-/Fellansatz direkt unter der Hornwurzel ist entlang des Fügewegs freigeräumt (links 0,2 cm³, rechts 1,1 cm³). | Sonst ließe sich das Horn nicht seitlich einschieben. Die Stelle liegt unter dem Horn und ist von vorn nicht zu sehen. |
-| Unter überhängenden Strähnen | Auf der Rückseite der Strähnen sind 45°-Stützkeile ergänzt (9,5 cm³). | Ohne Support druckbar. Die Keile zeigen zur Rückseite und sind von vorn nicht sichtbar. |
+| Unter überhängenden Strähnen | Auf der Rückseite der Strähnen sind 45°-Stützkeile ergänzt (2,1 cm³). **Hinter den Ohren keine Keile mehr** (Vorgabe 16.12.2026). | Ohne Support druckbar, **außer an den Ohren**: dort Slicer-Stützen. Die Keile zeigen zur Rückseite und sind von vorn nicht sichtbar. |
 
 ## Trennung der Hörner
 
