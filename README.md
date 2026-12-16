@@ -55,6 +55,25 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 - **Druckempfehlung:** Kopf mit 3 Wänden, 10 % Gyroid, Naht „zufällig“. Ringe, Platten und Beine mit
   4 Wänden, 20 % Füllung.
 
+## 3D-Ansicht im Browser (`viewer/`)
+
+`viewer/index.html` zeigt die ganze Baugruppe oder einzelne Teile:
+- Teileliste mit Farbe; Klick wählt ein Teil (Infos, 3MF-Download), Doppelklick zeigt nur dieses Teil;
+- Augensymbol blendet ein/aus, „nur diese“ zeigt eine Gruppe (Kopf, Körper, Beine);
+- Explosionsansicht (Schieberegler oder Knopf „Auseinander“, Taste E), Teile schweben leicht;
+- Ansichten Schräg/Vorne/Seite/Hinten/Oben/Unten, automatisches Drehen.
+
+Öffnen (Browser laden keine Dateien über `file://`):
+
+```bash
+python3 -m http.server          # im Repo-Ordner
+# dann http://localhost:8000/viewer/ aufrufen
+```
+
+Die Modelle (`viewer/modelle/*.glb`, Montagelage, Kopf auf 300 000 Dreiecke ausgedünnt) und
+`viewer/teile.json` erzeugt `build.py` bei jedem Lauf neu. three.js liegt unter `viewer/lib/` (MIT-Lizenz),
+die Seite funktioniert also auch ohne Internet.
+
 ## Dateien
 
 | Pfad | Inhalt |
@@ -65,6 +84,7 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 | `export/3mf/*.3mf` | Jedes Teil einzeln in Druckausrichtung, mit Farbe, volle Auflösung |
 | `export/step/yarncow.step` | Baugruppe mit Farben (Netze als AP242-Tessellation; Kopf auf 350 000 Dreiecke ausgedünnt wegen der GitHub-Dateigrenze) |
 | `export/pruefbericht.json` | Automatische Prüfung je Teil |
+| `viewer/` | 3D-Ansicht im Browser mit Explosionsmodus |
 | `docs/VORGABE.md` | Vorgabe des Auftraggebers, Ablauf |
 | `docs/vergleich/abgleich.md` | Abgleich Vorlage gegen Teile, bewusste Abweichungen |
 | `cad/body.py`, `cad/tail.py` | alter Entwurf, nicht Teil der Baugruppe |

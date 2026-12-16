@@ -25,6 +25,40 @@ EXP = os.path.join(ROOT, "export")
 TMP = os.environ.get("YARNCOW_TMP", "/tmp/yarncow_build")
 BED = 300.0
 STEP_MAX_TRI = 350_000   # GitHub-Dateigrenze 100 MB: dichte Netze im STEP ausdünnen
+WEB_MAX_TRI = 300_000    # Webviewer: Netze in Montagelage, dichte Netze ausgedünnt
+VIEWER = os.path.join(ROOT, "viewer")
+# Explosionsansicht: Teile, die mit einem anderen Teil mitwandern (relativ dazu auseinander)
+WEB_PARENT = {"maul": "kopf", "auge_links": "kopf", "auge_rechts": "kopf",
+              "horn_links": "kopf", "horn_rechts": "kopf", "huf_1": "bein_1", "huf_2": "bein_2",
+              "huf_3": "bein_3", "huf_4": "bein_4"}
+
+
+def export_web(parts, report):
+    """Webviewer (viewer/index.html): jedes Teil als GLB in Montagelage + teile.json."""
+    from cad.mesh import to_trimesh
+    mdir = os.path.join(VIEWER, "modelle")
+    os.makedirs(mdir, exist_ok=True)
+    rep = {r["teil"]: r for r in report}
+    items = []
+    for name, p in parts.items():
+        tm = to_trimesh(p["_man"])
+        if len(tm.faces) > WEB_MAX_TRI:
+            import fast_simplification
+            vv, ff = fast_simplification.simplify(np.asarray(tm.vertices, np.float32), np.asarray(tm.faces),
+                                                  target_reduction=1 - WEB_MAX_TRI / len(tm.faces))
+            tm = trimesh.Trimesh(vv, ff, process=False)
+        tm.export(os.path.join(mdir, f"{name}.glb"))
+        r = rep.get(name, {})
+        items.append(dict(name=name, datei=f"modelle/{name}.glb", farbe=COLORS[p["color"]][0],
+                          hex=COLORS[p["color"]][1], beschreibung=p.get("desc", ""),
+                          druckmass_mm=r.get("druckmass_mm"), volumen_cm3=r.get("volumen_cm3"),
+                          eltern=WEB_PARENT.get(name), dreiecke=int(len(tm.faces))))
+    for f in os.listdir(mdir):                       # Teile, die es nicht mehr gibt
+        if f.endswith(".glb") and f[:-4] not in parts:
+            os.remove(os.path.join(mdir, f))
+    with open(os.path.join(VIEWER, "teile.json"), "w") as fh:
+        json.dump(dict(stand=time.strftime("%d.%m.%Y %H:%M"), teile=items), fh, indent=1, ensure_ascii=False)
+    print(f"   Webviewer: {len(items)} Teile nach viewer/modelle exportiert")
 
 
 def collect(only=None):
@@ -210,6 +244,8 @@ def main():
         assy.save(os.path.join(EXP, "step", "yarncow.step"))
         with open(os.path.join(EXP, "pruefbericht.json"), "w") as fh:
             json.dump(report, fh, indent=1, ensure_ascii=False)
+        if not only:
+            export_web(parts, report)
 
     if not args.no_render and scene_parts:
         views = [

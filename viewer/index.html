@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YarnCow – 3D-Ansicht</title>
+<style>
+  :root {
+    --bg: #f2eee7; --panel: #fffdf9; --text: #2b241d; --muted: #7a6e62; --line: #e4dccf;
+    --accent: #b06a2c; --accent-soft: #f3e3d1; --shadow: 0 6px 24px rgba(60, 40, 20, .10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; }
+  canvas { display: block; outline: none; }
+
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: var(--shadow); }
+  #side { top: 12px; left: 12px; bottom: 12px; width: 268px; display: flex; flex-direction: column; }
+  #side header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  #side h1 { margin: 0; font-size: 17px; letter-spacing: .2px; }
+  #side .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  #list { overflow-y: auto; padding: 6px 8px 10px; flex: 1; }
+  .group { margin-top: 8px; }
+  .group > .gh { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px;
+    color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .8px; }
+  .gh button { font-size: 11px; padding: 1px 6px; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; cursor: pointer;
+    user-select: none; }
+  .item:hover { background: #f6efe6; }
+  .item.sel { background: var(--accent-soft); }
+  .item.off .nm { color: #b5aa9c; text-decoration: line-through; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,.18); flex: none; }
+  .nm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eye { border: 0; background: transparent; cursor: pointer; padding: 2px 4px; color: var(--muted); font-size: 13px;
+    border-radius: 6px; }
+  .eye:hover { background: #efe4d6; color: var(--text); }
+  #side footer { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+  button.b { border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 8px; padding: 6px 10px;
+    cursor: pointer; font: inherit; }
+  button.b:hover { border-color: #d3c4b0; background: #fbf6ef; }
+  button.b.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.b.primary:hover { background: #9a5b24; }
+  button.b.on { background: var(--accent-soft); border-color: #e0c3a2; }
+
+  #ctrl { top: 12px; right: 12px; width: 292px; padding: 12px 14px; }
+  #ctrl .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+  #ctrl label.t { color: var(--muted); font-size: 12px; width: 100%; display: flex; justify-content: space-between; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .views button.b { padding: 4px 8px; font-size: 12px; }
+  .chk { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
+  .chk input { accent-color: var(--accent); }
+
+  #info { right: 12px; bottom: 12px; width: 292px; padding: 12px 14px; display: none; }
+  #info h2 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  #info dl { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; }
+  #info dt { color: var(--muted); }
+  #info dd { margin: 0; }
+  #info .desc { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  #info .act { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  #info a { color: var(--accent); }
+
+  #load { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; color: var(--muted); }
+  #bar { width: 240px; height: 6px; border-radius: 3px; background: #e6ddd0; overflow: hidden; margin: 10px auto 0; }
+  #bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #hint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); color: var(--muted); font-size: 12px;
+    background: rgba(255,253,249,.8); padding: 4px 10px; border-radius: 999px; pointer-events: none; }
+  #tip { position: fixed; pointer-events: none; background: rgba(43,36,29,.88); color: #fff; font-size: 12px;
+    padding: 3px 8px; border-radius: 6px; display: none; white-space: nowrap; }
+
+  @media (max-width: 760px) {
+    #side { width: auto; right: 12px; bottom: auto; max-height: 38vh; }
+    #ctrl { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; }
+    #info { display: none !important; }
+    #hint { display: none; }
+  }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/jsm/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+
+<aside id="side" class="panel">
+  <header>
+    <h1>YarnCow · Hochlandrind</h1>
+    <div class="sub" id="stand">Teile werden geladen …</div>
+  </header>
+  <div id="list"></div>
+  <footer>
+    <button class="b" id="allOn">Alle zeigen</button>
+    <button class="b" id="fitBtn">Einpassen</button>
+  </footer>
+</aside>
+
+<section id="ctrl" class="panel">
+  <div class="row">
+    <label class="t" for="exp"><span>Explosion</span><span id="expVal">0 %</span></label>
+    <input type="range" id="exp" min="0" max="100" value="0">
+  </div>
+  <div class="row" style="justify-content:space-between">
+    <button class="b primary" id="expBtn">Auseinander</button>
+    <span style="display:flex;gap:12px">
+      <label class="chk"><input type="checkbox" id="float" checked> schweben</label>
+      <label class="chk"><input type="checkbox" id="spin"> drehen</label>
+    </span>
+  </div>
+  <div class="row views">
+    <button class="b" data-v="schraeg">Schräg</button>
+    <button class="b" data-v="vorne">Vorne</button>
+    <button class="b" data-v="seite">Seite</button>
+    <button class="b" data-v="hinten">Hinten</button>
+    <button class="b" data-v="oben">Oben</button>
+    <button class="b" data-v="unten">Unten</button>
+  </div>
+</section>
+
+<section id="info" class="panel" aria-live="polite">
+  <h2><span class="sw" id="iSw"></span><span id="iName"></span></h2>
+  <div class="desc" id="iDesc"></div>
+  <dl>
+    <dt>Farbe</dt><dd id="iFarbe"></dd>
+    <dt>Druckmaß</dt><dd id="iMass"></dd>
+    <dt>Volumen</dt><dd id="iVol"></dd>
+  </dl>
+  <div class="act">
+    <button class="b" id="soloBtn">Nur dieses Teil</button>
+    <button class="b" id="hideBtn">Ausblenden</button>
+    <a class="b" id="dl3mf" href="#" download style="text-decoration:none;display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 10px;">3MF</a>
+  </div>
+</section>
+
+<div id="load">Modell wird geladen …<div id="bar"><div></div></div></div>
+<div id="hint">Ziehen: drehen · Rechts ziehen: verschieben · Rad: zoomen · Klick: Teil wählen · Doppelklick: nur dieses Teil</div>
+<div id="tip"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = (id) => document.getElementById(id);
+
+// ---------------------------------------------------------------- Szene (z nach oben, mm)
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+$('view').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf2eee7);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 1, 20000);
+cam.up.set(0, 0, 1);
+const controls = new OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8670, 1.35));
+const key = new THREE.DirectionalLight(0xffffff, 2.1);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0004;
+scene.add(key, key.target);
+const fill = new THREE.DirectionalLight(0xfff3e6, 0.55);
+scene.add(fill);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: 0.16 }));
+ground.receiveShadow = true;
+scene.add(ground);
+
+const root = new THREE.Group();
+scene.add(root);
+
+// ---------------------------------------------------------------- Teile
+const GROUPS = [
+  { titel: 'Kopf', test: (n) => /^(kopf|maul|horn|auge)/.test(n) },
+  { titel: 'Körper', test: (n) => /^(ring|deck|boden|hinter)/.test(n) },
+  { titel: 'Beine', test: (n) => /^(bein|huf)/.test(n) },
+];
+const LABEL = (n) => n
+  .replace(/^ring_(\d)_(links|rechts)$/, 'Ring $1 $2')
+  .replace(/^ring_(\d)$/, 'Ring $1')
+  .replace(/^(bein|huf)_(\d)$/, (m, a, b) => `${a === 'bein' ? 'Bein' : 'Huf'} ${b} (${['', 'vorn links', 'vorn rechts', 'hinten links', 'hinten rechts'][+b]})`)
+  .replace(/^horn_(links|rechts)$/, 'Horn $1').replace(/^auge_(links|rechts)$/, 'Auge $1')
+  .replace(/^kopf$/, 'Kopf').replace(/^maul$/, 'Maul').replace(/^deckplatte$/, 'Deckplatte')
+  .replace(/^bodenplatte$/, 'Bodenplatte').replace(/^hinterteil$/, 'Hinterteil');
+
+const parts = new Map();   // name -> {mesh, info, center, off, phase, item}
+let selected = null, solo = null;
+
+if (location.protocol === 'file:') {
+  $('load').innerHTML = 'Bitte über einen kleinen Webserver öffnen (Browser blockieren Dateizugriffe):<br>' +
+    '<code>python3 -m http.server</code> im Repo-Ordner, dann <code>http://localhost:8000/viewer/</code>';
+}
+
+const data = await (await fetch('teile.json', { cache: 'no-cache' })).json();
+$('stand').textContent = `${data.teile.length} Teile · Stand ${data.stand}`;
+const loader = new GLTFLoader();
+let done = 0;
+await Promise.all(data.teile.map(async (t) => {
+  const gltf = await loader.loadAsync(t.datei + '?v=' + encodeURIComponent(data.stand));
+  let geo = null;
+  gltf.scene.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry; });
+  geo = toCreasedNormals(geo, Math.PI / 5.5);
+  const mat = new THREE.MeshStandardMaterial({ color: t.hex, roughness: 0.6, metalness: 0 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.name = t.name;
+  geo.computeBoundingBox();
+  const center = geo.boundingBox.getCenter(new THREE.Vector3());
+  parts.set(t.name, { mesh, info: t, center, box: geo.boundingBox.clone(), off: new THREE.Vector3(),
+                      phase: Math.random() * Math.PI * 2, visible: true });
+  root.add(mesh);
+  done++;
+  $('bar').firstElementChild.style.width = `${(100 * done / data.teile.length).toFixed(0)}%`;
+}));
+$('load').style.display = 'none';
+
+// ---------------------------------------------------------------- Explosionsvektoren
+// Hauptteile weg von der Mitte der Baugruppe; Kopfteile/Hufe zusätzlich weg von ihrem Elternteil
+const all = new THREE.Box3();
+for (const p of parts.values()) all.union(p.box);
+const C = all.getCenter(new THREE.Vector3());
+const AXIS = new THREE.Vector3(0.8, 1.0, 0.85);
+for (const p of parts.values()) {
+  if (p.info.eltern) continue;
+  p.off.copy(p.center).sub(C).multiply(AXIS);
+}
+for (const p of parts.values()) {
+  const e = p.info.eltern && parts.get(p.info.eltern);
+  if (!e) continue;
+  const rel = p.center.clone().sub(e.center);
+  if (rel.length() < 1) rel.set(1, 0, 0);
+  p.off.copy(e.off).add(rel.multiplyScalar(0.45).add(rel.clone().normalize().multiplyScalar(16)));
+}
+
+// ---------------------------------------------------------------- Liste
+const list = $('list');
+for (const g of GROUPS) {
+  const names = [...parts.keys()].filter(g.test).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }));
+  if (!names.length) continue;
+  const box = document.createElement('div');
+  box.className = 'group';
+  const gh = document.createElement('div');
+  gh.className = 'gh';
+  gh.innerHTML = `<span>${g.titel}</span>`;
+  const only = document.createElement('button');
+  only.className = 'b'; only.textContent = 'nur diese';
+  only.title = `Nur die Teile der Gruppe „${g.titel}“ zeigen`;
+  only.onclick = () => { for (const [n, p] of parts) setVisible(n, names.includes(n)); solo = null; fitTo(names); };
+  gh.appendChild(only);
+  box.appendChild(gh);
+  for (const n of names) {
+    const p = parts.get(n);
+    const it = document.createElement('div');
+    it.className = 'item';
+    it.innerHTML = `<span class="sw" style="background:${p.info.hex}"></span><span class="nm">${LABEL(n)}</span>` +
+                   `<button class="eye" title="ein-/ausblenden" aria-label="${LABEL(n)} ein- oder ausblenden">👁</button>`;
+    it.querySelector('.eye').onclick = (ev) => { ev.stopPropagation(); setVisible(n, !p.visible); };
+    it.onclick = () => select(n);
+    it.ondblclick = () => soloPart(n);
+    p.item = it;
+    box.appendChild(it);
+  }
+  list.appendChild(box);
+}
+
+function setVisible(n, v) {
+  const p = parts.get(n);
+  p.visible = v; p.mesh.visible = v;
+  p.item.classList.toggle('off', !v);
+  updateGround();
+}
+function select(n) {
+  if (selected) parts.get(selected).item.classList.remove('sel');
+  selected = n;
+  for (const [m, p] of parts) p.mesh.material.emissive.setHex(m === n ? 0x3a2410 : 0x000000);
+  if (!n) { $('info').style.display = 'none'; return; }
+  const p = parts.get(n), t = p.info;
+  p.item.classList.add('sel');
+  p.item.scrollIntoView({ block: 'nearest' });
+  $('iSw').style.background = t.hex;
+  $('iName').textContent = LABEL(n);
+  $('iDesc').textContent = t.beschreibung || '';
+  $('iFarbe').textContent = t.farbe;
+  $('iMass').textContent = t.druckmass_mm ? t.druckmass_mm.map((v) => v.toFixed(0)).join(' × ') + ' mm' : '–';
+  $('iVol').textContent = t.volumen_cm3 != null ? `${t.volumen_cm3.toFixed(1)} cm³` : '–';
+  $('dl3mf').href = `../export/3mf/${n}.3mf`;
+  $('hideBtn').textContent = p.visible ? 'Ausblenden' : 'Einblenden';
+  $('soloBtn').textContent = solo === n ? 'Alle Teile' : 'Nur dieses Teil';
+  $('info').style.display = 'block';
+}
+function soloPart(n) {
+  if (solo === n) { showAll(); return; }
+  solo = n;
+  for (const m of parts.keys()) setVisible(m, m === n);
+  select(n);
+  fitTo([n]);
+}
+function showAll() {
+  solo = null;
+  for (const m of parts.keys()) setVisible(m, true);
+  if (selected) select(selected);
+  fitTo([...parts.keys()]);
+}
+$('allOn').onclick = showAll;
+$('soloBtn').onclick = () => selected && soloPart(selected);
+$('hideBtn').onclick = () => { if (!selected) return; const p = parts.get(selected); setVisible(selected, !p.visible); select(selected); };
+
+// ---------------------------------------------------------------- Explosion
+let expTarget = 0, expNow = 0;
+const slider = $('exp');
+slider.oninput = () => { expTarget = expNow = slider.value / 100; syncExp(); };
+$('expBtn').onclick = () => {
+  expTarget = expTarget > 0.5 ? 0 : 1; syncExp();
+  const vis = [...parts.keys()].filter((n) => parts.get(n).visible);
+  if (!solo) fitTo(vis, undefined, Math.max(expTarget, 0.001));
+};
+function syncExp() {
+  $('expBtn').textContent = expTarget > 0.5 ? 'Zusammenbauen' : 'Auseinander';
+}
+
+// ---------------------------------------------------------------- Kamera
+const VIEWS = {
+  schraeg: [1, -0.85, 0.5], vorne: [1, 0, 0.08], seite: [0, -1, 0.06], hinten: [-1, 0.6, 0.3],
+  oben: [0.001, 0, 1], unten: [0.3, -0.4, -1],
+};
+function boxOf(names, e = expNow) {
+  const b = new THREE.Box3();
+  for (const n of names) {
+    const p = parts.get(n);
+    if (!p.visible) continue;
+    b.union(p.box.clone().translate(p.off.clone().multiplyScalar(e)));
+  }
+  return b;
+}
+let camAnim = null;
+function fitTo(names, dir, e = expNow) {
+  const b = boxOf(names, e);
+  if (b.isEmpty()) return;
+  const c = b.getCenter(new THREE.Vector3());
+  const r = b.getSize(new THREE.Vector3()).length() / 2;
+  const d = dir ? new THREE.Vector3(...dir).normalize() : cam.position.clone().sub(controls.target).normalize();
+  const dist = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * (cam.aspect < 1 ? 1.5 / cam.aspect : 1.05);
+  camAnim = { t: 0, p0: cam.position.clone(), t0: controls.target.clone(), p1: c.clone().addScaledVector(d, dist), t1: c };
+}
+$('fitBtn').onclick = () => fitTo([...parts.keys()]);
+document.querySelectorAll('.views button').forEach((b) => b.onclick = () => fitTo([...parts.keys()], VIEWS[b.dataset.v]));
+cam.position.set(C.x + 900, C.y - 760, C.z + 450);
+controls.target.copy(C);
+fitTo([...parts.keys()], VIEWS.schraeg);
+camAnim.t = 1; cam.position.copy(camAnim.p1); controls.target.copy(camAnim.t1); camAnim = null;
+
+// ---------------------------------------------------------------- Auswahl mit der Maus
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+let down = null, hover = null;
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, cam);
+  const hit = ray.intersectObjects([...parts.values()].filter((p) => p.visible).map((p) => p.mesh), false)[0];
+  return hit ? hit.object.name : null;
+}
+renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  select(pick(e));
+});
+renderer.domElement.addEventListener('dblclick', (e) => { const n = pick(e); if (n) soloPart(n); });
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (e.buttons) { $('tip').style.display = 'none'; return; }
+  const n = pick(e);
+  if (n !== hover) {
+    if (hover && hover !== selected) parts.get(hover).mesh.material.emissive.setHex(0);
+    hover = n;
+    if (n && n !== selected) parts.get(n).mesh.material.emissive.setHex(0x1c1408);
+  }
+  const tip = $('tip');
+  if (n) { tip.textContent = LABEL(n); tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 10 + 'px'; tip.style.display = 'block'; }
+  else tip.style.display = 'none';
+  renderer.domElement.style.cursor = n ? 'pointer' : '';
+});
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { select(null); if (solo) showAll(); }
+  if (e.key === 'e' || e.key === 'E') $('expBtn').click();
+});
+
+// ---------------------------------------------------------------- Licht/Boden mitführen
+function updateGround() {
+  let zmin = Infinity;
+  for (const p of parts.values()) if (p.visible) zmin = Math.min(zmin, p.box.min.z + p.off.z * expNow - 2.5);
+  ground.position.z = isFinite(zmin) ? zmin - 0.5 : all.min.z;
+  const b = boxOf([...parts.keys()]);
+  if (b.isEmpty()) return;
+  const c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() / 2;
+  key.position.copy(c).add(new THREE.Vector3(0.5, -0.7, 1.4).normalize().multiplyScalar(r * 3));
+  key.target.position.copy(c);
+  const sc = key.shadow.camera;
+  sc.left = sc.bottom = -r * 1.3; sc.right = sc.top = r * 1.3; sc.far = r * 8; sc.updateProjectionMatrix();
+  fill.position.copy(c).add(new THREE.Vector3(-0.8, 0.6, 0.3).multiplyScalar(r * 3));
+}
+
+// ---------------------------------------------------------------- Schleife
+const clock = new THREE.Clock();
+let lastExp = -1;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if (Math.abs(expTarget - expNow) > 1e-4 && document.activeElement !== slider) {
+    expNow += (expTarget - expNow) * Math.min(1, dt * 3.2);
+    if (Math.abs(expTarget - expNow) < 1e-3) expNow = expTarget;
+    slider.value = Math.round(expNow * 100);
+  }
+  $('expVal').textContent = `${Math.round(expNow * 100)} %`;
+  const fl = $('float').checked ? expNow : 0;
+  for (const p of parts.values()) {
+    p.mesh.position.copy(p.off).multiplyScalar(expNow);
+    if (fl > 0) p.mesh.position.z += Math.sin(t * 1.1 + p.phase) * 3.0 * fl;
+  }
+  if (Math.abs(expNow - lastExp) > 1e-4) { updateGround(); lastExp = expNow; }
+  if ($('spin').checked) {
+    const v = cam.position.clone().sub(controls.target);
+    v.applyAxisAngle(new THREE.Vector3(0, 0, 1), dt * 0.25);
+    cam.position.copy(controls.target).add(v);
+  }
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + dt * 2.2);
+    const k = 1 - Math.pow(1 - camAnim.t, 3);
+    cam.position.lerpVectors(camAnim.p0, camAnim.p1, k);
+    controls.target.lerpVectors(camAnim.t0, camAnim.t1, k);
+    if (camAnim.t >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, cam);
+});
+addEventListener('resize', () => {
+  cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
