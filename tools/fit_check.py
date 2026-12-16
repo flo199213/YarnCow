@@ -1,7 +1,7 @@
 """Kollisions- und Fügeweg-Prüfung in Montagelage.
 Aufruf: python3 tools/fit_check.py [--fast]
 - paarweise Durchdringung aller Teile (sollte ~0 sein; Passungen haben Spiel)
-- Fügewege: Kopf nach oben, Hörner entlang ihrer Steckrichtung, Maul nach vorn, Augen und Ohren nach außen, Schwanz nach hinten"""
+- Fügewege: Hörner seitlich (Zapfenrichtung), Maul nach vorn, Augen nach außen"""
 import sys, os, itertools
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
@@ -58,16 +58,15 @@ def sweep(name, direction, dist, others, step=2.0):
 
 
 print("== Fügewege")
-HEAD = ["kopf", "maul", "horn_links", "horn_rechts", "auge_links", "auge_rechts", "ohr_links", "ohr_rechts"]
+HEAD = ["kopf", "maul", "horn_links", "horn_rechts", "auge_links", "auge_rechts"]
 body = [n for n in man if n not in HEAD and n != "schwanz"]
-for n in HEAD:                                   # fertig bestückter Kopf wird nach oben abgezogen
-    sweep(n, (0, 0, 1), 110, body)
-for n in ("horn_links", "horn_rechts"):
-    sweep(n, parts[n]["up"], 30, ["kopf"])
+if body:                                         # fertig bestückter Kopf wird nach oben abgezogen
+    for n in HEAD:
+        sweep(n, (0, 0, 1), 110, body)
+# Hörner werden seitlich (entlang ±y, Richtung des Rautenzapfens) herausgezogen; nach 11 mm ist der Zapfen frei
+sweep("horn_links", (0, 1, 0), 13, ["kopf"], step=1.0)
+sweep("horn_rechts", (0, -1, 0), 13, ["kopf"], step=1.0)
 sweep("maul", parts["maul"]["up"], 30, ["kopf"])
 for n in ("auge_links", "auge_rechts"):
     sweep(n, parts[n]["up"], 15, ["kopf"], step=1.0)
-for n in ("ohr_links", "ohr_rechts"):            # von außen eingesteckt: Weg nach außen frei
-    sweep(n, parts[n]["insert"], 40, ["kopf", "horn_links", "horn_rechts", "frontplatte"])
-sweep("schwanz", (-1, 0, 0), 20, ["rueckplatte"])
 print("FEHLER" if bad else "ALLE PASSUNGEN OK")

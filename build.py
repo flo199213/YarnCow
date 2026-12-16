@@ -24,20 +24,19 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.join(ROOT, "export")
 TMP = os.environ.get("YARNCOW_TMP", "/tmp/yarncow_build")
 BED = 300.0
+STEP_MAX_TRI = 350_000   # GitHub-Dateigrenze 100 MB: dichte Netze im STEP ausdünnen
 
 
 def collect(only=None):
-    from cad.body import build_body
+    """Schritt 1 (Kopf aus der Vorlage cad/assets/kuh_vorlage.3mf): Kopf, Maul, Hörner, Augen.
+    Der Körper (cad/body.py, cad/tail.py – alter Entwurf) wird in Schritt 2 neu an diesen Kopf
+    angepasst und ist bis dahin nicht Teil der Baugruppe."""
+    from cad.kopf_import import build_parts
     parts = {}
-    parts.update(build_body())
-    skip = [s for s in os.environ.get("YARNCOW_SKIP", "").split(",") if s]   # nur für die Entwicklung
-    if "head" not in skip:
-        from cad.head import build_head
-        parts.update(build_head(parts))
-    if "tail" not in skip:
-        from cad.tail import build_tail
-        parts.update(build_tail(parts))
-    parts = {k: v for k, v in parts.items() if not k.startswith("_")}
+    kp, _ = build_parts(report=True)
+    for name, p in kp.items():
+        parts[name] = dict(mesh=p["man"], up=p["up"], color=p["color"], desc=p["desc"],
+                           layer_check=name in ("kopf", "horn_links", "horn_rechts"))
     if only:
         parts = {k: v for k, v in parts.items() if any(k.startswith(o) for o in only)}
     return parts
@@ -95,7 +94,8 @@ def layer_check(man, h=0.2, max_deg=OVERHANG_MAX + 2.5):
                     total += a
                     worst = max(worst, a)
                 for comp in S.decompose():
-                    if (comp ^ prev).is_empty() and comp.area() > 0.3:
+                    # schmaler als eine halbe Linienbreite (0,45 mm): erzeugt der Slicer nicht
+                    if (comp ^ prev).is_empty() and comp.area() > 0.3 and not comp.offset(-0.225, m3.JoinType.Miter).is_empty():
                         islands += 1
         prev = S
         z += h
@@ -186,6 +186,11 @@ def main():
             if shp is None:
                 t1 = time.time()
                 tm = to_trimesh(p["_man"])
+                if len(tm.faces) > STEP_MAX_TRI:      # STEP nur zur Ansicht/Montage: ausgedünnt (3MF voll)
+                    import fast_simplification
+                    vv, ff = fast_simplification.simplify(np.asarray(tm.vertices, np.float32), np.asarray(tm.faces),
+                                                          target_reduction=1 - STEP_MAX_TRI / len(tm.faces))
+                    tm = trimesh.Trimesh(vv, ff, process=False)
                 shp = mesh_to_tess_solid(tm)
                 print(f"   STEP tesselliert: {name} ({len(tm.faces)} Dreiecke, {time.time()-t1:.0f}s)")
             else:

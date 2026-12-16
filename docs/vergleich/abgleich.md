@@ -1,57 +1,76 @@
-# Bildabgleich – Stand 13.12.2026
+# Abgleich Schritt 1 – Kopf aus der Vorlage zerlegt (Stand 16.12.2026)
 
-Gegenüberstellung: `vergleich.png` (links Original, rechts Modell aus derselben Blickrichtung,
-schräg von vorne links, leicht von oben). Zusatzansichten: `seite.png`, `hinten.png`.
-Der graue Körper im Modell ist ein Platzhalter für das Wollknäuel (nur im Render).
+Grundlage ist die vom Auftraggeber gelieferte Vorlage `cad/assets/kuh_vorlage.3mf`
+(siehe `docs/VORGABE.md`, Abschnitt „Neue Grundlage“). Die Kopfform wird **nicht nachmodelliert**,
+sondern 1:1 aus dem Netz der Vorlage übernommen und nur in druckbare Einzelteile getrennt.
 
-## Gesamterscheinung
-| Merkmal | Ergebnis |
-|---|---|
-| Großer Kopf, verdeckt den vorderen Ring | erfüllt: Kopf ≈ Fasshöhe, sitzt vor der Frontplatte und ist um 28° zur Betrachterseite gedreht wie im Bild |
-| Holzoptik / Farben | erfüllt: Fell und Körper holzbraun; Maul und Hörner hellbeige; Hufe dunkelbraun; Augen schwarz (je Farbe ein Teil) |
+![Vorlage (oben) gegen Einzelteile (unten)](kopf_vorlage_vs_teile.png)
 
-## Kopf
-| Merkmal | Ergebnis |
-|---|---|
-| Fell aus breiten, flachen, gewellten Strähnen mit Rillen | erfüllt (3. Überarbeitung): breite, kräftig gewölbte Locken mit je vier feinen Schnitzrillen, schindelartig überlappend, keine glatten Flächen mehr zwischen Schopf und Maul. Nahvergleich `kopf_nah.png`: links das Original, rechts das Modell, beide maßstabsgleich am Maul ausgerichtet. |
-| Stirnschopf fällt vom Scheitel nach vorn/zur Seite, Spitzen bis an die Augen | erfüllt: wie im Bild kein Mittelscheitel, sondern zur rechten Kopfseite gekämmt. Die Lockenbahnen wurden aus Bildkoordinaten übertragen: große C-Bögen, deren Spitzen auf Augenhöhe nach links unten einhaken. Eine Locke fällt zwischen den Augen bis knapp über das Maul. Oben sitzt eine aufstehende Locke, rechts außen ein Schwung nach außen. |
-| Lange Wangensträhnen neben dem Maul | erfüllt: Seitenhaar rahmt das Gesicht ein, wellig, unten nach außen ausschwingend, bis zur Kopfunterkante |
-| Bart unter dem Maul bis etwa Beinoberkante | erfüllt: zwei Lagen langer, sanft S-förmig gewellter Locken mit Volumen nach vorn, bis zur Kopfunterkante, Mitte geschlossen. Nahvergleich: `maul_bart_nah.png`. Abweichung: Unterkante gerade (Druckbett). |
-| Ohren groß, seitlich unter den Hörnern, gefranst | erfüllt: runde Muschel (50 × 38 mm) mit Haarlinien und tiefer Mulde. Oben läuft ein Wulst aus Locken über den Rand bis um die Spitze, unten sitzen kurze, gefächerte Büschel statt langer hängender Fransen. Nahvergleich: `ohr_nah.png` |
-| Augen: schwarze Perlen, weit auseinander, unter dem Schopfrand | erfüllt: Ø 10 mm, Abstand 70 mm, knapp über den oberen Maulecken (Lage relativ zum Maul am Bild vermessen) |
-| Maul groß, hell, vorstehend, schräge Nasenlöcher, Lächeln mit Grübchen | erfüllt: Seitenverhältnis wie im Bild (78 × 47 mm statt vorher 80 × 42). Die Nasenlöcher sitzen höher, wie im Bild (tiefe Eiformen, 8 × 11 mm, 10 mm tief), das Lächeln ist tiefer geschwungen. |
-| Faden tritt mittig aus dem Lächeln | erfüllt: Loch Ø 2,6 in der Mitte des Lächelns, davor eine verdeckte Spirale (1¼ Windungen) in der Maulrückwand. Kanal im Kopf zur Frontöffnung; der Einfädelschlitz öffnet sich nur an der Kopfunterseite. Am Maul läuft ein feiner Schlitz vom Loch nach unten, vorn schräg, sodass man nicht hindurchsieht. Er liegt genau dort, wo der Faden hängt. |
+Oben: Vorlage in ihren Originalfarben, an der Kopf-Rückseite abgeschnitten.
+Unten: die sechs Einzelteile in Montagelage. Von links: vorne, schräg, Seite, von unten,
+linkes Horn nah, rechtes Horn nah.
 
-## Hörner
-| Merkmal | Ergebnis |
-|---|---|
-| Sehr dick an der Wurzel, glatt, hell | erfüllt: Wurzel Ø 39 mm |
-| Oben seitlich, erst nach außen, dann nach oben, sichelförmig, stumpfe Spitze | erfüllt |
+![Explosionsdarstellung](kopf_teile_explosion.png)
 
-## Körper
-| Merkmal | Ergebnis |
-|---|---|
-| Fassform: breite, flache Ringe, mittlere größer | erfüllt: 5 Ringe, außen Ø 147 vorne/hinten, Ø 156 in der Mitte |
-| Deckbrett mit Löchern und Scherenschlitz, runde Enden | erfüllt |
-| Bodenbrett | erfüllt |
+## Teile
 
-## Beine
-| Merkmal | Ergebnis |
-|---|---|
-| Vier kurze, dicke Beine, leicht nach außen gespreizt | erfüllt: 9° seitlich und 5° nach vorn/hinten gespreizt |
-| Gerundeter Ansatz oben | erfüllt |
-| Dunkle Hufe als Band (≈ ⅓) | erfüllt |
+| Teil | Farbe | Herkunft | Verbindung |
+|---|---|---|---|
+| kopf | Holzbraun | Vorlage ab der Ebene hinter Ohren und Hörnern (Rückseite eben, x = 0) | Basis |
+| maul | Hellbeige | entlang der gemalten Farbgrenze der Schnauze, nach hinten als Prisma | 2 Rautenzapfen am Kopf, Spiel 0,2 mm |
+| horn_links / horn_rechts | Hellbeige | Hornquerschnitte aus der Vorlage (siehe unten) | Rautenzapfen am Horn (Ø 11, 11 tief), Spiel 0,2 mm |
+| auge_links / auge_rechts | Schwarz | runde Knöpfe Ø 8,6 aus den Augen der Vorlage, Kuppe unverändert | Presspassung 0,15 mm |
 
-## Schwanz
-| Merkmal | Ergebnis |
-|---|---|
-| Langer Haarschwanz aus breiten, welligen Strähnen, oben hinten, Bogen nach hinten/unten, Büschel in der unteren Körperhälfte, berührt den Boden nicht | erfüllt: 11 Bandsträhnen um einen Kern, unten aufgefächert. Endet bei z = 76 mm (Boden 0). |
+## Was gleich bleibt (1:1)
 
-## Technik
-- `python3 build.py`: alle 26 Teile OK. Sie passen auf 300 × 300 mm und drucken ohne Support. Kopf, Ohren und Schwanz wurden zusätzlich schichtweise wie im Slicer geprüft: keine freien Inseln.
-- `python3 tools/fit_check.py`: keine Durchdringung. Alle Fügewege sind frei: Kopf samt Anbauteilen nach oben, Hörner, Maul, Augen, Ohren und Schwanz.
+- Fell, Schopf, Bart, Ohren, Hörner, Schnauze mit Nasenlöchern und Lächeln: Oberfläche unverändert
+  aus der Vorlage, nur einheitlich skaliert (Faktor 2,2, so passt später ein Ø-110-Knäuel in den Körper).
+- Augenkuppen: unverändert, nur rund ausgeschnitten.
 
-## Verbleibende Abweichungen (ehrlich)
-- Im Foto ist der Kopf leicht zur Seite geneigt (ca. 5°). Das Modell hält ihn gerade, weil der Kopf aufrecht auf dem Druckbett steht.
-- Die Bartunterkante ist gerade: Sie ist die Druckbettfläche des Kopfes.
-- Die Schnitzlocken sind regelmäßiger als die handgeschnitzt wirkenden Locken im Foto, und Farbverläufe der Maserung gibt es im Druck nicht (einfarbiges PLA).
+## Abweichungen von der Vorlage (bewusst)
+
+| Stelle | Änderung | Grund |
+|---|---|---|
+| Wollfaden im Maul | Der modellierte Faden aus der Vorlage ist entfernt. Die Stelle im Lächeln ist glatt verschlossen; dort sitzt ein Loch Ø 3 für den echten Faden. | Der Faden ist kein Bauteil, der echte Faden kommt dort heraus (Fadenführung folgt in Schritt 2). |
+| Strähne hinter dem rechten Ohr | Nicht im Kopf. In der Vorlage ist sie ein eigener Netzteil, der hinter der Schnittebene am Körper hängt. | Gehört zum Schulterfell und kommt in Schritt 2 mit dem Körper. |
+| Rest des Vorderbeins unten | Ein 3 mm dünner Span vor der Schnittebene ist entfernt. | Gehört zum Bein. |
+| Linke Hornwurzel | Die ersten 9 mm (y 47–56) bleiben am Kopf (Holzbraun). | Dort liegt vorne eine Stirnsträhne auf dem Horn. In der Vorlage ist diese Stelle ohnehin fellfarbig bemalt. |
+| Unter beiden Hornwurzeln | Der Ohr-/Fellansatz direkt unter der Hornwurzel ist entlang des Fügewegs freigeräumt (links 0,2 cm³, rechts 1,1 cm³). | Sonst ließe sich das Horn nicht seitlich einschieben. Die Stelle liegt unter dem Horn und ist von vorn nicht zu sehen. |
+| Unter überhängenden Strähnen | Auf der Rückseite der Strähnen sind 45°-Stützkeile ergänzt (9,5 cm³). | Ohne Support druckbar. Die Keile zeigen zur Rückseite und sind von vorn nicht sichtbar. |
+
+## Trennung der Hörner
+
+Die Hörner sind in der Vorlage nicht durchgehend hornfarbig bemalt. Deshalb wurden sie über die
+**Geometrie** getrennt, nicht über die Farbe:
+
+- Querschnitt für Querschnitt (1 mm Abstand entlang der Hornachse) wird das Hornprofil aus der
+  Vorlage geschnitten.
+- Nahe der Wurzel liegen oben Fellsträhnen auf und unten hängt der Ohransatz. Dort wird das Profil
+  auf den gefitteten Hornkreis begrenzt.
+- In der Biegung wird an der engsten Stelle zum Ohrhals getrennt.
+
+## Druckbarkeit und Montage (Prüfung `build.py`, `tools/fit_check.py`)
+
+| Teil | Druckmaß (mm) | Lage | Prüfung |
+|---|---|---|---|
+| kopf | 181 × 178 × 73 | Rückseite aufs Bett | Schichtprüfung: keine freien Inseln, größte freie Stelle 0,9 mm² |
+| maul | 45 × 63 × 28 | Rückseite aufs Bett | Überhang 0,3 mm² |
+| horn_links | 26 × 35 × 54 | schräg (≈ 45°), abgeflachtes Zapfenende aufs Bett | Schichtprüfung: keine Inseln, größte freie Stelle 1,0 mm². **Brim empfohlen** |
+| horn_rechts | 34 × 38 × 59 | wie links | größte freie Stelle 2,3 mm². **Brim empfohlen** |
+| auge_* | 8,6 × 8,6 × 5–6 | Flachseite aufs Bett | 0 mm² |
+
+- Keine Durchdringung der Teile in Montagelage.
+- Fügewege frei:
+  - Hörner seitlich (13 mm);
+  - Maul nach vorn (30 mm);
+  - Augen entlang ihrer Achse (15 mm).
+- Wegen der Dateigröße auf GitHub ist das Kopfnetz im STEP auf 350 000 Dreiecke ausgedünnt.
+  Die 3MF-Dateien haben die volle Auflösung (Kopf 1,6 Mio. Dreiecke).
+
+## Offen für Schritt 2 (erst nach Freigabe)
+
+- Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und
+  `cad/tail.py` und ist derzeit nicht Teil der Baugruppe.
+- Kopfbefestigung an der ebenen Rückseite.
+- Fadenführung (Spirale) hinter dem Loch im Lächeln.
+- Strähne hinter dem rechten Ohr (Schulterfell).

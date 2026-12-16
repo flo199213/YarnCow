@@ -38,6 +38,23 @@ im Screenshot (Farbvarianten, andere Tiere) sind **keine** Vorlage.
 - Die **Ringe haben in der Mitte einen größeren Durchmesser als vorne und hinten** (Fassform).
 - Der Faden kam seitlich am Maulwinkel heraus statt aus der **Mitte des Mauls**.
 
+## Neue Grundlage (Vorgabe des Auftraggebers, 16.12.2026) – hat Vorrang
+
+> „Das was du vorne beim Kopf machst ist alles richtig Mist. Wir nehmen jetzt dieses 3MF und behalten
+> die Kopfform inklusive des Fells, der Schnauze und der Hörner exakt 1:1 identisch so bei. Wir
+> designen nur noch ergänzend den Körper und teilen die Elemente nochmal so auf, dass sie einzeln
+> druckbar sind.“
+
+- Vorlage: `cad/assets/kuh_vorlage.3mf` (ganze Kuh, farbig bemalt). **Kopf, Fell, Schnauze und Hörner
+  werden 1:1 aus diesem Netz übernommen**, nicht nachmodelliert (nur einheitlich skaliert).
+- **Schritt 1:** Aus der Vorlage trennen:
+  - die Hörner, jedes einzeln;
+  - die Schnauze;
+  - die Augen als kleine runde Knöpfe zum Einpressen.
+  Übrig bleibt der Kopf mit Ohren und Fell. Er bekommt **hinten einen glatten Abschluss**.
+- **Schritt 2 (Körper) beginnt erst nach Freigabe von Schritt 1 durch den Auftraggeber.**
+- Code: `cad/kopf_import.py`. Abgleich Schritt 1: `docs/vergleich/abgleich.md`.
+
 ## Merkmale des Originals (Checkliste für den Bildabgleich)
 
 Proportionen beziehen sich auf die Ansicht im Bild (schräg von vorne links, leicht von oben).

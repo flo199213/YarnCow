@@ -1,355 +1,19 @@
 [
  {
-  "teil": "boden",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   176.0,
-   68.0,
-   12.0
-  ],
-  "ueberhang_mm2": 0.1,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 118.4,
-  "beschreibung": "Bodenbrett mit Nuten für Ringe und Platten"
- },
- {
-  "teil": "frontplatte",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   148.0,
-   136.0,
-   13.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 65.0,
-  "beschreibung": "Frontplatte mit konischer Schwalbenschwanzführung für den Kopf"
- },
- {
-  "teil": "rueckplatte",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   148.0,
-   135.1,
-   8.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 131.5,
-  "beschreibung": "Rückplatte, Halter für den Schwanz"
- },
- {
-  "teil": "deckbrett",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   186.0,
-   64.0,
-   24.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 5.1,
-  "volumen_cm3": 147.2,
-  "beschreibung": "Deckbrett mit Köchern für Häkelnadeln und Schere"
- },
- {
-  "teil": "ring_1",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   140.0,
-   146.7,
-   16.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 52.7,
-  "beschreibung": "Ring 1 (Fassform, flach gedruckt)"
- },
- {
-  "teil": "ring_2",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   142.3,
-   154.3,
-   16.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 51.6,
-  "beschreibung": "Ring 2 (Fassform, flach gedruckt)"
- },
- {
-  "teil": "ring_3",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   143.8,
-   155.8,
-   16.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 51.3,
-  "beschreibung": "Ring 3 (Fassform, flach gedruckt)"
- },
- {
-  "teil": "ring_4",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   142.3,
-   154.3,
-   16.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 51.6,
-  "beschreibung": "Ring 4 (Fassform, flach gedruckt)"
- },
- {
-  "teil": "ring_5",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   140.0,
-   146.7,
-   16.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 52.7,
-  "beschreibung": "Ring 5 (Fassform, flach gedruckt)"
- },
- {
-  "teil": "bein_1",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   44.5,
-   46.2,
-   42.2
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.5,
-  "volumen_cm3": 40.3,
-  "beschreibung": "Bein (gespreizt) mit Hüfte"
- },
- {
-  "teil": "huf_1",
-  "farbe": "Dunkelbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   44.9,
-   46.6,
-   26.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 28.4,
-  "beschreibung": "Huf mit Zapfen (eingepresst)"
- },
- {
-  "teil": "bein_2",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   44.5,
-   46.2,
-   42.2
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.5,
-  "volumen_cm3": 40.3,
-  "beschreibung": "Bein (gespreizt) mit Hüfte"
- },
- {
-  "teil": "huf_2",
-  "farbe": "Dunkelbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   44.9,
-   46.6,
-   26.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 28.4,
-  "beschreibung": "Huf mit Zapfen (eingepresst)"
- },
- {
-  "teil": "bein_3",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   44.5,
-   46.2,
-   42.2
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.5,
-  "volumen_cm3": 40.3,
-  "beschreibung": "Bein (gespreizt) mit Hüfte"
- },
- {
-  "teil": "huf_3",
-  "farbe": "Dunkelbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   44.9,
-   46.6,
-   26.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 28.4,
-  "beschreibung": "Huf mit Zapfen (eingepresst)"
- },
- {
-  "teil": "bein_4",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   44.5,
-   46.2,
-   42.2
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.5,
-  "volumen_cm3": 40.3,
-  "beschreibung": "Bein (gespreizt) mit Hüfte"
- },
- {
-  "teil": "huf_4",
-  "farbe": "Dunkelbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   44.9,
-   46.6,
-   26.0
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 28.4,
-  "beschreibung": "Huf mit Zapfen (eingepresst)"
- },
- {
-  "teil": "kopf",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   79.3,
-   147.9,
-   204.4
-  ],
-  "ueberhang_mm2": 1234.1,
-  "groesste_stelle_mm2": 58.4,
-  "bruecken_mm2": 3187.4,
-  "volumen_cm3": 1256.8,
-  "beschreibung": "Kopf mit Fell, wird senkrecht von oben auf die Schwalbenschwänze der Frontplatte geschoben"
- },
- {
-  "teil": "maul",
-  "farbe": "Hellbeige",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   61.1,
-   76.2,
-   44.6
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 8.2,
-  "volumen_cm3": 112.6,
-  "beschreibung": "Maul (abnehmbar): Nasenlöcher, Lächeln, Fadenloch, verdeckte Spirale"
- },
- {
-  "teil": "horn_links",
-  "farbe": "Hellbeige",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   37.1,
-   61.3,
-   80.4
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.5,
-  "volumen_cm3": 46.1,
-  "beschreibung": "Horn, auf Zapfen gepresst"
- },
- {
-  "teil": "horn_rechts",
-  "farbe": "Hellbeige",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   55.4,
-   53.4,
-   80.4
-  ],
-  "ueberhang_mm2": 0.0,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.5,
-  "volumen_cm3": 46.1,
-  "beschreibung": "Horn, auf Zapfen gepresst"
- },
- {
   "teil": "auge_links",
   "farbe": "Schwarz",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   10.0,
-   10.0,
-   15.8
+   8.6,
+   8.6,
+   4.8
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 10.0,
-  "volumen_cm3": 0.6,
-  "beschreibung": "Auge, eingepresst"
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 0.2,
+  "beschreibung": "Augenknopf Ø8.6 zum Einpressen"
  },
  {
   "teil": "auge_rechts",
@@ -357,62 +21,78 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   10.0,
-   10.0,
-   15.8
+   8.6,
+   8.6,
+   6.2
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 10.0,
-  "volumen_cm3": 0.6,
-  "beschreibung": "Auge, eingepresst"
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 0.3,
+  "beschreibung": "Augenknopf Ø8.6 zum Einpressen"
  },
  {
-  "teil": "ohr_links",
+  "teil": "horn_links",
+  "farbe": "Hellbeige",
+  "ok": true,
+  "koerper": 1,
+  "druckmass_mm": [
+   26.3,
+   34.9,
+   54.4
+  ],
+  "ueberhang_mm2": 11.6,
+  "groesste_stelle_mm2": 5.6,
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 16.2,
+  "beschreibung": "Horn, Rautenzapfen in den Kopf gesteckt"
+ },
+ {
+  "teil": "horn_rechts",
+  "farbe": "Hellbeige",
+  "ok": true,
+  "koerper": 1,
+  "druckmass_mm": [
+   33.9,
+   38.3,
+   59.4
+  ],
+  "ueberhang_mm2": 21.3,
+  "groesste_stelle_mm2": 19.7,
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 20.1,
+  "beschreibung": "Horn, Rautenzapfen in den Kopf gesteckt"
+ },
+ {
+  "teil": "maul",
+  "farbe": "Hellbeige",
+  "ok": true,
+  "koerper": 1,
+  "druckmass_mm": [
+   44.7,
+   63.2,
+   28.4
+  ],
+  "ueberhang_mm2": 0.3,
+  "groesste_stelle_mm2": 0.0,
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 49.0,
+  "beschreibung": "Maul, entlang der Farbgrenze abgetrennt, gesteckt"
+ },
+ {
+  "teil": "kopf",
   "farbe": "Holzbraun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   56.6,
-   67.1,
-   9.2
+   180.6,
+   178.0,
+   72.7
   ],
-  "ueberhang_mm2": 235.6,
-  "groesste_stelle_mm2": 87.0,
-  "bruecken_mm2": 193.0,
-  "volumen_cm3": 10.2,
-  "beschreibung": "Ohr, flach gedruckt, von außen eingesteckt"
- },
- {
-  "teil": "ohr_rechts",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   67.7,
-   56.5,
-   9.2
-  ],
-  "ueberhang_mm2": 235.6,
-  "groesste_stelle_mm2": 87.0,
-  "bruecken_mm2": 193.0,
-  "volumen_cm3": 10.2,
-  "beschreibung": "Ohr, flach gedruckt, von außen eingesteckt"
- },
- {
-  "teil": "schwanz",
-  "farbe": "Holzbraun",
-  "ok": true,
-  "koerper": 1,
-  "druckmass_mm": [
-   59.3,
-   73.5,
-   109.5
-  ],
-  "ueberhang_mm2": 33.3,
-  "groesste_stelle_mm2": 6.0,
-  "bruecken_mm2": 360.3,
-  "volumen_cm3": 66.2,
-  "beschreibung": "Schwanz mit Büschel, 2x M3 von innen durch die Rückplatte"
+  "ueberhang_mm2": 2003.6,
+  "groesste_stelle_mm2": 38.0,
+  "bruecken_mm2": 3853.9,
+  "volumen_cm3": 647.2,
+  "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0)"
  }
 ]
