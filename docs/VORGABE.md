@@ -136,6 +136,12 @@ Befestigungspunkte an seiner ebenen Rückseite.
   auf dieser Ebene sitzend gedruckt werden können. Die Ebene liegt nicht so hoch, dass Hornreste am
   Kopf bleiben, sondern genau so, dass die Hörner in den Kopf geschoben werden können, ohne die
   Ohren zu schneiden.
+- **Klarstellung (17.12.2026):** Nicht senkrecht einschneiden! Die Außenform von Horn und Kopf am
+  Übergang bleibt unverändert. Der kleine braune Hornrest, der noch am Kopf ist, wird nur dem Horn
+  zugeordnet. Der einzige Schnitt ist eine minimale waagrechte Abflachung an der Hornunterseite
+  (Druckfläche). Der Zapfen liegt innen, gegenüber der ursprünglichen Außenform zurückgesetzt, und ist
+  unten jeweils bündig mit dieser Abflachung. Vor der Umsetzung erst einen Vorschlag zeigen und auf
+  Freigabe warten.
 - Die Reste der Rippen hinten seitlich am Kopf durch schön modelliertes Fell ersetzen, ohne die
   rückseitige Fläche des Kopfes zu verkleinern.
 - Die dünnen Stege an der Bodenplatte, die nicht drucken würden, entfernen.

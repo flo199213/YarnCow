@@ -37,15 +37,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   22.9,
-   48.0,
-   53.8
+   25.9,
+   34.9,
+   57.0
   ],
-  "ueberhang_mm2": 494.6,
-  "groesste_stelle_mm2": 403.7,
+  "ueberhang_mm2": 1.9,
+  "groesste_stelle_mm2": 1.8,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 21.1,
-  "beschreibung": "Horn gerade getrennt, unten flach (Druckfläche), waagrecht in den Kopf gesteckt; auf der Standfläche mit wenigen Stützen drucken"
+  "volumen_cm3": 17.9,
+  "beschreibung": "Horn mit sauber auslaufender Wurzel, seitlich in den Kopf gesteckt"
  },
  {
   "teil": "horn_rechts",
@@ -53,15 +53,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   24.5,
-   54.0,
-   61.8
+   33.8,
+   38.4,
+   62.7
   ],
-  "ueberhang_mm2": 539.7,
-  "groesste_stelle_mm2": 497.8,
-  "bruecken_mm2": 5.5,
-  "volumen_cm3": 24.9,
-  "beschreibung": "Horn gerade getrennt, unten flach (Druckfläche), waagrecht in den Kopf gesteckt; auf der Standfläche mit wenigen Stützen drucken"
+  "ueberhang_mm2": 19.5,
+  "groesste_stelle_mm2": 18.8,
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 23.0,
+  "beschreibung": "Horn mit sauber auslaufender Wurzel, seitlich in den Kopf gesteckt"
  },
  {
   "teil": "maul",
@@ -89,10 +89,10 @@
    178.0,
    73.1
   ],
-  "ueberhang_mm2": 5007.7,
-  "groesste_stelle_mm2": 1419.7,
-  "bruecken_mm2": 30.5,
-  "volumen_cm3": 597.1,
+  "ueberhang_mm2": 5498.4,
+  "groesste_stelle_mm2": 1425.6,
+  "bruecken_mm2": 22.2,
+  "volumen_cm3": 604.3,
   "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken"
  },
  {

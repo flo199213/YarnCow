@@ -3,7 +3,7 @@
 Wollknäuel-Spender in Form eines Hochlandrinds.
 
 **Stand: Schritt 2 – Körper.** Der Kopf aus Schritt 1 (Vorlage `cad/assets/kuh_vorlage.3mf`, 1:1) bleibt
-unverändert. Neu dazugekommen sind (Stand 17.12.2026: Ringe 1, 2, 4, 5 geteilt und gefächert, Platten halb in den Ringen versenkt und mit den Ringen verschraubt, Ringe bündig mit Fell an den Platten, Hinterteil schlanker, Hörner gerade getrennt, Beine höher und weiter außen):
+unverändert. Neu dazugekommen sind (Stand 17.12.2026: Ringe 1, 2, 4, 5 geteilt und gefächert, Platten halb in den Ringen versenkt und mit den Ringen verschraubt, Ringe bündig mit Fell an den Platten, Hinterteil schlanker, Beine höher und weiter außen):
 - 5 Ringe;
 - Deck- und Bodenplatte;
 - das steckbare Hinterteil (Schwalbenschwanz);
@@ -19,7 +19,7 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 |---|---|---|---|---|
 | kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite |
 | maul | Hellbeige | 45 × 64 × 36 | Zapfenende aufs Bett, **Stützen nur an der verdeckten Rückseite** | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 3,2 in der Mundmitte |
-| horn_links / horn_rechts | Hellbeige | 23 × 48 × 54 / 24 × 54 × 62 | auf der waagrechten Standfläche (unten 0,6 mm flach angeschnitten), **wenige Stützen** unter der runden Unterseite | gerade an der Fellkante getrennt; Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm, unten eben), waagrecht in die Kopftasche geschoben (0,25 mm Spiel) |
+| horn_links / horn_rechts | Hellbeige | 26 × 35 × 57 / 34 × 38 × 63 | Zapfenende aufs Bett, **Brim** | Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm), seitlich in die Kopftasche gesteckt (0,2 mm Spiel) |
 | auge_links / auge_rechts | Schwarz | Ø 8,6 × 5–6 | Flachseite aufs Bett | einpressen |
 | ring_3 | Holzbraun | 124 × 146 × 19 | Vorderseite aufs Bett (Laschen oben) | außen leichtes Fell, oben/unten bündig mit den Platten; Überblattung mit den Platten; 4 Laschen innen, je M3 × 8 Senkkopf in die Platte |
 | ring_1/2/4/5_links/rechts | Holzbraun | 121 × 79 × 19 / 123 × 76 × 19 | Vorderseite aufs Bett (Laschen oben) | Ringhälften, 15° bzw. 7,5° schräg; außen Fell, bündig mit den Platten; je 2 Laschen innen (oben/unten), M3 × 8 Senkkopf in die Platte |
@@ -46,14 +46,13 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
    die Laschen in die Bodenplatte schrauben (10 × M3 × 8).
 3. Deckplatte von oben auf die Ringe setzen, von innen durch die oberen Laschen nach oben schrauben
    (10 × M3 × 8) und mit der Lasche an den Kopf schrauben (langer Schraubendreher, von hinten durch das Fass).
-4. Beine von innen anschrauben, Hufe aufpressen. Maul in die Kopftasche drücken, Hörner waagrecht
-   in die seitlichen Taschen schieben.
+4. Beine von innen anschrauben, Hufe aufpressen. Maul in die Kopftasche drücken, Hörner seitlich
+   in ihre Taschen stecken.
 5. Knäuel einlegen. Hinterteil 9,5 mm höher ansetzen, nach vorn schieben, nach unten drücken.
 
 - **Faden:** Loch Ø 3 mitten im Lächeln; die Fadenführung folgt später.
 - **Kopf mit Stützen:** Der Kopf hat keine angeformten Stützkeile mehr und wird mit Slicer-Stützen gedruckt
-  (Baumstützen empfohlen). Die Hörner stehen auf ihrer kleinen Standfläche und brauchen wenige Stützen
-  unter der runden Unterseite. Alle anderen Teile drucken ohne Support.
+  (Baumstützen empfohlen). Alle anderen Teile drucken ohne Support.
 - **Druckempfehlung:** Kopf mit 3 Wänden, 10 % Gyroid, Naht „zufällig“. Ringe, Platten und Beine mit
   4 Wänden, 20 % Füllung.
 

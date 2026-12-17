@@ -83,11 +83,6 @@ def collect(only=None):
     # wenige Stützen vom Druckbett (Rückwand ab dem Zapfenrand schon 40° angeschrägt)
     parts["maul"]["supports"] = True
     parts["maul"]["desc"] += "; Stützen nur an der verdeckten Rückseite (vom Druckbett)"
-    # Hörner: auf der kleinen waagrechten Fläche sitzend (Vorgabe 17.12.2026); die runde Unterseite
-    # direkt über dem Bett und die Innenseite der Biegung brauchen wenige Stützen
-    for n in ("horn_links", "horn_rechts"):
-        parts[n]["supports"] = True
-        parts[n]["desc"] += "; auf der Standfläche mit wenigen Stützen drucken"
     parts.update(build_koerper())
     if only:
         parts = {k: v for k, v in parts.items() if any(k.startswith(o) for o in only)}
