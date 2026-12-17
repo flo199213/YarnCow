@@ -1,5 +1,5 @@
 {
- "stand": "16.12.2026 17:52",
+ "stand": "17.12.2026 03:19",
  "teile": [
   {
    "name": "auge_links",
@@ -66,15 +66,15 @@
    "datei": "modelle/maul.glb",
    "farbe": "Hellbeige",
    "hex": "#EBCFA6",
-   "beschreibung": "Maul (Oberfläche wie Vorlage), Zapfen in den Kopf eingepresst",
+   "beschreibung": "Maul an der natürlichen Kante getrennt, Zapfen in den Kopf eingepresst, Fadenöffnung Ø3.2 in der Mundmitte; Stützen nur an der verdeckten Rückseite (vom Druckbett)",
    "druckmass_mm": [
-    45.5,
-    64.7,
-    36.4
+    44.9,
+    64.0,
+    36.5
    ],
-   "volumen_cm3": 69.6,
+   "volumen_cm3": 62.5,
    "eltern": "kopf",
-   "dreiecke": 91536
+   "dreiecke": 300000
   },
   {
    "name": "kopf",
@@ -85,9 +85,9 @@
    "druckmass_mm": [
     180.6,
     178.0,
-    72.7
+    73.1
    ],
-   "volumen_cm3": 594.9,
+   "volumen_cm3": 604.7,
    "eltern": null,
    "dreiecke": 299998
   },

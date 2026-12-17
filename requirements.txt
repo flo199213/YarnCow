@@ -7,3 +7,5 @@ scipy
 numpy
 fast_simplification
 scikit-image
+libigl
+matplotlib

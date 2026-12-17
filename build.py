@@ -77,6 +77,10 @@ def collect(only=None):
     parts["kopf"]["mesh"] = parts["kopf"]["mesh"] - holes
     parts["kopf"]["desc"] += "; 4 Ruthex M3 an der Rückseite; mit Stützen drucken"
     parts["kopf"]["supports"] = True          # Fellüberhänge: Druck mit Slicer-Stützen (Vorgabe 16.12.2026)
+    # Maul: Sichtfläche stützfrei; nur die verdeckte Rückseite (steckt in der Kopftasche) braucht
+    # wenige Stützen vom Druckbett (Rückwand ab dem Zapfenrand schon 40° angeschrägt)
+    parts["maul"]["supports"] = True
+    parts["maul"]["desc"] += "; Stützen nur an der verdeckten Rückseite (vom Druckbett)"
     parts.update(build_koerper())
     if only:
         parts = {k: v for k, v in parts.items() if any(k.startswith(o) for o in only)}

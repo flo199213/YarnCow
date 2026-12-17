@@ -1,3 +1,27 @@
+# Änderung 4 (17.12.2026) – Fellnaht, Maulkante, Mundöffnung
+
+![vorher / nachher](aenderung_4.png)
+
+| Kritik | Ursache | Umsetzung |
+|---|---|---|
+| Harter Schnitt im gespiegelten Fell | Der Ersatzbereich umfasste alle Links/Rechts-Unterschiede (72 cm³) und war an einer Boxfläche (x = 30) abgeschnitten. | Ersatz nur im Band des Ringrests (x ≤ 18, z 18–122). Nahe der Oberfläche werden exakte Abstandsfelder (libigl) beider Seiten über 6 mm weich überblendet, im Übergang zusätzlich lokal geglättet. Keine Kante mehr sichtbar. |
+| Maul mit einem Stück Fell ausgeschnitten | Trennung als geglättetes Prisma statt entlang der bemalten Kante | Getrennt wird jetzt Spalte für Spalte in Steckrichtung n, an der Farbkante der Vorlage (Farbe der nächstgelegenen Oberfläche). Die glatte, teils braun bemalte Kugelunterseite über dem Luftspalt gehört zum Maul. Fellsträhnen, die über den Maulrand fallen, bleiben am Kopf. |
+| Fadenloch eckig ausgeschnitten/aufgefüllt | Der Fadenansatz der Vorlage war abgeschnitten, das Loch quer hineingebohrt. | Die Mundfurche ist zwischen u = −12 und u = +3,5 aus zwei sauberen Querschnitten neu geformt (Loft, weich ausgeblendet). In der Mundmitte sitzt eine runde Öffnung (Ø 3,2) mit 1 mm gerundetem Rand, dahinter der Fadenkanal durch Maul und Zapfen. |
+
+**Druck:** Die Sichtseite des Mauls ist überhangfrei. Die Rückwand steigt ab dem Zapfenrand mit 40° an.
+Übrig bleiben rund 260 mm² Überhang auf der verdeckten Rückseite, die in der Kopftasche steckt; dort
+braucht der Slicer Stützen vom Druckbett. Der Kopf wird wie bisher mit Stützen gedruckt.
+
+**Montageprüfung:** Das Maul lässt sich 30 mm entlang n frei einschieben. Alle Passungen OK, keine Durchdringung.
+
+**Grenzen:**
+- Unten in der Kehlfalte (nur von unten sichtbar) liegen einige kleine braune Flecken der Vorlagenbemalung auf dem Maul.
+- In der Mundfurche bleiben neben der Öffnung kleine Wülste.
+- Ein Versuch, die Nähte mit Blender (Glätten mit Vertexgruppe) zu bereinigen, erzeugte Spitzen an den
+  Booleschen Kanten. Verwendet werden deshalb die Abstandsfeld-Verfahren.
+
+---
+
 # Änderung 3 (16.12.2026) – Kopf-Rückseite, Maul, Endringe
 
 ![Änderungen](aenderung_3.png)

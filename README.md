@@ -18,7 +18,7 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 | Teil | Farbe | Druckmaß (mm) | Drucklage | Verbindung |
 |---|---|---|---|---|
 | kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite |
-| maul | Hellbeige | 46 × 65 × 36 | Zapfenende aufs Bett | Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm), Rand 2° konisch, bündig |
+| maul | Hellbeige | 45 × 64 × 36 | Zapfenende aufs Bett, **Stützen nur an der verdeckten Rückseite** | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 3,2 in der Mundmitte |
 | horn_links / horn_rechts | Hellbeige | 26 × 35 × 54 / 34 × 38 × 59 | Zapfenende aufs Bett, **Brim** | Rautenzapfen in den Kopf |
 | auge_links / auge_rechts | Schwarz | Ø 8,6 × 5–6 | Flachseite aufs Bett | einpressen |
 | ring_2 … ring_4 | Holzbraun | bis 131 × 146 × 18 | flach | unten 2 × Ruthex M3 kurz; oben 2 × Senkung für die Schraube in die Deckplatte |
@@ -94,7 +94,8 @@ die Seite funktioniert also auch ohne Internet.
 - `build.py`: jedes Teil ist ein gültiger Einzelkörper und passt in 300 × 300 × 300 mm.
   - Kopf und Hörner: Schichtprüfung wie im Slicer (0,2 mm). Keine freien Inseln, größte freie
     Stelle ≤ 2,3 mm².
-  - Maul und Augen: Überhang ≤ 0,3 mm².
+  - Augen: Überhang ≤ 0,3 mm². Maul: Sichtseite überhangfrei; die verdeckte Rückseite
+    (steckt in der Kopftasche) braucht Stützen vom Druckbett (≈ 260 mm²).
 - `tools/fit_check.py`: keine Durchdringung in Montagelage. Freie Fügewege für:
   - die Hörner seitlich;
   - das Maul nach vorn;

@@ -101,6 +101,12 @@ Befestigungspunkte an seiner ebenen Rückseite.
 - Vorderster und hinterster Ring zweigeteilt drucken und schräg montieren (Draufsicht), Bodenplatte anpassen.
 - Alle Ringe von unten an die Deckplatte schrauben (Schraubprinzip umdrehen).
 
+## Änderung 17.12.2026 – Fellnaht, Maulkante, Mundöffnung
+
+- Kein harter Schnitt mehr dort, wo das Fell der einen Kopfseite auf die andere übertragen wurde.
+- Maul an der natürlichen (nicht geraden) Farbkante der Vorlage trennen, ohne mitgeschnittenes Fellstück.
+- Die Fadenöffnung plastisch in die Mundmitte einmodellieren, nicht eckig ausgeschnitten oder aufgefüllt.
+
 ## Merkmale des Originals (Checkliste für den Bildabgleich)
 
 Proportionen beziehen sich auf die Ansicht im Bild (schräg von vorne links, leicht von oben).

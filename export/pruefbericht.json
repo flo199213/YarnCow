@@ -69,15 +69,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   45.5,
-   64.7,
-   36.4
+   44.9,
+   64.0,
+   36.5
   ],
-  "ueberhang_mm2": 0.3,
-  "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 18.7,
-  "volumen_cm3": 69.6,
-  "beschreibung": "Maul (Oberfläche wie Vorlage), Zapfen in den Kopf eingepresst"
+  "ueberhang_mm2": 257.0,
+  "groesste_stelle_mm2": 114.5,
+  "bruecken_mm2": 75.1,
+  "volumen_cm3": 62.5,
+  "beschreibung": "Maul an der natürlichen Kante getrennt, Zapfen in den Kopf eingepresst, Fadenöffnung Ø3.2 in der Mundmitte; Stützen nur an der verdeckten Rückseite (vom Druckbett)"
  },
  {
   "teil": "kopf",
@@ -87,12 +87,12 @@
   "druckmass_mm": [
    180.6,
    178.0,
-   72.7
+   73.1
   ],
-  "ueberhang_mm2": 5124.1,
+  "ueberhang_mm2": 5267.4,
   "groesste_stelle_mm2": 1428.3,
-  "bruecken_mm2": 748.7,
-  "volumen_cm3": 594.9,
+  "bruecken_mm2": 23.2,
+  "volumen_cm3": 604.7,
   "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken"
  },
  {
