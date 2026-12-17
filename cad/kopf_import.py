@@ -5,8 +5,9 @@ druckbare Einzelteile zerlegt:
   - kopf          Kopf mit Ohren und Fell, hinten glatt abgeschlossen (Ebene x = 0)
   - maul          an der natürlichen Kante Maul/Fell abgetrennt (Farbgrenze, glatte Kugelunterseite
                   gehört zum Maul), Zapfen in eine Tasche eingepresst, runde Fadenöffnung in der Mundmitte
-  - horn_links/rechts  über Hornquerschnitte der Vorlage abgetrennt, Rautenzapfen in den Kopf,
-                       Druck schräg (~45°) auf dem abgeflachten Zapfenende
+  - horn_links/rechts  Wurzel aus Querschnitten sauber neu geformt (unten gleiche Rillen wie oben,
+                       wo Ohr/Fell ansetzte), Zapfen = Hornquerschnitt 1,6 mm schlanker, seitlich in
+                       Steckrichtung in die Tasche gesteckt (Steckspiel), Druck schräg auf dem Zapfenende
   - auge_links/rechts  runde Knöpfe zum Einpressen (Oberfläche = Augenoberfläche der Vorlage)
 
 Koordinaten (Ergebnis): x nach vorn (Blickrichtung), y nach links, z nach oben, mm.
@@ -453,9 +454,6 @@ HORN_LINE = {
                     (18.8, -77, 186, 8.0), (17.8, -75.6, 192, 7.2), (15.5, -74.4, 198, 6.2),
                     (14.0, -73, 204, 4.5), (13.0, -72, 208, 3.5), (12.0, -71.5, 212, 2.0)],
 }
-HORN_PEG_R = 5.5         # Rautenzapfen am Horn (Diagonale 11 mm), steckt im Kopf
-HORN_PEG_L = 11.0
-HORN_PEG_XZ = {"horn_links": (17.0, 148.3), "horn_rechts": (18.8, 155.5)}   # Mitte des gefitteten Hornkreises an der Trennebene
 
 
 HORN_DISC_Y = 62.0       # bis hier Querschnitt = gefitteter Hornkreis
@@ -549,6 +547,162 @@ def horn_region(name, M, step=1.0, grow=0.6):
     return reg ^ halfspace((0, s * HORN_CUT_Y[name], 0), (0, s, 0))
 
 
+# Saubere Hornwurzel: Querschnitte senkrecht zur Hornmittellinie.  Je Schnitt der Abstand r(θ) der
+# Hornoberfläche von der Mittellinie (Strahlen in der Schnittebene).  Gültig sind nur Winkel, an denen
+# die Vorlage Hornfarbe hat (oben); wo Ohr oder Fellsträhnen ansetzen (unten, Wurzel), wird r ergänzt:
+# Profil eines sauberen Schnitts (mit seinen Rillen) + glatt angepasster Versatz/Lage.  Daraus ein Loft;
+# ab dem ersten rundum sauberen Abschnitt gilt wieder die Vorlage.  Der Zapfen ist der Hornquerschnitt
+# an der Trennebene, gerade in Steckrichtung in den Kopf verlängert (kein eigener Zapfenkörper mehr).
+HORN_NT = 360            # Winkel je Querschnitt
+HORN_DS = 0.5            # Schnittabstand entlang der Mittellinie
+HORN_PLUG_L = 8.0        # Zapfen (Hornquerschnitt) in den Kopf
+HORN_PLUG_IN = 1.6       # Zapfen gegenüber dem Hornquerschnitt nach innen versetzt (Schulter, Wand im Kopf)
+HORN_INS_S = 8.0         # Steckrichtung = mittlere Tangente der ersten 8 mm außerhalb der Trennebene
+HORN_CACHE = "/tmp/yarncow_build/hoerner_loft.npz"
+HORN_SHAPE_TOL = 0.8     # Abweichung vom Hornprofil, bis zu der eine fellfarbige Stelle noch Horn ist
+_TH = np.linspace(0, 2 * np.pi, HORN_NT, endpoint=False)
+
+
+def _rays2d(cs):
+    """Erster Austritt je Strahl aus dem Ursprung der Schnittebene."""
+    polys = [np.array(q) for q in cs.to_polygons()]
+    E0 = np.vstack(polys); e = np.vstack([np.roll(q, -1, 0) for q in polys]) - E0
+    D = np.column_stack([np.cos(_TH), np.sin(_TH)])
+    den = D[:, None, 0] * e[None, :, 1] - D[:, None, 1] * e[None, :, 0]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = (E0[None, :, 0] * e[None, :, 1] - E0[None, :, 1] * e[None, :, 0]) / den
+        u = (E0[None, :, 0] * D[:, None, 1] - E0[None, :, 1] * D[:, None, 0]) / den
+    return np.where((t > 1e-6) & (u >= 0) & (u < 1), t, np.inf).min(1)
+
+
+def horn_centerline(name):
+    """Mittellinie (Spline durch HORN_LINE), Bogenlänge, parallel transportierter Rahmen."""
+    from scipy.interpolate import splprep, splev
+    P = np.array(HORN_LINE[name])[:, :3]
+    tck, _ = splprep(P.T, s=len(P) * 0.5, k=3)
+    X = np.array(splev(np.linspace(0, 1, 2000), tck)).T
+    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=1))]
+    sa = np.arange(0, L[-1], HORN_DS)
+    Xs = np.column_stack([np.interp(sa, L, X[:, k]) for k in range(3)])
+    T = np.gradient(Xs, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
+    E1, E2 = [], []
+    e2 = np.array([0, 0, 1.0])
+    for t in T:
+        e2 = e2 - t * (e2 @ t); e2 /= np.linalg.norm(e2)
+        E1.append(np.cross(e2, t)); E2.append(e2.copy())
+    return sa, Xs, T, np.array(E1), np.array(E2)
+
+
+def horn_loft(name, head, v, f, c):
+    """-> (Ringe [n, NT, 3] der sauberen Hornoberfläche, Mittelpunkte, Tangenten, i_clean)."""
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+    sg = 1.0 if name == "horn_links" else -1.0
+    sa, Xs, T, E1, E2 = horn_centerline(name)
+    box = m3.Manifold.cube((60, 55, 100)).translate((-5, 35 if sg > 0 else -90, 120))
+    Mc = head ^ box
+    ct = v[f].mean(1)
+    sel = (ct[:, 1] * sg > 30) & (ct[:, 2] > 115) & (ct[:, 0] < 60)
+    tree, col = cKDTree(ct[sel]), c[sel]
+    keep, Rw, V = [], [], []
+    for i in range(len(sa)):
+        if sg * Xs[i, 1] < HORN_CUT_Y[name] - 1.5:
+            continue
+        Rm = np.column_stack([E1[i], E2[i], T[i]])
+        cs = Mc.transform(np.hstack([Rm.T, (-Rm.T @ Xs[i])[:, None]])).slice(0.0)
+        if cs.is_empty():
+            break
+        r = _rays2d(cs)
+        rr = np.where(np.isfinite(r), r, 0.0)
+        P = Xs[i] + np.outer(rr * np.cos(_TH), E1[i]) + np.outer(rr * np.sin(_TH), E2[i])
+        d, j = tree.query(P)
+        rl = np.interp(sa[i], sa, np.interp(np.arange(len(sa)), [0, len(sa) - 1], [12.5, 4.0]))
+        keep.append(i); Rw.append(rr)
+        V.append(np.isfinite(r) & (col[j] == C_MUZZLE) & (d < 1.0) & (r < 1.5 * 12.5) & (r > 0.4 * min(rl, 8.0)))
+    keep, Rw, V = np.array(keep), np.array(Rw), np.array(V)
+    # Gültigkeit säubern (kleine Inseln/Lücken) und Rand zur Ohr-/Fellkehle nicht übernehmen
+    pad = lambda A: np.concatenate([A[:, -20:], A, A[:, :20]], 1)
+    Vp = ndimage.binary_closing(pad(V), structure=np.ones((3, 7)))
+    Vp = ndimage.binary_opening(Vp, structure=np.ones((5, 11)))
+    V = Vp[:, 20:-20] & V
+    V = ndimage.binary_erosion(pad(V), structure=np.ones((5, 25)), border_value=1)[:, 20:-20]
+    inv = 1 - V.mean(1)
+    i_clean = next(i for i in range(len(keep)) if inv[i:i + 8].max() == 0)
+    ref = Rw[i_clean:i_clean + 3].mean(0)
+    B = np.column_stack([np.ones(HORN_NT), np.cos(_TH), np.sin(_TH)])
+    lam = np.diag([20.0, 60.0, 60.0])
+
+    def fit(V):
+        coef = np.zeros((len(keep), 3))
+        for i in range(len(keep)):
+            m = V[i]
+            if m.sum() > 20:
+                coef[i] = np.linalg.solve(B[m].T @ B[m] + lam, B[m].T @ (Rw[i] - ref)[m])
+        return ndimage.gaussian_filter1d(coef, 4, axis=0, mode="nearest")
+    coef = fit(V)
+    # fellbraun bemalte, aber hornförmige Wurzel (keine erhabene Strähne) gehört zum Horn: sonst blieben
+    # hauchdünne Fellhäute auf dem Horn am Kopf stehen
+    for _ in range(2):
+        dev = Rw - (ref[None] + coef @ B.T)
+        Vg = V | (np.abs(dev) < HORN_SHAPE_TOL)
+        Vg = ndimage.binary_opening(pad(Vg), structure=np.ones((5, 11)))[:, 20:-20] & (V | (np.abs(dev) < HORN_SHAPE_TOL))
+        coef = fit(Vg)
+    V = Vg
+    W = np.array([np.clip((ndimage.gaussian_filter1d(V[i].astype(float), 8, mode="wrap") - 0.5) * 2, 0, 1) * V[i]
+                  for i in range(len(keep))])
+    Rf = W * Rw + (1 - W) * (ref[None] + coef @ B.T)
+    sm = ndimage.gaussian_filter1d(Rf, 2, axis=0, mode="nearest")
+    Rf = W * Rf + (1 - W) * sm
+    Rf = ndimage.gaussian_filter(pad(Rf), (1.0, 1.5), mode="nearest")[:, 20:-20]
+    n = min(len(keep), i_clean + 16)
+    idx = keep[:n]
+    # Ende des Lofts: an der Übergabe zur Vorlage minimal größer (deckt deren Schnittfläche), danach
+    # taucht er unter die Vorlagenoberfläche -> keine Stufe, keine Linie
+    Rf = Rf[:n] + np.interp(np.arange(n), [n - 9, n - 1], [0.05, -0.3])[:, None]
+    rings = Xs[idx, None, :] + Rf[:, :, None] * (np.cos(_TH)[None, :, None] * E1[idx, None, :]
+                                                 + np.sin(_TH)[None, :, None] * E2[idx, None, :])
+    return rings, Xs[idx], T[idx], i_clean
+
+
+def ring_loft(rings, ctr, dr=0.0):
+    """Geschlossener Körper aus Ringen (gleiche Punktzahl), Ringe radial um dr versetzt."""
+    if dr:
+        rings = rings + dr * (rings - ctr[:, None, :]) / np.linalg.norm(rings - ctr[:, None, :], axis=2)[:, :, None]
+    n, nt = rings.shape[:2]
+    Vv = np.vstack([rings.reshape(-1, 3), ctr[0], ctr[-1]])
+    j = np.arange(nt); j1 = (j + 1) % nt
+    F = []
+    for i in range(n - 1):
+        a, b = i * nt, (i + 1) * nt
+        F.append(np.column_stack([a + j, b + j, b + j1])); F.append(np.column_stack([a + j, b + j1, a + j1]))
+    c0, c1 = n * nt, n * nt + 1
+    F.append(np.column_stack([np.full(nt, c0), j, j1]))
+    F.append(np.column_stack([np.full(nt, c1), (n - 1) * nt + j1, (n - 1) * nt + j]))
+    F = np.vstack(F)
+    man = mk(Vv, F)
+    return man if man.volume() > 0 else mk(Vv, F[:, ::-1])
+
+
+def _cut_frame(name):
+    """Kopfsystem -> Trennebenen-System (x', y') in der Ebene y = ±HORN_CUT_Y, z' in den Kopf."""
+    sg = 1.0 if name == "horn_links" else -1.0
+    A = np.array([[sg, 0, 0, 0], [0, 0, 1, 0], [0, -sg, 0, HORN_CUT_Y[name]]], float)   # det = +1
+    Ainv = np.linalg.inv(np.vstack([A, [0, 0, 0, 1]]))[:3]
+    return A, Ainv
+
+
+def horn_plug(name, horn_vis, ins, off=0.0, L=HORN_PLUG_L):
+    """Hornquerschnitt an der Trennebene, um off versetzt, L tief in Steckrichtung ins in den Kopf."""
+    A, Ainv = _cut_frame(name)
+    cs = horn_vis.transform(A).slice(-0.02)
+    if off:
+        cs = cs.offset(off, m3.JoinType.Round)
+    d = A[:, :3] @ ins                      # Steckrichtung im Ebenensystem (z' > 0)
+    pr = m3.Manifold.extrude(cs, L + 0.05).translate((0, 0, -0.05))
+    shear = np.array([[1, 0, d[0] / d[2], 0], [0, 1, d[1] / d[2], 0], [0, 0, 1, 0]], float)
+    return pr.transform(shear).transform(Ainv)
+
+
 # Druckrichtung je Horn (Suche um die Winkelhalbierende Wurzel/Spitze nach kleinster Überhangfläche)
 HORN_UP = {"horn_links": (0.136, 0.729, 0.671), "horn_rechts": (-0.337, -0.683, 0.648)}
 HORN_BASE = 4.5          # Zapfenende so weit eben abgeschnitten: Standfläche auf dem Druckbett
@@ -556,20 +710,6 @@ HORN_BASE = 4.5          # Zapfenende so weit eben abgeschnitten: Standfläche a
 
 def horn_up(name):
     return unit(np.array(HORN_UP[name], float))
-
-
-def horn_peg(name, tol=0.0):
-    """Rautenzapfen vom Wurzelkreis in den Kopf (-y außen), unten eben für das Druckbett."""
-    s = 1.0 if name == "horn_links" else -1.0
-    x0, z0 = HORN_PEG_XZ[name]
-    c0 = np.array([x0, s * HORN_CUT_Y[name], z0])
-    # Raute: Spitzen in ±x und ±z (im Kopf-Druck: Dach 45°), entlang -s*y in den Kopf
-    R = np.column_stack([[1, 0, 0], [0, 0, 1], [0, -s, 0]])   # lokal x->x, y->z, z->-s*y
-    if np.linalg.det(R) < 0:
-        R[:, 0] = -R[:, 0]
-    r = HORN_PEG_R + tol
-    peg = diamond_prism(r, HORN_PEG_L + tol + 1.0).translate((0, 0, -1.0))
-    return peg.transform(np.hstack([R, c0[:, None]]))
 
 
 # ------------------------------------------------------------------ Maul
@@ -894,20 +1034,51 @@ def build_parts(report=True):
         if report:
             print(f"   {name}: Ø{2 * EYE_R:.1f} mm, frei bis r={e['clear']:.2f}, Knopfhöhe {e['t_top'] - e['t_base']:.1f} mm")
 
-    # Hörner
-    regs = {}
-    for name in ("horn_links", "horn_rechts"):
+    # Hörner: Wurzel sauber neu geformt (Loft), Zapfen = Hornquerschnitt in Steckrichtung verlängert
+    regs, sweeps = {}, []
+    ENDS = HORN_CACHE.replace(".npz", "_ende.npy")
+    hl = _load_mans(HORN_CACHE, "horn_links", "horn_rechts", "tol_links", "tol_rechts") \
+        if _cache_ok(HORN_CACHE) and os.path.exists(ENDS) else None
+    if hl is None:
+        lofts, ends = {}, []
+        for name in ("horn_links", "horn_rechts"):
+            rings, ctr, tng, ic = horn_loft(name, head, v, f, c)
+            lofts[name] = (ring_loft(rings, ctr), ring_loft(rings, ctr, TOL_PLUG))
+            ends.append(ctr[-1])
+        np.save(ENDS, np.array(ends))
+        _save_mans(HORN_CACHE, horn_links=lofts["horn_links"][0], horn_rechts=lofts["horn_rechts"][0],
+                   tol_links=lofts["horn_links"][1], tol_rechts=lofts["horn_rechts"][1])
+        hl = [lofts["horn_links"][0], lofts["horn_rechts"][0], lofts["horn_links"][1], lofts["horn_rechts"][1]]
+    for k, name in enumerate(("horn_links", "horn_rechts")):
+        sg = 1.0 if name == "horn_links" else -1.0
+        lo, lot = hl[k], hl[k + 2]
+        # Vorlage ab dem Ende des Lofts (dort rundum sauberes Horn)
+        sa, Xs, T, _, _ = horn_centerline(name)
+        ie = int(np.argmin(np.linalg.norm(Xs - np.load(ENDS)[k], axis=1))) - 8   # 4 mm vor dem Loftende
+        tip_half = halfspace(Xs[ie], T[ie])
         reg = horn_region(name, head)
-        horn, hc = largest(head ^ reg)
-        horn = horn + horn_peg(name)
+        tip = largest(head ^ reg ^ tip_half)[0]
+        cutp = halfspace((0, sg * HORN_CUT_Y[name], 0), (0, sg, 0))
+        vis = largest((lo + tip) ^ cutp)[0]
+        i0 = int(np.argmin(np.abs(sg * Xs[:, 1] - HORN_CUT_Y[name])))
+        ins = -unit(Xs[min(i0 + int(HORN_INS_S / HORN_DS), len(Xs) - 1)] - Xs[i0])   # in den Kopf
+        horn = vis + horn_plug(name, vis, ins, -HORN_PLUG_IN)
         up = horn_up(name)
-        hv = np.asarray(horn.to_mesh().vert_properties)[:, :3] @ up
-        horn = horn ^ halfspace(up * (hv.min() + HORN_BASE), up)
-        parts[name] = dict(man=horn, up=up, color="beige", desc="Horn, Rautenzapfen in den Kopf gesteckt")
-        regs[name] = reg
-        cuts.append(horn_peg(name, TOL_PLUG))
+        hv_all = np.asarray(horn.to_mesh().vert_properties)[:, :3] @ up
+        hv_vis = np.asarray(vis.to_mesh().vert_properties)[:, :3] @ up
+        base = min(hv_all.min() + HORN_BASE, hv_vis.min() - 0.4)
+        horn = horn ^ halfspace(up * base, up)
+        parts[name] = dict(man=horn, up=up, color="beige", ins=ins,
+                           desc="Horn mit sauber auslaufender Wurzel, seitlich in den Kopf gesteckt")
+        # Kopf: Horn mit Steckspiel, Zapfentasche, Fügeweg (Horn mit Spiel entgegen der Steckrichtung)
+        vt = (lot ^ cutp) + (tip ^ cutp)
+        pocket = horn_plug(name, vis, ins, -HORN_PLUG_IN + TOL_PLUG, HORN_PLUG_L + 0.5)
+        regs[name] = vt + (reg ^ tip_half)
+        sweeps.append(m3.Manifold.batch_boolean([vt.translate(-ins * k_) for k_ in np.arange(0.5, HORN_PLUG_L + 1.01, 0.5)]
+                                                + [pocket], m3.OpType.Add))
         if report:
-            print(f"   {name}: {horn.volume() / 1000:.1f} cm³ ({hc} Teile im Bereich)")
+            print(f"   {name}: {horn.volume() / 1000:.1f} cm³, Steckrichtung {np.round(ins, 3)}, "
+                  f"Standfläche {base - hv_all.min():.1f} mm über dem tiefsten Punkt")
 
     # Maul: an der natürlichen Kante getrennt (Höhenfeld-Werkzeuge entlang n), Zapfen eingepresst,
     # Mund neu geformt mit runder Fadenöffnung in der Maulmitte
@@ -929,18 +1100,8 @@ def build_parts(report=True):
     head = head - keep - m3.Manifold.batch_boolean(list(regs.values()), m3.OpType.Add) - leg_stub_box()
     if adds:
         head = head + m3.Manifold.batch_boolean(adds, m3.OpType.Add)
+    head = head - m3.Manifold.batch_boolean(sweeps, m3.OpType.Add)
     head, hc = largest(head)
-    # Fügeweg der Hörner (seitlich entlang ±y) freiräumen: der Ohr-/Fellhals unter der Hornwurzel
-    # umgreift das nach außen dünner werdende Horn und würde das Einschieben sperren
-    for name in regs:
-        sy = 1.0 if name == "horn_links" else -1.0
-        hm = parts[name]["man"]
-        path = m3.Manifold.batch_boolean([hm.translate((0, sy * k, 0)) for k in np.arange(0.5, HORN_PEG_L + 4.0, 0.5)],
-                                         m3.OpType.Add)
-        before = head.volume()
-        head = largest(head - path)[0]
-        if report:
-            print(f"   {name}: Fügeweg freigeräumt {before - head.volume():.0f} mm³")
     parts["kopf"] = dict(man=head, up=np.array([1.0, 0, 0]), color="holz",
                          desc="Kopf mit Fell und Ohren, Rückseite eben (x = 0)")
     if report:

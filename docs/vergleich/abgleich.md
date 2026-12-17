@@ -1,3 +1,22 @@
+# Änderung 5 (17.12.2026) – Hörner unten sauber, seitlich gesteckt
+
+![vorher / nachher](aenderung_5.png)
+
+| Vorgabe | Umsetzung |
+|---|---|
+| Hörner unten sauber, Form läuft bis zum Anschlussstück aus, Struktur unten einheitlich | **Ursache:** Die Hornwurzel war aus y-Schnitten zusammengesetzt, unten an der engsten Stelle zum Ohr flach abgeschnitten, an der Wurzel als Kreis. Daher kamen die Facetten, Lappen und die glatte Unterseite. **Jetzt:** Querschnitte senkrecht zur Hornmittellinie, alle 0,5 mm. Übernommen wird die Hornoberfläche der Vorlage, wo sie Hornform hat (hornfarben oder höchstens 0,8 mm vom Hornprofil entfernt). Wo Ohr oder Fell ansetzen, wird ergänzt: das Profil des ersten rundum sauberen Schnitts mit seinen Rillen, glatt an Lage und Größe angepasst. Daraus entsteht ein Loft, der kurz vor der Biegung unter die Vorlage taucht (keine Kante). Die Unterseite trägt dieselben Längsrillen wie oben. |
+| Angepasste Hornkörper aus dem Kopf schneiden, seitlich steckbar mit Toleranz | Der Zapfen ist der Hornquerschnitt an der Trennebene, 1,6 mm schlanker und 8 mm lang, gerade in Steckrichtung (mittlere Hornachse der ersten 8 mm, nahezu seitlich). Die Hornwurzel liegt mit einer Schulter am Kopf an. Aus dem Kopf entfernt: das Horn mit 0,2 mm Spiel, die Zapfentasche mit 0,2 mm Spiel und der Fügeweg über 9 mm. Der alte Rautenzapfen entfällt. |
+
+**Prüfung:** `build.py` ALLE OK. Schichtprüfung der Hörner: keine freien Inseln, größte freie Stelle 0,6 mm².
+Standfläche je Horn etwa 100 mm², mit Brim drucken. `tools/fit_check.py`: keine Durchdringung, beide Hörner frei
+entgegen der Steckrichtung (Zapfenlänge + 1 mm).
+
+**Grenzen:**
+- Die Fellsträhnen der Vorlage, die über der Hornwurzel liegen, bleiben am Kopf. Ihre Kanten sind dünn (unter 1 mm), wie in der Vorlage.
+- Rechts sieht man an der Unterseite nahe der Wurzel einen weichen Übergang zwischen übernommener und ergänzter Fläche.
+
+---
+
 # Änderung 4 (17.12.2026) – Fellnaht, Maulkante, Mundöffnung
 
 ![vorher / nachher](aenderung_4.png)

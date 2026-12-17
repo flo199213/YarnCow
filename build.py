@@ -72,6 +72,8 @@ def collect(only=None):
     for name, p in kp.items():
         parts[name] = dict(mesh=p["man"], up=p["up"], color=p["color"], desc=p["desc"],
                            layer_check=name in ("horn_links", "horn_rechts"))
+        if "ins" in p:
+            parts[name]["ins"] = p["ins"]
     # Kopf: Ruthex-Einsätze an der Rückseite für die Laschen von Deck- und Bodenplatte
     holes = m3.Manifold.batch_boolean([to_manifold(h, 0.02, 0.15) for h in kopf_insert_holes()], m3.OpType.Add)
     parts["kopf"]["mesh"] = parts["kopf"]["mesh"] - holes

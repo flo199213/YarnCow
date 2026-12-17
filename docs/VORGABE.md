@@ -107,6 +107,13 @@ Befestigungspunkte an seiner ebenen Rückseite.
 - Maul an der natürlichen (nicht geraden) Farbkante der Vorlage trennen, ohne mitgeschnittenes Fellstück.
 - Die Fadenöffnung plastisch in die Mundmitte einmodellieren, nicht eckig ausgeschnitten oder aufgefüllt.
 
+## Änderung 17.12.2026 – Hörner
+
+- Beide Hörner unten sauber machen: Die Hornform läuft bis zum Anschlussstück sauber aus, die Struktur
+  ist unten einheitlich.
+- Die angepassten Hornkörper aus dem Kopf ausschneiden, sodass die Hörner sauber von der Seite gesteckt
+  werden können (mit notwendiger Toleranz).
+
 ## Merkmale des Originals (Checkliste für den Bildabgleich)
 
 Proportionen beziehen sich auf die Ansicht im Bild (schräg von vorne links, leicht von oben).

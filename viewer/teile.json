@@ -1,5 +1,5 @@
 {
- "stand": "17.12.2026 03:19",
+ "stand": "17.12.2026 09:08",
  "teile": [
   {
    "name": "auge_links",
@@ -36,30 +36,30 @@
    "datei": "modelle/horn_links.glb",
    "farbe": "Hellbeige",
    "hex": "#EBCFA6",
-   "beschreibung": "Horn, Rautenzapfen in den Kopf gesteckt",
+   "beschreibung": "Horn mit sauber auslaufender Wurzel, seitlich in den Kopf gesteckt",
    "druckmass_mm": [
-    26.3,
+    25.9,
     34.9,
-    54.4
+    57.0
    ],
-   "volumen_cm3": 16.2,
+   "volumen_cm3": 17.9,
    "eltern": "kopf",
-   "dreiecke": 48852
+   "dreiecke": 60950
   },
   {
    "name": "horn_rechts",
    "datei": "modelle/horn_rechts.glb",
    "farbe": "Hellbeige",
    "hex": "#EBCFA6",
-   "beschreibung": "Horn, Rautenzapfen in den Kopf gesteckt",
+   "beschreibung": "Horn mit sauber auslaufender Wurzel, seitlich in den Kopf gesteckt",
    "druckmass_mm": [
-    33.9,
-    38.3,
-    59.4
+    33.8,
+    38.4,
+    62.7
    ],
-   "volumen_cm3": 20.1,
+   "volumen_cm3": 23.0,
    "eltern": "kopf",
-   "dreiecke": 53372
+   "dreiecke": 74124
   },
   {
    "name": "maul",
@@ -87,7 +87,7 @@
     178.0,
     73.1
    ],
-   "volumen_cm3": 604.7,
+   "volumen_cm3": 601.2,
    "eltern": null,
    "dreiecke": 299998
   },

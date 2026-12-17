@@ -1,7 +1,7 @@
 """Kollisions- und Fügeweg-Prüfung in Montagelage.
 Aufruf: python3 tools/fit_check.py [--fast]
 - paarweise Durchdringung aller Teile (sollte ~0 sein; Passungen haben Spiel)
-- Fügewege: Hörner seitlich (Zapfenrichtung), Maul nach vorn, Augen nach außen"""
+- Fügewege: Hörner seitlich (Steckrichtung), Maul nach vorn, Augen nach außen"""
 import sys, os, itertools
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
@@ -62,9 +62,10 @@ def sweep(name, direction, dist, others, step=2.0, start=(0, 0, 0), label="", gr
 
 print("== Fügewege (Demontage = Montage rückwärts)")
 from cad import koerper as KO
+from cad import kopf_import as KI
 # Kopfteile
-sweep("horn_links", (0, 1, 0), 13, ["kopf"], step=1.0)
-sweep("horn_rechts", (0, -1, 0), 13, ["kopf"], step=1.0)
+for n in ("horn_links", "horn_rechts"):          # entgegen der Steckrichtung seitlich heraus
+    sweep(n, -np.asarray(parts[n]["ins"]), KI.HORN_PLUG_L + 1.0, ["kopf"], step=0.5)
 sweep("maul", parts["maul"]["up"], 30, ["kopf"])
 for n in ("auge_links", "auge_rechts"):
     sweep(n, parts[n]["up"], 15, ["kopf"], step=1.0)

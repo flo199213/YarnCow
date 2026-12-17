@@ -19,7 +19,7 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 |---|---|---|---|---|
 | kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite |
 | maul | Hellbeige | 45 × 64 × 36 | Zapfenende aufs Bett, **Stützen nur an der verdeckten Rückseite** | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 3,2 in der Mundmitte |
-| horn_links / horn_rechts | Hellbeige | 26 × 35 × 54 / 34 × 38 × 59 | Zapfenende aufs Bett, **Brim** | Rautenzapfen in den Kopf |
+| horn_links / horn_rechts | Hellbeige | 26 × 35 × 57 / 34 × 38 × 63 | Zapfenende aufs Bett, **Brim** | Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm), seitlich in die Kopftasche gesteckt (0,2 mm Spiel) |
 | auge_links / auge_rechts | Schwarz | Ø 8,6 × 5–6 | Flachseite aufs Bett | einpressen |
 | ring_2 … ring_4 | Holzbraun | bis 131 × 146 × 18 | flach | unten 2 × Ruthex M3 kurz; oben 2 × Senkung für die Schraube in die Deckplatte |
 | ring_1_links/rechts, ring_5_links/rechts | Holzbraun | 128 × 81 × 18 | flach | Endringe zweigeteilt, Hälften 15° schräg; je 1 × Ruthex kurz unten, 1 × Senkung oben |
