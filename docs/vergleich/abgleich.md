@@ -1,3 +1,27 @@
+# Änderung 7 (17.12.2026) – Rippen verschraubt, bündig im Fell, Hinterteil, Hörner, Kopf hinten
+
+![vorher / nachher](aenderung_7.png)
+
+| Vorgabe | Umsetzung |
+|---|---|
+| Alle Rippen bleiben mit M3-Senkkopf und Heat-Inserts verschraubt | Jede Ring(hälfte) hat innen auf der Rückseite oben und unten eine Lasche (4 mm stark, bei \|y\| = 25). Dort sitzt je eine M3 × 8 Senkkopf von innen aus dem Wollraum, in Ruthex M3 kurz in der Boden- bzw. Deckplatte. Insgesamt sind es 20 Schrauben und 20 Einsätze. Von außen ist keine Schraube zu sehen. Die Steckzapfen aus Änderung 6 entfallen. |
+| Hinterteil schlanker: gerade – S-Kurve – Rundung – gerade | Neue Kontur: oben und unten gerade in Plattenbreite, dann mit weicher S-Kurve in eine Ellipse (58 × 50). Statt 134 mm ist das Hinterteil jetzt 116 mm breit und statt 12 nur 10 mm stark. |
+| Rippen 2, 3, 4 oben/unten bündig mit den Platten, schön ins Fell modelliert | Der Ringradius wird zu den Platten hin mit einem weichen Minimum (8 mm Übergang) begrenzt. Die Rippe endet so genau an der Plattenober- bzw. -unterkante, und die Fellrillen laufen über die Rundung weiter, ohne geraden Schnitt. |
+| Hörner gerade abschneiden, unten leicht flach (Druckfläche), keine Hornreste am Kopf, Ohren nicht schneiden | Die Trennebene liegt jetzt genau dort, wo das Kopffell endet (links \|y\| = 48,5, rechts 39,5, vorher 56 / 47). Das Horn ist unten 0,6 mm flach angeschnitten (waagrechte Standfläche). Der Zapfen (1,6 mm schlanker, 8 mm) ist unten bündig mit dieser Fläche und wird waagrecht eingeschoben. Am Kopf entfernt werden: das ganze Horn mit Spiel, die Zapfentasche (0,25 mm), der waagrechte Fügeweg und ein Kragen um den Hornansatz. Der Kragen nimmt die Strähnenreste der Vorlage mit, die über dem Horn lagen. Er beginnt erst 2,5 mm über der Standfläche, deshalb bleiben die Ohren unter dem Horn unberührt. |
+| Ringreste seitlich hinten am Kopf durch Fell ersetzen, Rückfläche nicht verkleinern | Die dünnen Klingen neben der Rückfläche (\|y\| 33–39) sind mit einem Abstandsfeld geschlossen (Radius 5,5 mm) und weich in die Umgebung überblendet. Darauf liegen senkrechte Strähnenrillen. Die ebene Rückfläche bei x = 0 bleibt unverändert. |
+| Dünne Stege an der Bodenplatte entfernen | Die Hüftbögen sind jetzt an den schrägen Ringflanken (0,3 mm Spiel) begrenzt statt an festen x-Grenzen. So bleiben keine 1–1,5 mm dünnen Stege mehr zwischen den Ringkerben. |
+
+**Druck:** Ringe, Platten, Hinterteil, Beine und Hufe sind überhangfrei. Die Ringe liegen mit der Vorderseite auf dem Bett,
+die Laschen zeigen nach oben. Die Hörner stehen wie gewünscht auf ihrer Standfläche. Weil die Fläche nur leicht
+angeschnitten ist, ist die Unterseite direkt darüber rund (bis etwa 65°), und an der Innenseite der Biegung gibt es
+Überhang: etwa 500 mm², mit wenigen Baumstützen drucken.
+
+**Prüfung:** `build.py` ALLE OK, STEP 86 MB. `tools/fit_check.py` ALLE PASSUNGEN OK: keine Durchdringung, beide
+Hörner frei waagrecht 9 mm heraus, Deckplatte und jeder Ring einzeln frei nach oben, Hinterteil, Maul, Augen,
+Beine und Hufe wie bisher.
+
+---
+
 # Änderung 6 (17.12.2026) – Rippen gerundet, Platten versenkt, Beine höher, Fell auf den Rippen
 
 ![Referenz / vorher / nachher](aenderung_6.png)

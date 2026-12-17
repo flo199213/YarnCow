@@ -402,6 +402,77 @@ def ring_remnant_patch(head):
     return Om, P
 
 
+# Ringreste seitlich hinten (beidseits): Die Vorlage hatte direkt hinter dem Kopf einen Körperring; nach dem
+# Schnitt bei x = 0 blieben an den Seiten dünne, flache Klingen (|y| 33..42, z 55..95, x 0..7) mit einem
+# Schlitz zum Kopf.  Sie werden nicht weggeschnitten (die Rückfläche bleibt so groß), sondern in Fell
+# eingebettet: Schlitz morphologisch geschlossen und gerundet, auf der neuen Fläche senkrechte Strähnen.
+BLADE_H = 0.25
+BLADE_BOX = (-2.0, 24.0, 18.0, 52.0, 38.0, 108.0)          # x0, x1, |y|0, |y|1, z0, z1
+BLADE_REG = (13.0, 25.0, 47.0, 46.0, 100.0)                 # Änderungen bis x, |y| von..bis, z von..bis
+BLADE_CLOSE = 5.5        # Schließradius (mm)
+BLADE_RAMP = 4.0         # weicher Rand des Änderungsbereichs
+BLADE_CACHE = "/tmp/yarncow_build/kopf_klingen.npz"
+
+
+def _ramp(u, a, b, r):
+    """1 innerhalb [a, b], außerhalb über r weich auf 0."""
+    q = np.clip(np.minimum(u - a, b - u) / r + 1.0, 0, 1)
+    return q * q * (3 - 2 * q)
+
+
+def blade_patch(head):
+    """-> [(Bereich, neues Fell)] für beide Seiten."""
+    if _cache_ok(BLADE_CACHE):
+        d = _load_mans(BLADE_CACHE, "om0", "p0", "om1", "p1")
+        return [(d[0], d[1]), (d[2], d[3])]
+    from scipy import ndimage
+    h = BLADE_H
+    mh = head.to_mesh()
+    V, F = np.asarray(mh.vert_properties)[:, :3], np.asarray(mh.tri_verts)
+    out = []
+    for sg in (1.0, -1.0):
+        x0, x1, ya, yb, z0, z1 = BLADE_BOX
+        box = (x0, x1, ya, yb, z0, z1) if sg > 0 else (x0, x1, -yb, -ya, z0, z1)
+        A = _occupancy(head, box, h)
+        xs, ys, zs = (box[2 * i] + (np.arange(A.shape[i]) + 0.5) * h for i in range(3))
+        X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
+        ay = np.abs(Y)
+
+        def vsdf(O):
+            return np.where(O, -(ndimage.distance_transform_edt(O) - 0.5),
+                            ndimage.distance_transform_edt(~O) - 0.5) * h
+        sA = vsdf(A)
+        near = np.abs(sA) < 0.8
+        sA[near] = _sdf_exact(V, F, np.stack([X[near], Y[near], Z[near]], 1))
+        # Schließen (Dilatation + Erosion über Abstandsfelder), dann glätten
+        r = BLADE_CLOSE
+        dil = sA <= r
+        sC = -(ndimage.distance_transform_edt(dil) * h - r)          # > 0 innen
+        sC = ndimage.gaussian_filter(sC, 1.0 / h)
+        sC = np.minimum(sC, sA)
+        rx, ry0, ry1, rz0, rz1 = BLADE_REG
+        W = _ramp(X, -50, rx, BLADE_RAMP) * _ramp(ay, ry0, ry1, BLADE_RAMP) * _ramp(Z, rz0, rz1, BLADE_RAMP)
+        Fd = (1 - W) * sA + W * sC
+        # senkrechte Strähnen auf der neu entstandenen Fläche
+        rng = np.random.default_rng(11 if sg > 0 else 12)
+        ph = rng.uniform(0, 2 * np.pi, 8)
+        q = X * 0.8 + (ay - 30.0) * 0.6 + 0.9 * np.sin(Z / 6.5 + ph[0]) + 0.5 * np.sin(Z / 2.9 + ph[1])
+        wst = 3.6
+        k = np.round(q / wst); t = q / wst - k
+        mm = 0.55 + 0.45 * np.cos(Z / 9.0 + ph[(k.astype(int) % 6) + 2])
+        g = 0.75 * mm * np.cos(np.pi * t) ** 1.6 + 0.08 * (1 - np.cos(2 * np.pi * q / 1.1))
+        W2 = W * np.clip((sA - sC) / 1.5, 0, 1)
+        Fd = Fd + W2 * g
+        i0 = int(np.ceil((0.1 - box[0]) / h - 0.5))
+        Fd[:i0] = Fd[i0][None]
+        org = (box[0] + 0.5 * h, box[2] + 0.5 * h, box[4] + 0.5 * h)
+        P = _mc(Fd, 0.0, org, h) ^ halfspace((0, 0, 0), (1, 0, 0))
+        Om = _mc(-W, -0.002, org, h, pad=0.0)
+        out.append((Om, P ^ Om))
+    _save_mans(BLADE_CACHE, om0=out[0][0], p0=out[0][1], om1=out[1][0], p1=out[1][1])
+    return out
+
+
 # ------------------------------------------------------------------ Augen
 EYE_R = 4.3              # größter Radius ohne Lidfell im Knopf (Vorlage gemessen: 4,4 / 4,8)
 EYE_GRIP = 2.5           # zylindrische Presslänge unter der Augenoberfläche
@@ -440,9 +511,8 @@ def cyl(p0, a, r, t0, t1, n=64):
 
 # ------------------------------------------------------------------ Hörner
 HORN_ROOT_Y = 47.0       # Wurzel: Horn tritt hier aus dem Fell
-# Trennebene je Horn: links liegt bis y≈57 eine Stirnsträhne vorne auf dem Horn (und die Vorlage
-# ist dort ohnehin fellfarbig bemalt) -> Hornansatz bis dorthin bleibt am Kopf
-HORN_CUT_Y = {"horn_links": 56.0, "horn_rechts": 47.0}
+# Trennebene je Horn: genau dort, wo das Kopffell endet -> kein Hornrest bleibt am Kopf
+HORN_CUT_Y = {"horn_links": 48.5, "horn_rechts": 39.5}
 # Mittellinie und Radius (x, y, z, r) aus Schnitten der Vorlage (Kopfsystem, mm), r mit Rand
 HORN_LINE = {
     "horn_links": [(17.5, 40, 153.5, 12.5), (17.2, 56, 152.5, 12.5), (17.5, 66, 153.5, 12.0),
@@ -703,13 +773,19 @@ def horn_plug(name, horn_vis, ins, off=0.0, L=HORN_PLUG_L):
     return pr.transform(shear).transform(Ainv)
 
 
-# Druckrichtung je Horn (Suche um die Winkelhalbierende Wurzel/Spitze nach kleinster Überhangfläche)
-HORN_UP = {"horn_links": (0.136, 0.729, 0.671), "horn_rechts": (-0.337, -0.683, 0.648)}
-HORN_BASE = 4.5          # Zapfenende so weit eben abgeschnitten: Standfläche auf dem Druckbett
+HORN_FLAT = 0.6          # Horn unten so weit eben angeschnitten (Druckfläche, waagrecht)
+# Kragen um den Hornansatz: alles Kopfmaterial (über dem Horn liegende Strähnenreste der Vorlage)
+# bis HORN_COLLAR radial um den Hornquerschnitt und HORN_COLLAR_L nach außen wird entfernt, aber erst
+# ab HORN_COLLAR_DZ über der Standfläche, damit die Ohren unter dem Horn unberührt bleiben
+HORN_COLLAR = 10.0
+HORN_COLLAR_L = 20.0
+HORN_COLLAR_DZ = 2.5
 
 
-def horn_up(name):
-    return unit(np.array(HORN_UP[name], float))
+def horn_plug_flat(name, horn_vis, ins, off, L, zg):
+    """Zapfen wie horn_plug, aber unten bis zur ebenen Standfläche z = zg (Druck ohne Überhang)."""
+    p = horn_plug(name, horn_vis, ins, off, L)
+    return (p + p.translate((0, 0, off))) ^ halfspace((0, 0, zg), (0, 0, 1))
 
 
 # ------------------------------------------------------------------ Maul
@@ -1018,6 +1094,10 @@ def build_parts(report=True):
     head = largest((head - Om) + P)[0]
     if report:
         print(f"   kopf: Ringrest links durch gespiegeltes Fell ersetzt (Bereich {Om.volume() / 1000:.0f} cm³)")
+    for Om, P in blade_patch(head):
+        head = largest((head - Om) + P)[0]
+    if report:
+        print("   kopf: Ringklingen seitlich hinten in Fell eingebettet")
     if report:
         print(f"   Kopf aus Vorlage: {head.volume() / 1000:.0f} cm³, {head.num_tri()} Dreiecke, "
               f"{comps - 1} lose Teile hinter/neben dem Schnitt verworfen")
@@ -1059,26 +1139,33 @@ def build_parts(report=True):
         reg = horn_region(name, head)
         tip = largest(head ^ reg ^ tip_half)[0]
         cutp = halfspace((0, sg * HORN_CUT_Y[name], 0), (0, sg, 0))
-        vis = largest((lo + tip) ^ cutp)[0]
-        i0 = int(np.argmin(np.abs(sg * Xs[:, 1] - HORN_CUT_Y[name])))
-        ins = -unit(Xs[min(i0 + int(HORN_INS_S / HORN_DS), len(Xs) - 1)] - Xs[i0])   # in den Kopf
-        horn = vis + horn_plug(name, vis, ins, -HORN_PLUG_IN)
-        up = horn_up(name)
-        hv_all = np.asarray(horn.to_mesh().vert_properties)[:, :3] @ up
-        hv_vis = np.asarray(vis.to_mesh().vert_properties)[:, :3] @ up
-        base = min(hv_all.min() + HORN_BASE, hv_vis.min() - 0.4)
-        horn = horn ^ halfspace(up * base, up)
-        parts[name] = dict(man=horn, up=up, color="beige", ins=ins,
-                           desc="Horn mit sauber auslaufender Wurzel, seitlich in den Kopf gesteckt")
-        # Kopf: Horn mit Steckspiel, Zapfentasche, Fügeweg (Horn mit Spiel entgegen der Steckrichtung)
+        vis0 = largest((lo + tip) ^ cutp)[0]
+        ins = np.array([0.0, -sg, 0.0])                     # waagrecht in den Kopf
+        zg = vis0.bounding_box()[2] + HORN_FLAT             # Standfläche: Horn unten leicht flach
+        flat = halfspace((0, 0, zg), (0, 0, 1))
+        vis = largest(vis0 ^ flat)[0]
+        horn = vis + horn_plug_flat(name, vis, ins, -HORN_PLUG_IN, HORN_PLUG_L, zg)
+        parts[name] = dict(man=horn, up=np.array([0.0, 0.0, 1.0]), color="beige", ins=ins,
+                           desc="Horn gerade getrennt, unten flach (Druckfläche), waagrecht in den Kopf gesteckt")
+        # Kopf: ganzer Hornraum weg (keine Hornreste), Zapfentasche, Fügeweg waagrecht,
+        # Kragen um den Hornansatz (fellfremde Reste direkt am Horn)
         vt = (lot ^ cutp) + (tip ^ cutp)
-        pocket = horn_plug(name, vis, ins, -HORN_PLUG_IN + TOL_PLUG, HORN_PLUG_L + 0.5)
-        regs[name] = vt + (reg ^ tip_half)
-        sweeps.append(m3.Manifold.batch_boolean([vt.translate(-ins * k_) for k_ in np.arange(0.5, HORN_PLUG_L + 1.01, 0.5)]
+        flat_t = halfspace((0, 0, zg - TOL_PLUG), (0, 0, 1))
+        pocket = horn_plug_flat(name, vis, ins, -HORN_PLUG_IN + TOL_PLUG, HORN_PLUG_L + 0.5, zg - TOL_PLUG)
+        A, Ainv = _cut_frame(name)
+        cs0 = vis.transform(A).slice(-0.02)
+        collar = m3.Manifold.batch_boolean([
+            m3.Manifold.extrude(cs0.offset(o, m3.JoinType.Round), HORN_COLLAR_L).translate((0, 0, -HORN_COLLAR_L - 0.02))
+            .transform(Ainv) ^ halfspace((0, 0, z_), (0, 0, 1))
+            for o, z_ in ((0.6, zg - TOL_PLUG), (HORN_COLLAR, zg + HORN_COLLAR_DZ))], m3.OpType.Add)
+        regs[name] = vt + (reg ^ tip_half) + collar
+        vtf = vt ^ flat_t
+        sweeps.append(m3.Manifold.batch_boolean([vtf.translate(-ins * k_) for k_ in np.arange(0.5, HORN_PLUG_L + 1.01, 0.5)]
                                                 + [pocket], m3.OpType.Add))
         if report:
-            print(f"   {name}: {horn.volume() / 1000:.1f} cm³, Steckrichtung {np.round(ins, 3)}, "
-                  f"Standfläche {base - hv_all.min():.1f} mm über dem tiefsten Punkt")
+            print(f"   {name}: {horn.volume() / 1000:.1f} cm³, Trennebene |y|={HORN_CUT_Y[name]:.1f}, "
+                  f"Standfläche z={zg:.1f} ({HORN_FLAT:.1f} mm über dem tiefsten Hornpunkt), "
+                  f"Kragen {collar.volume():.0f} mm³")
 
     # Maul: an der natürlichen Kante getrennt (Höhenfeld-Werkzeuge entlang n), Zapfen eingepresst,
     # Mund neu geformt mit runder Fadenöffnung in der Maulmitte

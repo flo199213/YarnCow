@@ -3,7 +3,7 @@
 Wollknäuel-Spender in Form eines Hochlandrinds.
 
 **Stand: Schritt 2 – Körper.** Der Kopf aus Schritt 1 (Vorlage `cad/assets/kuh_vorlage.3mf`, 1:1) bleibt
-unverändert. Neu dazugekommen sind (Stand 17.12.2026: Ringe 1, 2, 4, 5 geteilt und gefächert, Platten halb in den Ringen versenkt, Beine höher und weiter außen, Fell auf den Ringen):
+unverändert. Neu dazugekommen sind (Stand 17.12.2026: Ringe 1, 2, 4, 5 geteilt und gefächert, Platten halb in den Ringen versenkt und mit den Ringen verschraubt, Ringe bündig mit Fell an den Platten, Hinterteil schlanker, Hörner gerade getrennt, Beine höher und weiter außen):
 - 5 Ringe;
 - Deck- und Bodenplatte;
 - das steckbare Hinterteil (Schwalbenschwanz);
@@ -19,13 +19,13 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 |---|---|---|---|---|
 | kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite |
 | maul | Hellbeige | 45 × 64 × 36 | Zapfenende aufs Bett, **Stützen nur an der verdeckten Rückseite** | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 3,2 in der Mundmitte |
-| horn_links / horn_rechts | Hellbeige | 26 × 35 × 57 / 34 × 38 × 63 | Zapfenende aufs Bett, **Brim** | Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm), seitlich in die Kopftasche gesteckt (0,2 mm Spiel) |
+| horn_links / horn_rechts | Hellbeige | 23 × 48 × 54 / 24 × 54 × 62 | auf der waagrechten Standfläche (unten 0,6 mm flach angeschnitten), **wenige Stützen** unter der runden Unterseite | gerade an der Fellkante getrennt; Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm, unten eben), waagrecht in die Kopftasche geschoben (0,25 mm Spiel) |
 | auge_links / auge_rechts | Schwarz | Ø 8,6 × 5–6 | Flachseite aufs Bett | einpressen |
-| ring_3 | Holzbraun | 131 × 146 × 18 | flach | außen leichtes Fell; liegt in den Kerben der Platten (Überblattung), keine Schrauben |
-| ring_1/2/4/5_links/rechts | Holzbraun | 124 × 79 × 18 / 128 × 76 × 18 | flach | Ringhälften, 15° bzw. 7,5° schräg; außen Fell; oben und unten je ein Zapfen in einer Plattentasche (0,25 mm) |
-| deckplatte | Holzbraun | 181 × 64 × 28 | Oberseite aufs Bett | von unten gekerbt, halb über die Ringe gesetzt (0,3 mm Spiel); 2 × M3 × 10 in den Kopf |
-| bodenplatte | Holzbraun | 181 × 138 × 51 | Unterseite aufs Bett | von oben gekerbt (Ringe liegen halb versenkt), 4 Hüften; 2 × M3 × 10 in den Kopf, 8 × M3 × 16 in die Beine |
-| hinterteil | Holzbraun | 130 × 134 × 12 | Rückseite aufs Bett | Schwalbenschwanz, einschieben + absenken |
+| ring_3 | Holzbraun | 124 × 146 × 19 | Vorderseite aufs Bett (Laschen oben) | außen leichtes Fell, oben/unten bündig mit den Platten; Überblattung mit den Platten; 4 Laschen innen, je M3 × 8 Senkkopf in die Platte |
+| ring_1/2/4/5_links/rechts | Holzbraun | 121 × 79 × 19 / 123 × 76 × 19 | Vorderseite aufs Bett (Laschen oben) | Ringhälften, 15° bzw. 7,5° schräg; außen Fell, bündig mit den Platten; je 2 Laschen innen (oben/unten), M3 × 8 Senkkopf in die Platte |
+| deckplatte | Holzbraun | 181 × 64 × 28 | Oberseite aufs Bett | von unten gekerbt, halb über die Ringe gesetzt (0,3 mm Spiel); 10 × Ruthex M3 kurz für die Ringlaschen; 2 × M3 × 10 in den Kopf |
+| bodenplatte | Holzbraun | 181 × 138 × 51 | Unterseite aufs Bett | von oben gekerbt (Ringe liegen halb versenkt), 4 Hüften ohne dünne Stege; 10 × Ruthex M3 kurz für die Ringlaschen; 2 × M3 × 10 in den Kopf, 8 × M3 × 16 in die Beine |
+| hinterteil | Holzbraun | 130 × 116 × 10 | Rückseite aufs Bett | schlanke Kontur (gerade – S-Kurve – Rundung – S-Kurve – gerade); Schwalbenschwanz, einschieben + absenken |
 | bein_1 … bein_4 | Holzbraun | 37 × 39 × 25 | Oberseite aufs Bett | je 2 × Ruthex M3 normal, Zapfen zum Huf |
 | huf_1 … huf_4 | Dunkelbraun | 38 × 39 × 10 | Oberseite aufs Bett | auf den Beinzapfen pressen (0,15 mm) |
 
@@ -35,20 +35,25 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 |---|---|---|
 | M3 × 10 Senkkopf (ISO 10642) | 4 | Laschen von Deck- und Bodenplatte → Kopf |
 | M3 × 16 Senkkopf | 8 | Bodenplatte → Beine (von innen aus dem Wollraum) |
+| M3 × 8 Senkkopf | 20 | Ringlaschen → Boden- und Deckplatte (von innen aus dem Wollraum) |
 | Ruthex M3 normal (× 5,7) | 12 | 4 Kopf, 8 Beine |
+| Ruthex M3 kurz (× 4) | 20 | 10 Bodenplatte, 10 Deckplatte (Ringlaschen) |
 
 ### Montage
 
 1. Bodenplatte mit der Lasche an den Kopf schrauben.
-2. Ring 3 und die acht Ringhälften von oben in die Kerben der Bodenplatte setzen (Zapfen in die Taschen).
-3. Deckplatte von oben auf die Ringe setzen und mit der Lasche an den Kopf schrauben (langer
-   Schraubendreher, von hinten durch das Fass).
-4. Beine von innen anschrauben, Hufe aufpressen. Maul in die Kopftasche drücken.
+2. Ring 3 und die acht Ringhälften von oben in die Kerben der Bodenplatte setzen und unten innen durch
+   die Laschen in die Bodenplatte schrauben (10 × M3 × 8).
+3. Deckplatte von oben auf die Ringe setzen, von innen durch die oberen Laschen nach oben schrauben
+   (10 × M3 × 8) und mit der Lasche an den Kopf schrauben (langer Schraubendreher, von hinten durch das Fass).
+4. Beine von innen anschrauben, Hufe aufpressen. Maul in die Kopftasche drücken, Hörner waagrecht
+   in die seitlichen Taschen schieben.
 5. Knäuel einlegen. Hinterteil 9,5 mm höher ansetzen, nach vorn schieben, nach unten drücken.
 
 - **Faden:** Loch Ø 3 mitten im Lächeln; die Fadenführung folgt später.
 - **Kopf mit Stützen:** Der Kopf hat keine angeformten Stützkeile mehr und wird mit Slicer-Stützen gedruckt
-  (Baumstützen empfohlen). Alle anderen Teile drucken ohne Support.
+  (Baumstützen empfohlen). Die Hörner stehen auf ihrer kleinen Standfläche und brauchen wenige Stützen
+  unter der runden Unterseite. Alle anderen Teile drucken ohne Support.
 - **Druckempfehlung:** Kopf mit 3 Wänden, 10 % Gyroid, Naht „zufällig“. Ringe, Platten und Beine mit
   4 Wänden, 20 % Füllung.
 

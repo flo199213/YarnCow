@@ -124,6 +124,22 @@ Befestigungspunkte an seiner ebenen Rückseite.
   nicht, die Beine länger zu machen.
 - Falls möglich: leichtes Fell auf der Außenseite der Rippen.
 
+## Änderung 17.12.2026 – Rippen verschraubt, Hinterteil, Hörner, Kopf hinten
+
+- Alle Rippen bleiben trotzdem mit M3-Senkkopfschrauben und M3-Heat-Inserts verschraubt.
+- Die Platte des Hinterteils schlanker und eleganter: oben erst gerade nach unten, dann mit einer
+  S-Kurve in die Rundung und unten wieder gerade auslaufen.
+- Die Rippen 2, 3 und 4 enden oben an der Deckplatte und unten an der Bodenplatte bündig und stehen
+  nicht über. Der Übergang wird schön ins Fell modelliert, nicht einfach gerade abgeschnitten.
+- Die Hörner gerade abschneiden, bevor der Steckzapfen angesetzt wird, sodass keine kleinen
+  dunkelbraunen Hornreste am Kopf bleiben. Die Hörner unten leicht flach anschneiden, damit sie
+  auf dieser Ebene sitzend gedruckt werden können. Die Ebene liegt nicht so hoch, dass Hornreste am
+  Kopf bleiben, sondern genau so, dass die Hörner in den Kopf geschoben werden können, ohne die
+  Ohren zu schneiden.
+- Die Reste der Rippen hinten seitlich am Kopf durch schön modelliertes Fell ersetzen, ohne die
+  rückseitige Fläche des Kopfes zu verkleinern.
+- Die dünnen Stege an der Bodenplatte, die nicht drucken würden, entfernen.
+
 ## Merkmale des Originals (Checkliste für den Bildabgleich)
 
 Proportionen beziehen sich auf die Ansicht im Bild (schräg von vorne links, leicht von oben).

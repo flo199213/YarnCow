@@ -45,7 +45,11 @@ CHORD_T, CHORD_B = TOP_Z0, BOT_Z1           # Ring innen oben/unten abgeflacht (
 NOTCH_TOL = 0.25                            # Spiel Ring/Plattenkante seitlich
 LAP_TOL = 0.3                               # Spiel der Kerben in den Platten (Ringbreite, Ringbogen)
 LAP_Z = 0.1                                 # Spiel in der Höhe (Kerbgrund)
-TAB_H, TAB_L, TAB_TOL = 2.6, 6.0, 0.25      # Zapfen der Ringhälften (Höhe, Länge entlang y, Spiel)
+# Verschraubung Ring <-> Platten: Lasche an der Ringinnenseite (Rückseite, ragt 8,5 mm in die Lücke),
+# M3-Senkkopf von innen durch die Lasche in Ruthex kurz in der Platte (außen unsichtbar)
+LUG_U0, LUG_U1 = 21.0, 29.0                 # Lasche bei |y| 21..29 (außerhalb des Wollraums Ø110)
+LUG_T, LUG_L, LUG_HX = 4.0, 8.5, 4.6        # Stärke, Überstand hinter dem Ring, Schraubenabstand zur Ringfläche
+CAP_K = 8.0                                 # Ringe oben/unten weich auf Plattenhöhe begrenzt (Glättbreite)
 
 FLANGE_T = 5.0                              # Laschen an der Kopfrückseite (x = -5 .. 0)
 TOP_FLANGE = dict(hw=32.0, z0=TOP_Z0 - 20.0, z1=TOP_Z0, sz=TOP_Z0 - 10.0, sy=16.0)
@@ -53,7 +57,7 @@ BOT_FLANGE = dict(hw=24.0, z0=BOT_Z1, z1=BOT_Z1 + 20.0, sz=BOT_Z1 + 10.0, sy=12.
 
 # Hinterteil + Schwalbenschwanz
 X_PLATE_END = -173.75                       # Plattenende = Ansatz der Zunge
-X_REAR_F, X_REAR_B = -174.0, -186.0         # Hinterteil Vorder-/Rückseite
+X_REAR_F, X_REAR_B = -174.0, -184.5         # Hinterteil Vorder-/Rückseite
 DT_NECK, DT_HEAD, DT_LEN = 9.0, 13.0, 7.0   # halbe Breiten am Hals / am Ende, Zungenlänge
 DT_TOL = TOL_SLIDE                          # Spiel pro Seite
 DT_CH = 1.0                                 # Fasen an der Zunge
@@ -184,25 +188,40 @@ def _ring_body(i, s=None):
     return cut_all(r, cuts)
 
 
-def _tab_boxes(i, s, off=0.0):
-    """Zapfen der Ringhälfte (ungedreht) oben und unten; off > 0: Tasche in der Platte."""
+def _lug_boxes(i, s, off=0.0):
+    """Laschen von Ring i, Seite s (ungedreht), oben und unten; off > 0: Freiraum (Hüften)."""
     c = RING_C[i]
-    x0, x1 = c - RING_W / 2 + 1.5 - off, c + RING_W / 2 - 1.5 + off
-    u0, u1 = HALF_U0 + 1.5 - off, HALF_U0 + 1.5 + TAB_L + off
-    y0, y1 = (u0, u1) if s > 0 else (-u1, -u0)
-    zb = BOT_MID + LAP_Z
-    zt = TOP_MID - LAP_Z
+    xb = c - RING_W / 2                                  # Rückseite
+    y0, y1 = (LUG_U0 - off, LUG_U1 + off) if s > 0 else (-LUG_U1 - off, -LUG_U0 + off)
     if off > 0:
-        return [_box(x0, x1, y0, y1, zb - TAB_H - LAP_Z - 0.2, zb + 1.0), _box(x0, x1, y0, y1, zt - 1.0, zt + TAB_H + LAP_Z + 0.2)]
-    return [_box(x0, x1, y0, y1, zb - TAB_H, zb + 0.5), _box(x0, x1, y0, y1, zt - 0.5, zt + TAB_H)]
+        return [_box(xb - LUG_L - off, c + RING_W / 2 + off, y0, y1, BOT_Z1, 300)]
+    zb0, zb1 = BOT_MID + LAP_Z, BOT_Z1 + LUG_T
+    zt0, zt1 = TOP_Z0 - LUG_T, TOP_MID - LAP_Z
+    return [_box(xb, c + RING_W / 2, y0, y1, zb0, zb1), _box(xb - LUG_L, xb + 0.5, y0, y1, BOT_Z1, zb1),
+            _box(xb, c + RING_W / 2, y0, y1, zt0, zt1), _box(xb - LUG_L, xb + 0.5, y0, y1, zt0, TOP_Z0)]
 
 
-def tab_pockets(i, z_lo, z_hi):
-    """Taschen für die Zapfen von Ring i in Montagelage (nur der Teil zwischen z_lo und z_hi)."""
-    if i not in TILT:
-        return []
-    clip = _box(-400, 400, -300, 300, z_lo, z_hi)
-    return [_tilt(b, i, s).intersect(clip) for s in (-1, 1) for b in _tab_boxes(i, s, TAB_TOL)]
+def _lug_holes(i, s):
+    """Senkbohrungen in den Laschen (ungedreht), Schraube von innen zur Platte."""
+    xh = RING_C[i] - RING_W / 2 - LUG_HX
+    yh = s * 0.5 * (LUG_U0 + LUG_U1)
+    return [csk_hole((xh, yh, BOT_Z1 + LUG_T), DN_Z, LUG_T + 1.0, tip_up=DN_X),
+            csk_hole((xh, yh, TOP_Z0 - LUG_T), UP_Z, LUG_T + 1.0, tip_up=DN_X)]
+
+
+def lug_screw_pts(i):
+    """(x, y) der Ringschrauben in Montagelage (je Seite eine, oben und unten gleich)."""
+    xh = RING_C[i] - RING_W / 2 - LUG_HX
+    return [tuple(tilt_xy(i, s, xh, s * 0.5 * (LUG_U0 + LUG_U1))) for s in (-1, 1)]
+
+
+def lug_clear(i):
+    """Freiraum für die unteren Laschen in Montagelage (für die Hüften der Bodenplatte)."""
+    out = []
+    for s in (-1, 1):
+        for b in _lug_boxes(i, s, 0.3):
+            out.append(_tilt(b, i, s) if i in TILT else b)
+    return out
 
 
 # --- Fell auf der Ringaußenseite: Radius R - g(θ, x), g >= 0 (flache Strähnenrillen)
@@ -234,6 +253,25 @@ def fur_depth(i, th, xr):
     return g * fade
 
 
+def _smin(a, b, k):
+    h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+    return b + (a - b) * h - k * h * (1 - h)
+
+
+def _capped_r(R, th):
+    """Außenradius, oben/unten weich auf Ober- bzw. Unterkante der Platten begrenzt
+    (Ringe enden bündig mit den Platten, die Rundung läuft in die Plattenkante aus)."""
+    sn = np.sin(th)
+    z = ZC + R * sn
+    zt = _smin(z, TOP_Z1, CAP_K)
+    zb = -_smin(-z, -BOT_Z0, CAP_K)
+    r = np.full_like(th, R, dtype=float)
+    up, dn = sn > 0.25, sn < -0.25
+    r[up] = np.minimum(R, (zt[up] - ZC) / sn[up])
+    r[dn] = np.minimum(R, (zb[dn] - ZC) / sn[dn])
+    return r
+
+
 def _fur_rod(i):
     """Massiver Rotationskörper um die Fassachse mit Fellrillen (manifold3d)."""
     from .mesh import _mk
@@ -241,7 +279,7 @@ def _fur_rod(i):
     xs = np.arange(c - RING_W / 2 - 1.0, c + RING_W / 2 + 1.0 + 1e-6, FUR_DX)
     th = np.linspace(0, 2 * np.pi, FUR_N, endpoint=False)
     TH, XS = np.meshgrid(th, xs, indexing="ij")                   # [n_th, n_x]
-    r = R - fur_depth(i, TH, XS - c)
+    r = _capped_r(R, TH) - fur_depth(i, TH, XS - c)
     V3 = np.stack([XS, r * np.cos(TH), ZC + r * np.sin(TH)], -1).reshape(-1, 3)
     nt, nx = len(th), len(xs)
     idx = np.arange(nt * nx).reshape(nt, nx)
@@ -259,32 +297,35 @@ def _fur_rod(i):
     return man
 
 
+def _ring_solid(i, s=None):
+    """Ring bzw. Hälfte (CadQuery, ungedreht) mit Laschen und Senkbohrungen, ohne Fell."""
+    sides = (-1, 1) if s is None else (s,)
+    body = fuse_all([_ring_body(i, s)] + [b for t in sides for b in _lug_boxes(i, t)])
+    return cut_all(body, [h for t in sides for h in _lug_holes(i, t)]).clean()
+
+
 def ring_mesh(i, s=None):
     """Ring (s=None) bzw. Ringhälfte s mit Fell als Manifold, in Montagelage."""
-    from .mesh import to_manifold, union
-    body = _ring_body(i, s)
-    if s is not None:
-        body = fuse_all([body] + [b.intersect(_xcyl(RING_R[i] - 1.0, RING_C[i] - 20, RING_C[i] + 20))
-                                  for b in _tab_boxes(i, s)])
-    man = to_manifold(body.clean(), 0.02, 0.1) ^ _fur_rod(i)
+    from .mesh import to_manifold
+    man = to_manifold(_ring_solid(i, s), 0.02, 0.1) ^ _fur_rod(i)
     if s is not None:
         man = man.transform(_tilt_mat(i, s))
     return man
 
 
 def ring(i):
-    return _ring_body(i).clean()
+    return _ring_solid(i)
 
 
 def ring_half(i, s):
     """Hälfte s eines geteilten Rings (ohne Fell, CadQuery), in Montagelage gedreht."""
-    h = fuse_all([_ring_body(i, s)] + _tab_boxes(i, s))
-    return _tilt(h.clean(), i, s)
+    return _tilt(_ring_solid(i, s), i, s)
 
 
 def ring_half_up(i, s):
+    """Druckrichtung nach oben = Rückseite (Laschen zeigen nach oben)."""
     b = math.radians(half_beta(i, s))
-    return (math.cos(b), math.sin(b), 0.0)
+    return (-math.cos(b), -math.sin(b), 0.0)
 
 
 # ------------------------------------------------------------------ Platten
@@ -316,10 +357,10 @@ def _lap_notch(i, top):
     """Kerbe für Ring i in der Platte (Überblattung): Ringband + Spiel, halbe Plattenstärke tief."""
     env = ring_envelope(i, LAP_TOL)
     if top:
-        return [env.intersect(_box(-300, 300, -300, 300, -300, TOP_MID))] + tab_pockets(i, TOP_MID - 1.0, TOP_Z1)
+        return [env.intersect(_box(-300, 300, -300, 300, -300, TOP_MID))]
     # unten: auch außerhalb der Platte alles im Hüllkörper frei (Hüften laufen unter die Ringe)
     keep = _box(-300, 300, -PLATE_HW, PLATE_HW, -300, BOT_MID)
-    return [env.cut(keep)] + tab_pockets(i, BOT_Z0, BOT_MID + 1.0)
+    return [env.cut(keep)] + lug_clear(i)
 
 
 def deckplatte():
@@ -328,6 +369,7 @@ def deckplatte():
     holes = []
     for i in range(5):
         holes += _lap_notch(i, True)
+        holes += [_blind_hole((x, y, TOP_Z0), UP_Z, INSERT_D, INSERT_L_SHORT + 1.0) for x, y in lug_screw_pts(i)]
     for s in (-1, 1):
         holes.append(csk_hole((-FLANGE_T, s * TOP_FLANGE["sy"], TOP_FLANGE["sz"]), UP_X, FLANGE_T + 1.0, tip_up=DN_Z))
     return cut_all(p, holes).clean()
@@ -349,7 +391,6 @@ def _hip(xl, s):
     sock = sock.fuse(_box(xl - HIP_HX, xl + HIP_HX, min(s * HIP_Y0, yc), max(s * HIP_Y0, yc), BOT_Z0, BOT_Z1))
     # Bogen zwischen den Ringen (folgt der Fassform), nur in der Lücke; am schrägen Endring wird er
     # unten mit dessen Hüllkörper beschnitten (folgt so der schrägen Ringfläche)
-    g1, g0 = hip_gap(xl)
     rmin = min(RING_R[0], RING_R[1]) if xl > -90 else min(RING_R[3], RING_R[4])
     # Querschnitt: Fassbogen (Radius des kleineren Nachbarrings) bis zur 45°-Stelle, darunter 45°-Fase
     a45 = math.radians(45)
@@ -358,7 +399,15 @@ def _hip(xl, s):
     for a in np.linspace(45, math.degrees(math.asin((ZC - BOSS_ZTOP) / rmin)), 12)[1:]:
         pts.append((rmin * math.cos(math.radians(a)), ZC - rmin * math.sin(math.radians(a))))
     pts.append((HIP_Y0, BOSS_ZTOP))
-    arc = _prism_yz([(s * y, z) for y, z in pts], g1 + 0.3, g0 - 0.3)
+    # Bogen genau in der Lücke: zwischen den (schrägen) Ringflächen der beiden Nachbarringe, 0,3 mm Spiel
+    # (feste x-Grenzen ließen am schrägen Ring dünne Stege stehen)
+    i_in, i_out = (1, 0) if xl > -90 else (3, 4)
+    sd = 1 if i_out < i_in else -1
+    arc = _prism_yz([(s * y, z) for y, z in pts], xl - 40, xl + 40)
+    for i, side in ((i_in, sd), (i_out, -sd)):
+        f = RING_C[i] + side * (RING_W / 2 + 0.3)
+        slab = _box(f, f + 200, -300, 300, -300, 300) if side > 0 else _box(f - 200, f, -300, 300, -300, 300)
+        arc = arc.intersect(_tilt(slab, i, s) if i in TILT else slab)
     h = sock.fuse(arc)
     # Sockel nur in der Lücke über die Schulter hinaus hochziehen, sonst unter den Ringen bleiben
     h = h.cut(_xcyl(R_INNER_CLEAR, xl - 40, xl + 40))
@@ -412,6 +461,7 @@ def bodenplatte():
     cuts = []
     for i in range(5):
         cuts += _lap_notch(i, False)
+        cuts += [_blind_hole((x, y, BOT_Z1), DN_Z, INSERT_D, INSERT_L_SHORT + 1.0) for x, y in lug_screw_pts(i)]
     for s in (-1, 1):
         cuts.append(csk_hole((-FLANGE_T, s * BOT_FLANGE["sy"], BOT_FLANGE["sz"]), UP_X, FLANGE_T + 1.0, tip_up=UP_Z))
     for xl in LEG_X:
@@ -441,12 +491,33 @@ def _dt_slot(z0, z1, entry_below):
     return fuse_all([slot, mouth, lead])
 
 
+REAR_A, REAR_B, REAR_K = 58.0, 50.0, 16.0   # Hinterteil: Rundung (halbe Breite / halbe Höhe), Breite des S-Übergangs
+
+
+def rear_outline(n=90):
+    """Umriss des Hinterteils (y, z), geschlossen: oben und unten gerade in Plattenbreite,
+    dazwischen mit S-Kurven in die Rundung (weiches Maximum aus Plattenstreifen und Kreis)."""
+    rt, rb = 6.0, 2.5                                    # Eckenradien oben / unten
+    zs = np.linspace(BOT_Z0 + rb, REAR_TOP - rt, n)
+    circ = REAR_A * np.sqrt(np.clip(1 - ((zs - ZC) / REAR_B) ** 2, 0, None))
+    w = -_smin(-np.full_like(zs, PLATE_HW), -circ, REAR_K)
+    side = list(zip(w, zs))
+    a = np.linspace(0, np.pi / 2, 6)[1:-1]
+    top = [(PLATE_HW - rt + rt * math.cos(t), REAR_TOP - rt + rt * math.sin(t)) for t in a]
+    bot = [(PLATE_HW - rb + rb * math.sin(t), BOT_Z0 + rb - rb * math.cos(t)) for t in a]
+    right = [(0.0, BOT_Z0)] + bot + side + top + [(0.0, REAR_TOP)]
+    left = [(-y, z) for y, z in right[1:-1][::-1]]
+    P = np.array(right + left + right[:1], float)
+    # gleichmäßig nach Bogenlänge abtasten (sonst schwingt der Spline auf langen Geraden)
+    L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    t = np.linspace(0, L[-1], int(L[-1] / 2.5), endpoint=False)
+    return [(float(np.interp(u, L, P[:, 0])), float(np.interp(u, L, P[:, 1]))) for u in t]
+
+
 def hinterteil():
-    # Umriss: Kreis (Ringgröße) + Plattenstreifen oben/unten, Ecken gerundet
-    disk = _xcyl(REAR_R, X_REAR_B, X_REAR_F)
-    band = _box(X_REAR_B, X_REAR_F, -PLATE_HW, PLATE_HW, BOT_Z0, REAR_TOP)
-    band = cq.Workplane().add(band).edges("|X").fillet(6.0).val()
-    r = disk.fuse(band).clean()
+    from .util import spline_face_yz, extrude_x
+    pts = rear_outline()
+    r = extrude_x(spline_face_yz(pts), X_REAR_B, X_REAR_F)
     r = _chamfer_faces(r, "<X", 1.2)
     r = _chamfer_faces(r, ">X", 0.8)
     t0 = TOP_Z0 - DT_TOL
@@ -456,8 +527,6 @@ def hinterteil():
         # Tasche unter dem oberen Schlitz: Zunge kommt beim Ansetzen (LIFT höher) waagrecht hinein
         _box(X_PLATE_END - DT_LEN - DT_TOL - 0.25, X_REAR_F + 2.0, -(_dt_half(X_PLATE_END - DT_LEN, DT_TOL) + 0.5),
              _dt_half(X_PLATE_END - DT_LEN, DT_TOL) + 0.5, TOP_Z0 - LIFT - 0.5, t0 + 0.01),
-        # unten bündig mit der Bodenplatte (sonst hängt die Scheibe beim Abziehen vor der Bodenzunge)
-        _box(X_REAR_B - 1, X_REAR_F + 1, -100, 100, -300, BOT_Z0),
     ]
     return cut_all(r, cuts).clean()
 
@@ -523,7 +592,7 @@ def build_koerper():
                                                    desc=f"Ring {i + 1} {nm}e Hälfte, Ø{2 * RING_R[i]:.0f}, "
                                                         f"{abs(TILT[i]):g}° schräg, außen Fell, flach gedruckt")
         else:
-            parts[f"ring_{i + 1}"] = dict(mesh=ring_mesh(i), color="holz", up=UP_X, step_tri=24000,
+            parts[f"ring_{i + 1}"] = dict(mesh=ring_mesh(i), color="holz", up=DN_X, step_tri=24000,
                                           desc=f"Ring {i + 1}, Ø{2 * RING_R[i]:.0f}, außen Fell, flach gedruckt")
     parts["deckplatte"] = dict(shape=deckplatte(), color="holz", up=DN_Z,
                                desc="Deckplatte, halb in den Ringen versenkt; Lasche an den Kopf, Schwalbenschwanz hinten")
