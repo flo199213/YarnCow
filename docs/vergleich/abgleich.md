@@ -1,3 +1,24 @@
+# Änderung 6 (17.12.2026) – Rippen gerundet, Platten versenkt, Beine höher, Fell auf den Rippen
+
+![Referenz / vorher / nachher](aenderung_6.png)
+
+| Vorgabe | Umsetzung |
+|---|---|
+| Rippe 2 und 4 auch zweigeteilt und schräg, von oben eine schöne Rundung über alle 5 Rippen | Ringe 1, 2, 4 und 5 sind jetzt zweigeteilt. Die Hälften stehen 15° / 7,5° / 0° / −7,5° / −15° schräg (senkrechte Drehachse bei \|y\| = 20), die Außenseiten weichen also nach vorn bzw. hinten aus. Von oben ergibt sich ein gleichmäßiger Fächer. |
+| Deck- und Bodenplatte halb in den Rippen versenkt, mit Toleranz | Überblattung: An jeder Kreuzung bleiben 4 mm Platte und 4 mm Ring (je halbe Stärke). Deckplatte z 137–145, Bodenplatte z 19–27; innen bündig mit der Ringabflachung, der Wollraum bleibt Ø 110. Die Kerben in den Platten folgen den schrägen Hälften. Spiel: 0,3 mm in der Breite, 0,25 mm an der Plattenkante, 0,1 mm in der Höhe. Die Ringe brauchen keine Schrauben mehr: Sie liegen in den Kerben der Bodenplatte und werden von der Deckplatte gehalten. Die Ringhälften haben oben und unten je einen Zapfen (15 × 6 × 2,6 mm) in einer Tasche der Platte (0,25 mm Spiel), damit sie nicht seitlich herausrutschen. |
+| Beine höher und weiter außen ansetzen, schräger nach außen; nicht länger | Beinachse bei \|y\| = 52 statt 40, Spreizung 12° statt 6°. Der Hüftsockel der Bodenplatte setzt das Bein entlang der gespreizten Achse bis z ≈ 52 fort, mit runder Kuppe vor den Rippen (wie im Foto); an der Trennfuge gibt es keinen Knick. Das Beinteil (Bein + Huf) ist mit 29 mm kürzer als vorher (36 mm). Der Körper sitzt dafür 16 mm tiefer, das sichtbare Bein ist also etwa so lang wie bisher. Die Beinschrauben sitzen weiter innen und werden aus dem Wollraum gesetzt: kein Loch auf der Kuppe. |
+| Leichtes Fell auf der Außenseite der Rippen | Flache Strähnenrillen am Umfang entlang: Strähnen 4,6 mm breit, bis 0,6 mm tief, leicht gewellt, dazu feine Haarlinien. Die Rillen werden entlang des Umfangs tiefer und flacher, sodass sich Strähnen scheinbar teilen und zusammenlaufen. An den Fasen laufen sie aus. Im Druck liegen sie an der senkrechten Wand, Flankenneigung höchstens 37°: stützfrei. |
+
+Außerdem: Die Unterseite des Hinterteils ist jetzt bündig mit der Bodenplatte. Sonst würde es beim
+Abziehen an der höher liegenden Bodenzunge hängen bleiben.
+
+**Prüfung:** `build.py` ALLE OK. Alle Ringhälften, Platten, Beine und Hufe sind ohne Überhang.
+`tools/fit_check.py` ALLE PASSUNGEN OK: keine Durchdringung. Montage: Bodenplatte an den Kopf, Ringe von oben
+in die Kerben, Deckplatte von oben. Rückwärts sind Deckplatte und jeder Ring einzeln frei nach oben,
+Hinterteil, Beine und Hufe wie bisher.
+
+---
+
 # Änderung 5 (17.12.2026) – Hörner unten sauber, seitlich gesteckt
 
 ![vorher / nachher](aenderung_5.png)

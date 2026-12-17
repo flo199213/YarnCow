@@ -236,10 +236,11 @@ def main():
             if shp is None:
                 t1 = time.time()
                 tm = to_trimesh(p["_man"])
-                if len(tm.faces) > STEP_MAX_TRI:      # STEP nur zur Ansicht/Montage: ausgedünnt (3MF voll)
+                cap = p.get("step_tri", STEP_MAX_TRI)
+                if len(tm.faces) > cap:               # STEP nur zur Ansicht/Montage: ausgedünnt (3MF voll)
                     import fast_simplification
                     vv, ff = fast_simplification.simplify(np.asarray(tm.vertices, np.float32), np.asarray(tm.faces),
-                                                          target_reduction=1 - STEP_MAX_TRI / len(tm.faces))
+                                                          target_reduction=1 - cap / len(tm.faces))
                     tm = trimesh.Trimesh(vv, ff, process=False)
                 shp = mesh_to_tess_solid(tm)
                 print(f"   STEP tesselliert: {name} ({len(tm.faces)} Dreiecke, {time.time()-t1:.0f}s)")

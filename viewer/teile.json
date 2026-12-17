@@ -1,5 +1,5 @@
 {
- "stand": "17.12.2026 09:08",
+ "stand": "17.12.2026 11:23",
  "teile": [
   {
    "name": "auge_links",
@@ -89,142 +89,172 @@
    ],
    "volumen_cm3": 601.2,
    "eltern": null,
-   "dreiecke": 299998
+   "dreiecke": 300000
   },
   {
    "name": "ring_1_links",
    "datei": "modelle/ring_1_links.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Ring 1 linkse Hälfte, Ø134, 15° schräg montiert, flach gedruckt",
+   "beschreibung": "Ring 1 linkse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
-    128.0,
-    80.6,
+    123.7,
+    79.3,
     18.0
    ],
-   "volumen_cm3": 26.5,
+   "volumen_cm3": 23.6,
    "eltern": null,
-   "dreiecke": 1498
+   "dreiecke": 53076
   },
   {
    "name": "ring_1_rechts",
    "datei": "modelle/ring_1_rechts.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Ring 1 rechtse Hälfte, Ø134, 15° schräg montiert, flach gedruckt",
+   "beschreibung": "Ring 1 rechtse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
-    128.0,
-    80.6,
+    123.7,
+    79.3,
     18.0
    ],
-   "volumen_cm3": 26.5,
+   "volumen_cm3": 23.6,
    "eltern": null,
-   "dreiecke": 1498
+   "dreiecke": 53038
   },
   {
-   "name": "ring_2",
-   "datei": "modelle/ring_2.glb",
+   "name": "ring_2_links",
+   "datei": "modelle/ring_2_links.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Ring 2, Ø142, flach gedruckt",
+   "beschreibung": "Ring 2 linkse Hälfte, Ø142, 7.5° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
-    128.0,
-    142.0,
+    127.7,
+    75.7,
     18.0
    ],
-   "volumen_cm3": 56.9,
+   "volumen_cm3": 24.4,
    "eltern": null,
-   "dreiecke": 2820
+   "dreiecke": 54348
+  },
+  {
+   "name": "ring_2_rechts",
+   "datei": "modelle/ring_2_rechts.glb",
+   "farbe": "Holzbraun",
+   "hex": "#C4823F",
+   "beschreibung": "Ring 2 rechtse Hälfte, Ø142, 7.5° schräg, außen Fell, flach gedruckt",
+   "druckmass_mm": [
+    127.7,
+    75.7,
+    18.0
+   ],
+   "volumen_cm3": 24.4,
+   "eltern": null,
+   "dreiecke": 54278
   },
   {
    "name": "ring_3",
    "datei": "modelle/ring_3.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Ring 3, Ø146, flach gedruckt",
+   "beschreibung": "Ring 3, Ø146, außen Fell, flach gedruckt",
    "druckmass_mm": [
     131.0,
     146.0,
     18.0
    ],
-   "volumen_cm3": 58.3,
+   "volumen_cm3": 50.6,
    "eltern": null,
-   "dreiecke": 2780
+   "dreiecke": 109778
   },
   {
-   "name": "ring_4",
-   "datei": "modelle/ring_4.glb",
+   "name": "ring_4_links",
+   "datei": "modelle/ring_4_links.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Ring 4, Ø142, flach gedruckt",
+   "beschreibung": "Ring 4 linkse Hälfte, Ø142, 7.5° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
-    128.0,
-    142.0,
+    127.7,
+    75.7,
     18.0
    ],
-   "volumen_cm3": 56.9,
+   "volumen_cm3": 24.4,
    "eltern": null,
-   "dreiecke": 2820
+   "dreiecke": 52744
+  },
+  {
+   "name": "ring_4_rechts",
+   "datei": "modelle/ring_4_rechts.glb",
+   "farbe": "Holzbraun",
+   "hex": "#C4823F",
+   "beschreibung": "Ring 4 rechtse Hälfte, Ø142, 7.5° schräg, außen Fell, flach gedruckt",
+   "druckmass_mm": [
+    127.7,
+    75.7,
+    18.0
+   ],
+   "volumen_cm3": 24.4,
+   "eltern": null,
+   "dreiecke": 52124
   },
   {
    "name": "ring_5_links",
    "datei": "modelle/ring_5_links.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Ring 5 linkse Hälfte, Ø134, 15° schräg montiert, flach gedruckt",
+   "beschreibung": "Ring 5 linkse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
-    128.0,
-    80.6,
+    123.7,
+    79.3,
     18.0
    ],
-   "volumen_cm3": 26.5,
+   "volumen_cm3": 23.6,
    "eltern": null,
-   "dreiecke": 1498
+   "dreiecke": 51996
   },
   {
    "name": "ring_5_rechts",
    "datei": "modelle/ring_5_rechts.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Ring 5 rechtse Hälfte, Ø134, 15° schräg montiert, flach gedruckt",
+   "beschreibung": "Ring 5 rechtse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
-    128.0,
-    80.6,
+    123.7,
+    79.3,
     18.0
    ],
-   "volumen_cm3": 26.5,
+   "volumen_cm3": 23.6,
    "eltern": null,
-   "dreiecke": 1498
+   "dreiecke": 51920
   },
   {
    "name": "deckplatte",
    "datei": "modelle/deckplatte.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Deckplatte: Lasche an den Kopf, Schwalbenschwanz hinten",
+   "beschreibung": "Deckplatte, halb in den Ringen versenkt; Lasche an den Kopf, Schwalbenschwanz hinten",
    "druckmass_mm": [
     180.8,
     64.0,
     28.0
    ],
-   "volumen_cm3": 95.3,
+   "volumen_cm3": 71.4,
    "eltern": null,
-   "dreiecke": 12732
+   "dreiecke": 2140
   },
   {
    "name": "bodenplatte",
    "datei": "modelle/bodenplatte.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Bodenplatte mit 4 Hüften für die Beine, Lasche an den Kopf, Schwalbenschwanz hinten",
+   "beschreibung": "Bodenplatte, halb in den Ringen versenkt, mit 4 Hüften für die Beine, Lasche an den Kopf, Schwalbenschwanz hinten",
    "druckmass_mm": [
     180.8,
-    122.6,
-    45.0
+    138.0,
+    51.0
    ],
-   "volumen_cm3": 170.1,
+   "volumen_cm3": 151.5,
    "eltern": null,
-   "dreiecke": 20850
+   "dreiecke": 14850
   },
   {
    "name": "hinterteil",
@@ -233,13 +263,13 @@
    "hex": "#C4823F",
    "beschreibung": "Hinterteil, auf die Schwalbenschwänze gesteckt (Wolle einlegen)",
    "druckmass_mm": [
-    148.0,
+    130.0,
     133.9,
     12.0
    ],
-   "volumen_cm3": 178.3,
+   "volumen_cm3": 164.6,
    "eltern": null,
-   "dreiecke": 1488
+   "dreiecke": 1476
   },
   {
    "name": "bein_1",
@@ -248,13 +278,13 @@
    "hex": "#C4823F",
    "beschreibung": "Bein (Oberteil), Zapfen unten",
    "druckmass_mm": [
-    36.9,
-    37.7,
-    30.0
+    36.8,
+    39.0,
+    25.0
    ],
-   "volumen_cm3": 24.2,
+   "volumen_cm3": 19.2,
    "eltern": null,
-   "dreiecke": 6788
+   "dreiecke": 6972
   },
   {
    "name": "huf_1",
@@ -263,13 +293,13 @@
    "hex": "#4E3020",
    "beschreibung": "Huf, auf den Zapfen gepresst",
    "druckmass_mm": [
-    38.5,
-    38.6,
-    12.0
+    38.3,
+    38.9,
+    10.0
    ],
-   "volumen_cm3": 12.4,
+   "volumen_cm3": 10.1,
    "eltern": "bein_1",
-   "dreiecke": 3380
+   "dreiecke": 3392
   },
   {
    "name": "bein_2",
@@ -278,13 +308,13 @@
    "hex": "#C4823F",
    "beschreibung": "Bein (Oberteil), Zapfen unten",
    "druckmass_mm": [
-    36.9,
-    37.7,
-    30.0
+    36.8,
+    38.9,
+    25.0
    ],
-   "volumen_cm3": 24.2,
+   "volumen_cm3": 19.2,
    "eltern": null,
-   "dreiecke": 6754
+   "dreiecke": 6920
   },
   {
    "name": "huf_2",
@@ -293,13 +323,13 @@
    "hex": "#4E3020",
    "beschreibung": "Huf, auf den Zapfen gepresst",
    "druckmass_mm": [
-    38.5,
-    38.6,
-    12.0
+    38.3,
+    38.9,
+    10.0
    ],
-   "volumen_cm3": 12.4,
+   "volumen_cm3": 10.1,
    "eltern": "bein_2",
-   "dreiecke": 3444
+   "dreiecke": 3376
   },
   {
    "name": "bein_3",
@@ -308,13 +338,13 @@
    "hex": "#C4823F",
    "beschreibung": "Bein (Oberteil), Zapfen unten",
    "druckmass_mm": [
-    36.9,
-    37.7,
-    30.0
+    36.8,
+    39.0,
+    25.0
    ],
-   "volumen_cm3": 24.2,
+   "volumen_cm3": 19.2,
    "eltern": null,
-   "dreiecke": 6826
+   "dreiecke": 6832
   },
   {
    "name": "huf_3",
@@ -323,13 +353,13 @@
    "hex": "#4E3020",
    "beschreibung": "Huf, auf den Zapfen gepresst",
    "druckmass_mm": [
-    38.5,
-    38.6,
-    12.0
+    38.3,
+    38.9,
+    10.0
    ],
-   "volumen_cm3": 12.4,
+   "volumen_cm3": 10.1,
    "eltern": "bein_3",
-   "dreiecke": 3342
+   "dreiecke": 3398
   },
   {
    "name": "bein_4",
@@ -338,13 +368,13 @@
    "hex": "#C4823F",
    "beschreibung": "Bein (Oberteil), Zapfen unten",
    "druckmass_mm": [
-    36.9,
-    37.7,
-    30.0
+    36.8,
+    38.9,
+    25.0
    ],
-   "volumen_cm3": 24.2,
+   "volumen_cm3": 19.2,
    "eltern": null,
-   "dreiecke": 6792
+   "dreiecke": 6846
   },
   {
    "name": "huf_4",
@@ -353,13 +383,13 @@
    "hex": "#4E3020",
    "beschreibung": "Huf, auf den Zapfen gepresst",
    "druckmass_mm": [
-    38.5,
-    38.6,
-    12.0
+    38.3,
+    38.9,
+    10.0
    ],
-   "volumen_cm3": 12.4,
+   "volumen_cm3": 10.1,
    "eltern": "bein_4",
-   "dreiecke": 3330
+   "dreiecke": 3410
   }
  ]
 }

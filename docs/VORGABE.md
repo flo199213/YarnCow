@@ -114,6 +114,16 @@ Befestigungspunkte an seiner ebenen Rückseite.
 - Die angepassten Hornkörper aus dem Kopf ausschneiden, sodass die Hörner sauber von der Seite gesteckt
   werden können (mit notwendiger Toleranz).
 
+## Änderung 17.12.2026 – Rippen, Platten, Beine
+
+- Die zweite und vierte Rippe ebenfalls zweigeteilt und etwas schräg, sodass sich von oben über alle
+  5 Rippen eine schöne Rundung ergibt.
+- Deck- und Bodenplatte jeweils halb in den Rippen versenkt: an den Kreuzungen halbe Plattenhöhe und
+  halbe Rippenhöhe, mit Toleranzen zum Montieren.
+- Beine höher und etwas weiter außen ansetzen und schräger nach außen stellen. Höher ansetzen heißt
+  nicht, die Beine länger zu machen.
+- Falls möglich: leichtes Fell auf der Außenseite der Rippen.
+
 ## Merkmale des Originals (Checkliste für den Bildabgleich)
 
 Proportionen beziehen sich auf die Ansicht im Bild (schräg von vorne links, leicht von oben).

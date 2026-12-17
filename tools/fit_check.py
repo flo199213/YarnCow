@@ -78,11 +78,10 @@ RINGS = sorted(n for n in man if n.startswith("ring_"))
 for k in range(1, 5):
     sweep(f"huf_{k}", (0, 0, -1), 12, [f"bein_{k}", "bodenplatte"], step=1.0)
     sweep(f"bein_{k}", (0, 0, -1), 20, ["bodenplatte"] + RINGS, step=1.0)
-# Deckplatte und Ringe sind vorab verschraubt (Schrauben von innen) und gehen gemeinsam nach oben
-# aus der Bodenplatte (Schrauben unten gelöst, Hinterteil ab)
-sweep("deckplatte", (0, 0, 1), 180, ["kopf", "bodenplatte", "horn_links", "horn_rechts"],
-      step=4.0, group=["deckplatte"] + RINGS, label="+ Ringe ")
-# einzeln: Ring von der Deckplatte nach unten lösen (Bodenplatte noch nicht montiert)
+# Überblattung: Bodenplatte am Kopf, Ringe von oben in ihre Kerben, Deckplatte von oben darauf.
+# Demontage: Deckplatte nach oben, dann jeder Ring einzeln nach oben (Hinterteil ab)
+OUT = ["kopf", "horn_links", "horn_rechts"]
+sweep("deckplatte", (0, 0, 1), 180, OUT + ["bodenplatte"] + RINGS, step=2.0)
 for r in RINGS:
-    sweep(r, (0, 0, -1), 12, ["deckplatte"] + [o for o in RINGS if o != r], step=1.0)
+    sweep(r, (0, 0, 1), 170, OUT + ["bodenplatte"] + [o for o in RINGS if o != r], step=2.0)
 print("FEHLER" if bad else "ALLE PASSUNGEN OK")
