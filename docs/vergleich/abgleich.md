@@ -1,3 +1,23 @@
+# Änderung 8 (17.12.2026) – Horn links (von vorne) entlang der Übergangskante getrennt – Zwischenstand
+
+![Trennung](horn_trennung_links_vorne.png)
+
+Vorgabe: Schnitte auf der Außenhülle folgen ausschließlich den Kurven des Modells (keine Schnittebene),
+innen möglichst eine Ebene; Kopfarbeiten mit einem Modellierwerkzeug. Erst das linke Horn (von vorne gesehen,
+im Modell `horn_rechts`), noch ohne Zapfen und ohne Druckabflachung.
+
+Umsetzung mit Blender (`tools/blender/horn_trennen.py`):
+- Die Hornfläche der Vorlage wird ab einem Punkt auf dem Horn gesammelt, ohne über Kanten mit mehr als 15° Knick
+  zu gehen. Sie endet damit genau an der Kehle zum Fell bzw. Ohr (Ergebnis bei 12° und 18° identisch).
+- Innen: Ausgleichsebene durch die Wurzelkante, kurze Wände (bis ±4 mm) bis zu einer ebenen Kappe.
+  Der Ohransatz unter dem Horn ist mit einer Dreiecksfläche geschlossen.
+- Das Horn ist damit die Hornoberfläche der Vorlage von der Kante bis zur Spitze, ohne Naht. Der bisher am Kopf
+  verbliebene braune Hornrest gehört jetzt zum Horn.
+- Noch nicht in `build.py` übernommen: Zapfen, Druckfläche und Einbau folgen nach Freigabe.
+  Zwischenstand: `cad/assets/blender/horn_rechts_getrennt.stl`.
+
+---
+
 # Änderung 7 (17.12.2026) – Rippen verschraubt, bündig im Fell, Hinterteil, Kopf hinten
 
 ![vorher / nachher](aenderung_7.png)
