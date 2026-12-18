@@ -61,9 +61,23 @@ X_REAR_F, X_REAR_B = -174.0, -184.5         # Hinterteil Vorder-/Rückseite
 DT_NECK, DT_HEAD, DT_LEN = 9.0, 13.0, 7.0   # halbe Breiten am Hals / am Ende, Zungenlänge
 DT_TOL = TOL_SLIDE                          # Spiel pro Seite
 DT_CH = 1.0                                 # Fasen an der Zunge
-LIFT = PLATE_T + 1.5                        # so viel höher ansetzen (Bodenzunge frei)
-REAR_TOP = TOP_Z1 + 4.0                     # Decke über dem oberen Schlitz
-REAR_R = 67.0
+# Platten hinten 45° zum Hinterteil abgeknickt (Deckplatte nach unten, Bodenplatte nach oben, gespiegelt um ZC).
+# Außenfläche der Schräge = Ebene z - x = C_OUT (oben); sie läuft als 45°-Fase über die ganze Stärke des
+# Hinterteils weiter.  Innenfläche parallel (Plattenstärke senkrecht zur Schräge = PLATE_T).
+BEND_DROP = 11.0                            # Absenkung der Außenfläche bis zur Vorderseite des Hinterteils
+X_BEND_O = X_REAR_F + BEND_DROP             # Knick außen
+X_BEND_I = X_BEND_O + PLATE_T * (math.sqrt(2) - 1)   # Knick innen
+C_OUT = TOP_Z1 - X_BEND_O                   # Deckplatte außen: z = x + C_OUT
+C_IN = TOP_Z0 - X_BEND_I                    # Deckplatte innen:  z = x + C_IN
+BEND_R_OUT, BEND_R_IN = 10.0, 2.0           # Rundung am Knick außen / innen
+REAR_Z1 = X_REAR_F + C_OUT                  # Hinterteil oben (Vorderkante) = Ende der Plattenschräge
+REAR_Z0 = 2 * ZC - REAR_Z1                  # Hinterteil unten (gespiegelt)
+DT_WALL = 2.5                               # Decke über der oberen Zunge (senkrecht gemessen)
+LIFT = 10.0                                 # so viel höher ansetzen (obere Zunge in der Tasche)
+BT_HW = 10.0                                # untere Zunge: gerade (halbe Breite), Verriegelung macht die obere
+# Draufsicht: Platten in der Mitte breiter (Bogen wie das Fass), weich in die Plattenbreite übergehend
+BULGE_W, BULGE_XC, BULGE_R, BULGE_K = 41.0, -89.5, 178.0, 10.0
+PLATE_CR = 5.0                              # Eckenradius hinten (Draufsicht)
 
 # Beine
 GROUND = -10.0                               # Beinteil (Bein + Huf) 29 mm, sichtbares Bein wie bisher
@@ -181,8 +195,7 @@ def _ring_body(i, s=None):
     r = cq.Workplane().add(r).faces("<X or >X").edges().chamfer(RING_CH).val()
     if s is not None:
         r = r.intersect(_half_box(s))
-    hw = PLATE_HW + NOTCH_TOL
-    cuts = [_box(x0 - 40, x1 + 40, -hw, hw, TOP_MID - LAP_Z, 300), _box(x0 - 40, x1 + 40, -hw, hw, -300, BOT_MID + LAP_Z)]
+    cuts = [plate_prism(NOTCH_TOL, TOP_MID - LAP_Z, 300), plate_prism(NOTCH_TOL, -300, BOT_MID + LAP_Z)]
     if s is not None and i in TILT:
         cuts = [b.rotate(V(c, s * TILT_U, 0), V(c, s * TILT_U, 1), -half_beta(i, s)) for b in cuts]
     return cut_all(r, cuts)
@@ -197,14 +210,48 @@ def _lug_boxes(i, s, off=0.0):
         return [_box(xb - LUG_L - off, c + RING_W / 2 + off, y0, y1, BOT_Z1, 300)]
     zb0, zb1 = BOT_MID + LAP_Z, BOT_Z1 + LUG_T
     zt0, zt1 = TOP_Z0 - LUG_T, TOP_MID - LAP_Z
-    return [_box(xb, c + RING_W / 2, y0, y1, zb0, zb1), _box(xb - LUG_L, xb + 0.5, y0, y1, BOT_Z1, zb1),
-            _box(xb, c + RING_W / 2, y0, y1, zt0, zt1), _box(xb - LUG_L, xb + 0.5, y0, y1, zt0, TOP_Z0)]
+    boxes = [_box(xb, c + RING_W / 2, y0, y1, zb0, zb1), _box(xb - LUG_L, xb + 0.5, y0, y1, BOT_Z1, zb1),
+             _box(xb, c + RING_W / 2, y0, y1, zt0, zt1), _box(xb - LUG_L, xb + 0.5, y0, y1, zt0, TOP_Z0)]
+    if i != 4:
+        return boxes
+    # Ring 5: Laschen hinter dem Ring liegen unter der Schräge der Platten -> schräge Lasche (Stärke LUG_T
+    # senkrecht zur Schräge, 0,1 mm Luft zur Platte); in Montagelage gebaut und zurückgedreht
+    t = LUG_T * math.sqrt(2)
+    top_slab = _slab(C_IN - LAP_Z - t, C_IN - LAP_Z, -400, 400)
+    top_free = _slab(-1000, C_IN - LAP_Z, -400, 400)
+    def asm(b):
+        return _tilt(b, i, s)
+    def back(b):
+        return b.rotate(V(c, s * TILT_U, 0), V(c, s * TILT_U, 1), -half_beta(i, s))
+    big_t = asm(_box(xb - LUG_L, xb + 0.5, y0, y1, TOP_Z0 - 25, TOP_Z0))
+    big_b = asm(_box(xb - LUG_L, xb + 0.5, y0, y1, BOT_Z1, BOT_Z1 + 25))
+    out = [back(asm(boxes[0]).intersect(_mirror(top_free))), back(big_b.intersect(_mirror(top_slab))),
+           back(asm(boxes[2]).intersect(top_free)), back(big_t.intersect(top_slab))]
+    return out
+
+
+N5_TOP = (-1 / math.sqrt(2), 0.0, 1 / math.sqrt(2))     # Ring 5: Schraubrichtung senkrecht zur Plattenschräge
+N5_BOT = (-1 / math.sqrt(2), 0.0, -1 / math.sqrt(2))
+
+
+def lug5_axes(s):
+    """Ring 5, Seite s: (Punkt auf der Platteninnenfläche, Richtung in die Platte) oben und unten (Montagelage)."""
+    xh = RING_C[4] - RING_W / 2 - LUG_HX
+    x, y = tilt_xy(4, s, xh, s * 0.5 * (LUG_U0 + LUG_U1))
+    return [((x, y, x + C_IN), N5_TOP), ((x, y, 2 * ZC - (x + C_IN)), N5_BOT)]
 
 
 def _lug_holes(i, s):
     """Senkbohrungen in den Laschen (ungedreht), Schraube von innen zur Platte."""
     xh = RING_C[i] - RING_W / 2 - LUG_HX
     yh = s * 0.5 * (LUG_U0 + LUG_U1)
+    if i == 4:
+        out = []
+        for p, n in lug5_axes(s):
+            o = np.asarray(p) - np.asarray(n) * (LUG_T + LAP_Z)
+            h = csk_hole(o, n, LUG_T + 1.0, tip_up=DN_X)
+            out.append(h.rotate(V(RING_C[i], s * TILT_U, 0), V(RING_C[i], s * TILT_U, 1), -half_beta(i, s)))
+        return out
     return [csk_hole((xh, yh, BOT_Z1 + LUG_T), DN_Z, LUG_T + 1.0, tip_up=DN_X),
             csk_hole((xh, yh, TOP_Z0 - LUG_T), UP_Z, LUG_T + 1.0, tip_up=DN_X)]
 
@@ -218,6 +265,8 @@ def lug_screw_pts(i):
 def lug_clear(i):
     """Freiraum für die unteren Laschen in Montagelage (für die Hüften der Bodenplatte)."""
     out = []
+    if i == 4:                                           # Ring 5: Laschen hinten, keine Hüfte dort
+        return out
     for s in (-1, 1):
         for b in _lug_boxes(i, s, 0.3):
             out.append(_tilt(b, i, s) if i in TILT else b)
@@ -329,28 +378,135 @@ def ring_half_up(i, s):
 
 
 # ------------------------------------------------------------------ Platten
+def _mirror(sol):
+    """Deckplatte -> Bodenplatte: Spiegelung an der Fassachse (z -> 2 ZC - z)."""
+    return sol.mirror("XY", V(0, 0, ZC))
+
+
+def _slab(c_lo, c_hi, x0, x1, hw=300.0):
+    """Bereich c_lo <= z - x <= c_hi (45°-Streifen) für x0 <= x <= x1."""
+    pts = [(x0, x0 + c_lo), (x1, x1 + c_lo), (x1, x1 + c_hi), (x0, x0 + c_hi)]
+    w = cq.Wire.makePolygon([V(x, -hw, z) for x, z in pts], close=True)
+    return cq.Solid.extrudeLinear(cq.Face.makeFromWires(w), V(0, 2 * hw, 0))
+
+
+def plate_hw(x):
+    """halbe Plattenbreite (Draufsicht): Plattenbreite, in der Mitte als flacher Bogen breiter."""
+    x = np.asarray(x, float)
+    arc = BULGE_W - BULGE_R + np.sqrt(np.clip(BULGE_R ** 2 - (x - BULGE_XC) ** 2, 0, None))
+    return -_smin(-np.full_like(x, PLATE_HW), -arc, BULGE_K)
+
+
+def plate_outline(off=0.0, x1=0.0):
+    """Draufsicht-Umriss (Wire): vorn gerade (Kopf), Seiten mit Bogen, hinten gerundete Ecken."""
+    xe, r = X_PLATE_END - off, PLATE_CR + off
+    xs = np.linspace(x1, xe + r, max(8, int((x1 - xe - r) / 2.0)))
+    side = [V(x, float(plate_hw(x)) + off, 0) for x in xs]
+    w0, wr = float(plate_hw(x1)) + off, float(plate_hw(xe + r)) + off
+    c = math.cos(math.radians(45))
+    edges = [cq.Edge.makeLine(V(x1, -w0, 0), V(x1, w0, 0)),
+             cq.Edge.makeSpline(side, tangents=[V(-1, 0, 0), V(-1, 0, 0)]),
+             cq.Edge.makeThreePointArc(V(xe + r, wr, 0), V(xe + r - r * c, wr - r + r * c, 0), V(xe, wr - r, 0)),
+             cq.Edge.makeLine(V(xe, wr - r, 0), V(xe, -(wr - r), 0)),
+             cq.Edge.makeThreePointArc(V(xe, -(wr - r), 0), V(xe + r - r * c, -(wr - r + r * c), 0), V(xe + r, -wr, 0)),
+             cq.Edge.makeSpline([V(p.x, -p.y, 0) for p in side[::-1]], tangents=[V(1, 0, 0), V(1, 0, 0)])]
+    return cq.Wire.assembleEdges(edges)
+
+
+def plate_prism(off, z0, z1, x1=0.0):
+    w = plate_outline(off, x1)
+    f = cq.Face.makeFromWires(w).translate(V(0, 0, z0))
+    return cq.Solid.extrudeLinear(f, V(0, 0, z1 - z0))
+
+
+def _fillet_pts(p, d1, d2, r):
+    """Tangentenpunkte und Bogenmitte einer Ecke p (Richtung vorher d1, nachher d2), Radius r."""
+    p, d1, d2 = (np.asarray(v, float) for v in (p, d1, d2))
+    d1, d2 = d1 / np.linalg.norm(d1), d2 / np.linalg.norm(d2)
+    th = math.acos(np.clip(d1 @ d2, -1, 1))
+    t = r * math.tan(th / 2)
+    u = (d2 - d1) / np.linalg.norm(d2 - d1)
+    cen = p + u * r / math.cos(th / 2)
+    return p - d1 * t, cen - u * r, p + d2 * t
+
+
+def _top_profile_solid():
+    """Seitenansicht der Deckplatte (x, z): waagrecht, hinten 45° nach unten bis zum Hinterteil, als Prisma in y."""
+    xe = X_PLATE_END
+    s2 = 1 / math.sqrt(2)
+    a1, am, a2 = _fillet_pts((X_BEND_O, TOP_Z1), (-1, 0), (-s2, -s2), BEND_R_OUT)
+    b1, bm, b2 = _fillet_pts((X_BEND_I, TOP_Z0), (s2, s2), (1, 0), BEND_R_IN)
+    P = lambda q: V(q[0], -120, q[1])
+    pts = [(0.0, TOP_Z1), a1, am, a2, (xe, xe + C_OUT), (xe, xe + C_IN), b1, bm, b2, (0.0, TOP_Z0)]
+    e = [cq.Edge.makeLine(P(pts[0]), P(pts[1])), cq.Edge.makeThreePointArc(P(pts[1]), P(pts[2]), P(pts[3])),
+         cq.Edge.makeLine(P(pts[3]), P(pts[4])), cq.Edge.makeLine(P(pts[4]), P(pts[5])),
+         cq.Edge.makeLine(P(pts[5]), P(pts[6])), cq.Edge.makeThreePointArc(P(pts[6]), P(pts[7]), P(pts[8])),
+         cq.Edge.makeLine(P(pts[8]), P(pts[9])), cq.Edge.makeLine(P(pts[9]), P(pts[0]))]
+    return cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.assembleEdges(e)), V(0, 240, 0))
+
+
+def _edges_between(sol, pa, pb):
+    """Kanten zwischen einer Fläche mit pa(normale, mitte) und einer mit pb(...)."""
+    fa, fb = [], []
+    for f in sol.Faces():
+        n = f.normalAt(f.Center()); c = f.Center()
+        if pa(n, c):
+            fa.append(f)
+        if pb(n, c):
+            fb.append(f)
+    eb = [e for f in fb for e in f.Edges()]
+    out = []
+    for f in fa:
+        for e in f.Edges():
+            if any(e.isSame(x) for x in eb) and not any(e.isSame(x) for x in out):
+                out.append(e)
+    return out
+
+
+def _plate_body(top, ch):
+    """Platte mit Bogen (Draufsicht) und Knick (Seitenansicht); Außenkanten gefast (Druckbettseite)."""
+    prof = _top_profile_solid()
+    if not top:
+        prof = _mirror(prof)
+    p = prof.intersect(plate_prism(0.0, -10, 200))
+    sg = 1 if top else -1
+    outer = lambda n, c: sg * n.z > 0.3
+    side = lambda n, c: abs(n.z) < 0.1 and abs(n.x) < 0.99
+    try:
+        p = p.chamfer(ch, None, _edges_between(p, outer, side))
+    except Exception as ex:
+        print("   Fase Plattenrand nicht möglich:", ex)
+    return p
+
+
 def _dt_half(x, off=0.0):
     """halbe Breite der Schwalbenschwanz-Zunge an der Stelle x (wird nach hinten breiter)."""
     return DT_NECK + (X_PLATE_END - x) * (DT_HEAD - DT_NECK) / DT_LEN + off
 
 
-def tongue(z0, z1):
+def tongue(top):
+    """Obere Zunge: Schwalbenschwanz (nach hinten breiter), schräg wie die Plattenschräge, unter einer Decke
+    im Hinterteil.  Untere Zunge: gerade, unten bündig mit der Fase des Hinterteils."""
     xe = X_PLATE_END - DT_LEN
     xs = X_PLATE_END + 1.5
-    pts = [(xs, -_dt_half(xs)), (xe, -_dt_half(xe)), (xe, _dt_half(xe)), (xs, _dt_half(xs))]
-    t = _prism_xy(pts, z0, z1)
-    # Fasen an Ober-/Unterkante und hinten (Einführhilfe); vorn steckt die Zunge 1,5 mm in der Platte
-    t = cq.Workplane().add(t).edges("not(|Z)").chamfer(DT_CH).val()
-    return cq.Workplane().add(t).edges("|Z and <X").chamfer(DT_CH).val()
+    if top:
+        pts = [(xs, -_dt_half(xs)), (xe, -_dt_half(xe)), (xe, _dt_half(xe)), (xs, _dt_half(xs))]
+        t = _prism_xy(pts, 60, 200).intersect(_slab(C_IN, C_OUT - DT_WALL - DT_TOL, xe - 5, xs + 5))
+    else:
+        t = _prism_xy([(xs, -BT_HW), (xe, -BT_HW), (xe, BT_HW), (xs, BT_HW)], 60, 200)
+        t = _mirror(t.intersect(_slab(C_IN, C_OUT, xe - 5, xs + 5)))
+    try:
+        t = cq.Workplane().add(t).edges("not(|Z)").chamfer(DT_CH * 0.8).val()
+        t = cq.Workplane().add(t).edges("|Z and <X").chamfer(DT_CH).val()
+    except Exception as ex:
+        print("   Fase Zunge nicht möglich:", ex)
+    return t
 
 
-def _plate(z0, z1, flange, ch_sel, ch):
-    p = _box(X_PLATE_END, 0.0, -PLATE_HW, PLATE_HW, z0, z1)
-    p = cq.Workplane().add(p).edges("|Z and <X").fillet(5.0).val()
-    p = cq.Workplane().add(p).faces(ch_sel).edges().chamfer(ch).val()
+def _plate(top, flange, ch):
+    p = _plate_body(top, ch)
     f = _box(-FLANGE_T, 0.0, -flange["hw"], flange["hw"], flange["z0"], flange["z1"])
-    p = fuse_all([p, f, tongue(z0, z1)])
-    return p
+    return fuse_all([p, f, tongue(top)])
 
 
 def _lap_notch(i, top):
@@ -359,17 +515,20 @@ def _lap_notch(i, top):
     if top:
         return [env.intersect(_box(-300, 300, -300, 300, -300, TOP_MID))]
     # unten: auch außerhalb der Platte alles im Hüllkörper frei (Hüften laufen unter die Ringe)
-    keep = _box(-300, 300, -PLATE_HW, PLATE_HW, -300, BOT_MID)
+    keep = plate_prism(0.0, -300, BOT_MID, x1=40.0)
     return [env.cut(keep)] + lug_clear(i)
 
 
 def deckplatte():
     """Deckplatte: halb in den Ringen versenkt (Kerben unten), Lasche an den Kopf, oben ohne Schrauben."""
-    p = _plate(TOP_Z0, TOP_Z1, TOP_FLANGE, ">Z", 1.2)
+    p = _plate(True, TOP_FLANGE, 1.2)
     holes = []
     for i in range(5):
         holes += _lap_notch(i, True)
-        holes += [_blind_hole((x, y, TOP_Z0), UP_Z, INSERT_D, INSERT_L_SHORT + 1.0) for x, y in lug_screw_pts(i)]
+        if i == 4:
+            holes += [_blind_hole(a[0][0], a[0][1], INSERT_D, INSERT_L_SHORT + 1.0) for a in (lug5_axes(-1), lug5_axes(1))]
+        else:
+            holes += [_blind_hole((x, y, TOP_Z0), UP_Z, INSERT_D, INSERT_L_SHORT + 1.0) for x, y in lug_screw_pts(i)]
     for s in (-1, 1):
         holes.append(csk_hole((-FLANGE_T, s * TOP_FLANGE["sy"], TOP_FLANGE["sz"]), UP_X, FLANGE_T + 1.0, tip_up=DN_Z))
     return cut_all(p, holes).clean()
@@ -455,13 +614,16 @@ def leg_screw_pts(xl, s):
 
 
 def bodenplatte():
-    p = _plate(BOT_Z0, BOT_Z1, BOT_FLANGE, "<Z", 0.8)
+    p = _plate(False, BOT_FLANGE, 0.8)
     hips = [_hip(xl, s) for xl in LEG_X for s in (-1, 1)]
     p = fuse_all([p] + hips)
     cuts = []
     for i in range(5):
         cuts += _lap_notch(i, False)
-        cuts += [_blind_hole((x, y, BOT_Z1), DN_Z, INSERT_D, INSERT_L_SHORT + 1.0) for x, y in lug_screw_pts(i)]
+        if i == 4:
+            cuts += [_blind_hole(a[1][0], a[1][1], INSERT_D, INSERT_L_SHORT + 1.0) for a in (lug5_axes(-1), lug5_axes(1))]
+        else:
+            cuts += [_blind_hole((x, y, BOT_Z1), DN_Z, INSERT_D, INSERT_L_SHORT + 1.0) for x, y in lug_screw_pts(i)]
     for s in (-1, 1):
         cuts.append(csk_hole((-FLANGE_T, s * BOT_FLANGE["sy"], BOT_FLANGE["sz"]), UP_X, FLANGE_T + 1.0, tip_up=UP_Z))
     for xl in LEG_X:
@@ -472,23 +634,22 @@ def bodenplatte():
 
 
 # ------------------------------------------------------------------ Hinterteil
-def _dt_slot(z0, z1, entry_below):
-    """Schwalbenschwanz-Schlitz im Hinterteil (Zunge + Spiel), vorn offen, mit Einführfasen."""
-    xa, xe = X_REAR_F + 2.0, X_PLATE_END - DT_LEN - DT_TOL - 0.25
+def _rear_slots():
+    """Aussparungen im Hinterteil für die Zungen der Platten.
+    Montage: Hinterteil LIFT höher ansetzen, waagrecht heranschieben (obere Zunge in der Tasche, untere
+    Zunge läuft unter dem Hinterteil), dann nach unten drücken: obere Zunge steigt in den Schwalbenschwanz
+    unter die Decke, untere Zunge in den unten offenen geraden Schlitz."""
+    xa = X_REAR_F + 2.0
+    xe = X_PLATE_END - DT_LEN - DT_TOL - 0.25
+    tt = C_OUT - DT_WALL - DT_TOL                         # Oberkante obere Zunge: z - x = tt
+    lo = (X_PLATE_END - DT_LEN) + C_IN - LIFT - 0.5        # tiefster Punkt der abgesenkten oberen Zunge
     pts = [(xa, -_dt_half(xa, DT_TOL)), (xe, -_dt_half(xe, DT_TOL)), (xe, _dt_half(xe, DT_TOL)), (xa, _dt_half(xa, DT_TOL))]
-    slot = _prism_xy(pts, z0, z1)
-    # Mundfase an der Vorderseite
-    m = 1.2
-    mouth = _prism_xy([(xa, -_dt_half(X_REAR_F, DT_TOL) - m), (X_REAR_F - m - 0.6, -_dt_half(X_REAR_F - m - 0.6, DT_TOL)),
-                       (X_REAR_F - m - 0.6, _dt_half(X_REAR_F - m - 0.6, DT_TOL)), (xa, _dt_half(X_REAR_F, DT_TOL) + m)], z0, z1)
-    # Einführfase unten (Zunge kommt von unten in den Schlitz)
-    big = [(xa, -_dt_half(xa, DT_TOL + 1.0)), (xe - 1.0, -_dt_half(xe, DT_TOL + 1.0)),
-           (xe - 1.0, _dt_half(xe, DT_TOL + 1.0)), (xa, _dt_half(xa, DT_TOL + 1.0))]
-    w0 = cq.Wire.makePolygon([V(x, y, entry_below - 0.01) for x, y in big], close=True)
-    w1 = cq.Wire.makePolygon([V(x, y, entry_below + 1.2) for x, y in pts], close=True)
-    from .util import loft_sections
-    lead = loft_sections([w0, w1], ruled=True)
-    return fuse_all([slot, mouth, lead])
+    slot = _prism_xy(pts, lo, 250).intersect(_slab(-1000, C_OUT - DT_WALL, xe - 1, xa + 1))
+    hw = _dt_half(X_PLATE_END - DT_LEN, DT_TOL) + 0.5
+    pocket = _box(xe, xa, -hw, hw, lo, 250).intersect(_slab(-1000, tt - LIFT + 0.5, xe - 1, xa + 1))
+    bw = BT_HW + DT_TOL
+    bot = _box(xe, xa, -bw, bw, REAR_Z0 - 30, 250).intersect(_mirror(_slab(C_IN - DT_TOL, 1000, xe - 1, xa + 1)))
+    return [slot, pocket, bot]
 
 
 REAR_A, REAR_B, REAR_K = 58.0, 50.0, 16.0   # Hinterteil: Rundung (halbe Breite / halbe Höhe), Breite des S-Übergangs
@@ -497,15 +658,16 @@ REAR_A, REAR_B, REAR_K = 58.0, 50.0, 16.0   # Hinterteil: Rundung (halbe Breite 
 def rear_outline(n=90):
     """Umriss des Hinterteils (y, z), geschlossen: oben und unten gerade in Plattenbreite,
     dazwischen mit S-Kurven in die Rundung (weiches Maximum aus Plattenstreifen und Kreis)."""
-    rt, rb = 6.0, 2.5                                    # Eckenradien oben / unten
-    zs = np.linspace(BOT_Z0 + rb, REAR_TOP - rt, n)
+    rt = rb = 6.0                                        # Eckenradien
+    z0, z1 = REAR_Z0 - 0.5, REAR_Z1 + 0.5            # etwas größer: die 45°-Fasen schneiden sauber durch
+    zs = np.linspace(z0 + rb, z1 - rt, n)
     circ = REAR_A * np.sqrt(np.clip(1 - ((zs - ZC) / REAR_B) ** 2, 0, None))
     w = -_smin(-np.full_like(zs, PLATE_HW), -circ, REAR_K)
     side = list(zip(w, zs))
     a = np.linspace(0, np.pi / 2, 6)[1:-1]
-    top = [(PLATE_HW - rt + rt * math.cos(t), REAR_TOP - rt + rt * math.sin(t)) for t in a]
-    bot = [(PLATE_HW - rb + rb * math.sin(t), BOT_Z0 + rb - rb * math.cos(t)) for t in a]
-    right = [(0.0, BOT_Z0)] + bot + side + top + [(0.0, REAR_TOP)]
+    top = [(PLATE_HW - rt + rt * math.cos(t), z1 - rt + rt * math.sin(t)) for t in a]
+    bot = [(PLATE_HW - rb + rb * math.sin(t), z0 + rb - rb * math.cos(t)) for t in a]
+    right = [(0.0, z0)] + bot + side + top + [(0.0, z1)]
     left = [(-y, z) for y, z in right[1:-1][::-1]]
     P = np.array(right + left + right[:1], float)
     # gleichmäßig nach Bogenlänge abtasten (sonst schwingt der Spline auf langen Geraden)
@@ -515,20 +677,24 @@ def rear_outline(n=90):
 
 
 def hinterteil():
+    """Rückplatte: Höhe passend zu den abgeknickten Platten; oben und unten 45°-Fase über die ganze Stärke
+    (setzt die Plattenschräge fort)."""
     from .util import spline_face_yz, extrude_x
-    pts = rear_outline()
-    r = extrude_x(spline_face_yz(pts), X_REAR_B, X_REAR_F)
-    r = _chamfer_faces(r, "<X", 1.2)
-    r = _chamfer_faces(r, ">X", 0.8)
-    t0 = TOP_Z0 - DT_TOL
-    cuts = [
-        _dt_slot(t0, TOP_Z1 + DT_TOL, t0),                              # oberer Schlitz, Decke darüber
-        _dt_slot(BOT_Z0 - 5.0, BOT_Z1 + DT_TOL, BOT_Z0 - 0.6),          # unterer Schlitz, unten offen
-        # Tasche unter dem oberen Schlitz: Zunge kommt beim Ansetzen (LIFT höher) waagrecht hinein
-        _box(X_PLATE_END - DT_LEN - DT_TOL - 0.25, X_REAR_F + 2.0, -(_dt_half(X_PLATE_END - DT_LEN, DT_TOL) + 0.5),
-             _dt_half(X_PLATE_END - DT_LEN, DT_TOL) + 0.5, TOP_Z0 - LIFT - 0.5, t0 + 0.01),
-    ]
-    return cut_all(r, cuts).clean()
+    r = extrude_x(spline_face_yz(rear_outline()), X_REAR_B, X_REAR_F)
+    keep = _slab(-1000, C_OUT, X_REAR_B - 5, X_REAR_F + 5)
+    r = r.intersect(keep).intersect(_mirror(keep))
+    # Fasen: Rückseite rundum, Vorderseite nur seitlich (oben/unten schließt die Plattenschräge bündig an),
+    # Kanten Umriss/Schräge
+    fr = lambda n, c: n.x > 0.99
+    bk = lambda n, c: n.x < -0.99
+    sd = lambda n, c: abs(n.x) < 0.05
+    sl = lambda n, c: abs(abs(n.z) - 0.707) < 0.05 and n.x < -0.6
+    for pa, pb, d in ((bk, lambda n, c: True, 1.2), (fr, sd, 0.8), (sl, sd, 0.8)):
+        try:
+            r = r.chamfer(d, None, _edges_between(r, pa, pb))
+        except Exception as ex:
+            print("   Fase Hinterteil nicht möglich:", ex)
+    return cut_all(r, _rear_slots()).clean()
 
 
 # ------------------------------------------------------------------ Beine
