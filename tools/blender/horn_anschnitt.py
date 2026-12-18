@@ -5,7 +5,8 @@ unten bündig mit ihr sein kann. Ohne Winkelangabe wird unter allen solchen Eben
 gewählt; die Liste der Flächen wird immer ausgegeben.
 Aufruf: blender -b -P horn_anschnitt.py -- <ein> <aus> <nx,ny,nz> <Tiefe mm> [Winkel°]
 Mit Winkel wird die Ebene fest gewählt (0° = Druckfläche senkrecht nach unten wie im montierten Kopf).
-Statt des Winkels kann die Ebenennormale direkt vorgegeben werden: g=gx,gy,gz (z. B. aus horn_ebene_wurzel.py).
+Mit "wurzel=x,y,z" (Punkt der Trennfläche) wird die 0°-Richtung um die Querachse gekippt, bis die Ebene
+zugleich die Unterkante der Trennfläche und den tiefsten Punkt der Hornmitte berührt.
 """
 import bpy, bmesh, sys, os, math, json
 from mathutils import Vector, Matrix
@@ -39,8 +40,17 @@ for ang in (range(-60, 61, 5) if len(a) < 5 else []):
     print(f"Winkel {ang:4d}°  Standfläche {A:6.1f} mm²")
     if best is None or A > best[0]:
         best = (A, ang, g, h)
-if len(a) > 4 and a[4].startswith("g="):
-    g = Vector(tuple(map(float, a[4][2:].split(",")))).normalized(); ang = "fest"
+if len(a) > 4 and a[4].startswith("wurzel="):
+    base = Vector(tuple(map(float, a[4][7:].split(","))))
+    capv = [v.co for v in bm.verts if abs((v.co - base).dot(n)) < 0.05]
+    uq = n.cross(g0).normalized()
+    gb = lambda b: (Matrix.Rotation(math.radians(b), 3, uq) @ g0).normalized()
+    gap = lambda b: max(v.co.dot(gb(b)) for v in bm.verts) - max(c.dot(gb(b)) for c in capv)
+    lo, hi = -40.0, 0.0                                  # kleinste Kippung, bei der die Wurzelkante aufliegt
+    for _ in range(30):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if gap(m) < 1e-3 else (lo, m)
+    g = gb(lo); ang = round(lo, 2)
     h = max(v.co.dot(g) for v in bm.verts); best = (section_area(g, h - depth), ang, g, h)
 elif len(a) > 4:
     ang = int(a[4]); g = (Matrix.Rotation(math.radians(ang), 3, n) @ g0).normalized()

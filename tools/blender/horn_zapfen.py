@@ -2,25 +2,25 @@
 
 Achse = Normale n der Trennfläche (in den Kopf), in die Druckebene projiziert; eine Sechskantseite liegt unten bündig in der
 Anschnittebene (Druckfläche), oben eine waagrechte Sechskantseite (kurze Brücke), Flanken 60°.
-Größe: größte Schlüsselweite bis ZAPFEN_SW_MAX, die seitlich und oben ZAPFEN_RAND Abstand zum Rand der
-Trennfläche hält; seitlich mittig auf der Trennfläche.
-Aufruf: blender -b -P horn_zapfen.py -- <ein> <aus> <Ebene.json> <Kappenpunkt x,y,z> <Länge mm>
+Schlüsselweite fest (Vorgabe Auftraggeber), seitlich mittig auf der Trennfläche (Mitte der Breite auf halber Zapfenhöhe).
+Länge = Überstand an der Oberkante des Zapfens über die Trennfläche; Stirnfläche senkrecht zur Achse.
+Aufruf: blender -b -P horn_zapfen.py -- <ein> <aus> <Ebene.json> <Kappenpunkt x,y,z> <Länge mm> <Schlüsselweite mm>
 """
 import bpy, bmesh, sys, os, math, json
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blib
 
-ZAPFEN_SW_MAX = 16.0
 ZAPFEN_RAND = 1.6
 a = sys.argv[sys.argv.index("--") + 1:]
 src, dst, ebene = a[0], a[1], json.load(open(a[2]))
-base = Vector(tuple(map(float, a[3].split(",")))); L = float(a[4])
+base = Vector(tuple(map(float, a[3].split(",")))); L = float(a[4]); SW = float(a[5])
 n = Vector(ebene["n"]).normalized(); g = Vector(ebene["g"]).normalized(); off = ebene["off"]
 nc = n                                                  # Normale der Trennfläche
 n = (n - g * n.dot(g)).normalized()                     # Zapfenachse in der Druckebene
 u = n.cross(g).normalized(); w = -g                      # w zeigt nach oben (weg von der Druckfläche)
 bm = blib.load_bin(src)
+bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)   # deckungsgleiche Punkte stören den exakten Boolean
 # Trennfläche (Kappe): Dreiecke in der Ebene durch base mit Normale n
 cap = [f for f in bm.faces if abs((f.calc_center_median() - base).dot(nc)) < 0.05 and f.normal.dot(nc) > 0.99]
 edges = [e for f in cap for e in f.edges if sum(1 for ff in e.link_faces if ff in cap) == 1]
@@ -78,22 +78,28 @@ def ok(uc, sw):
     return True
 
 
-umid = (min(p[0] for p in P) + max(p[0] for p in P)) / 2
-best = None
-for duc in [x * 0.25 for x in range(-24, 25)]:
-    sw = ZAPFEN_SW_MAX
-    while sw > 4 and not ok(umid + duc, sw):
-        sw -= 0.25
-    if best is None or sw > best[1] + 1e-9:
-        best = (umid + duc, sw)
-uc, sw = best
+sw = SW
+hm = wb + sw / 2
+ss = []
+for i in range(len(P)):                                   # Schnitt des Umrisses auf halber Zapfenhöhe
+    (x1, y1), (x2, y2) = P[i], P[(i + 1) % len(P)]
+    if (y1 - hm) * (y2 - hm) < 0:
+        ss.append(x1 + (hm - y1) * (x2 - x1) / (y2 - y1))
+uc = (min(ss) + max(ss)) / 2
+print("Zapfen passt mit Randabstand", ZAPFEN_RAND, ":", ok(uc, sw))
 print("Zapfen: Schlüsselweite", sw, "mm, Mitte u", round(uc, 2), "Länge", L)
-# Prisma ab T0 im Horn (Trennfläche ist zur Achse geneigt) bis L in den Kopf
-T0 = 0.5 + sw * abs(math.tan(math.acos(min(1, nc.dot(n)))))
+# Prisma von der Trennfläche bis L in den Kopf
+htop = wb + sw - base.dot(w)                             # Oberkante relativ zum Kappenpunkt
+t_top = -w.dot(nc) * htop / n.dot(nc)                    # Achsabstand der Trennfläche an der Oberkante
+L = t_top + L
 H = hexagon(uc, sw)
 pz = bmesh.new()
 ring = lambda t: [pz.verts.new(base + u * p[0] + w * (p[1] - base.dot(w)) + n * t) for p in H]
-r0, r1 = ring(-T0), ring(L)
+r1 = ring(L)
+r0 = []                                                  # Rückseite parallel zur Trennfläche, 0,3 mm im Horn
+for p in H:
+    q = base + u * p[0] + w * (p[1] - base.dot(w))
+    r0.append(pz.verts.new(q + n * ((-(q - base).dot(nc) - 0.3) / n.dot(nc))))
 pz.faces.new(r0[::-1]); pz.faces.new(r1)
 for i in range(6):
     pz.faces.new([r0[i], r0[(i + 1) % 6], r1[(i + 1) % 6], r1[i]])
@@ -107,6 +113,7 @@ mod = oh.modifiers.new("vereinen", "BOOLEAN"); mod.operation = "UNION"; mod.obje
 bpy.context.view_layer.objects.active = oh
 bpy.ops.object.modifier_apply(modifier=mod.name)
 out = bmesh.new(); out.from_mesh(oh.data)
+print("nicht mannigfaltig", sum(1 for e in out.edges if not e.is_manifold))
 print("Rand", sum(1 for e in out.edges if e.is_boundary), "Volumen", round(out.calc_volume(), 1))
 blib.save_bin(out, dst)
 json.dump(dict(sw=sw, uc=uc, L=L, n=list(n), u=list(u), w=list(w), wb=wb, base=list(base)), open(dst + "_zapfen.json", "w"))
