@@ -5,6 +5,7 @@ unten bündig mit ihr sein kann. Ohne Winkelangabe wird unter allen solchen Eben
 gewählt; die Liste der Flächen wird immer ausgegeben.
 Aufruf: blender -b -P horn_anschnitt.py -- <ein> <aus> <nx,ny,nz> <Tiefe mm> [Winkel°]
 Mit Winkel wird die Ebene fest gewählt (0° = Druckfläche senkrecht nach unten wie im montierten Kopf).
+Mit "ebene=<json>" wird eine fertige Ebene (g, off) verwendet (Tiefe wird dann ignoriert).
 Mit "wurzel=x,y,z" (Punkt der Trennfläche) wird die 0°-Richtung um die Querachse gekippt, bis die Ebene
 zugleich die Unterkante der Trennfläche und den tiefsten Punkt der Hornmitte berührt.
 """
@@ -55,6 +56,9 @@ if len(a) > 4 and a[4].startswith("wurzel="):
     # Ebene liegt 'depth' über dem tiefsten Wurzelpunkt (bei extra=0 identisch mit dem tiefsten Punkt überhaupt)
     h = max(c.dot(g) for c in capv); best = (section_area(g, h - depth), ang, g, h)
     print("Anschnitttiefe max", round(max(v.co.dot(g) for v in bm.verts) - h + depth, 2), "mm")
+elif len(a) > 4 and a[4].startswith("ebene="):              # fertige Ebene (z. B. aus horn_ebene_aus_bild.py)
+    e0 = json.load(open(a[4][6:])); g = Vector(e0["g"]).normalized(); ang = "Vorgabe"
+    h = e0["off"] + depth; best = (section_area(g, e0["off"]), ang, g, h)
 elif len(a) > 4:
     ang = int(a[4]); g = (Matrix.Rotation(math.radians(ang), 3, n) @ g0).normalized()
     h = max(v.co.dot(g) for v in bm.verts); best = (section_area(g, h - depth), ang, g, h)

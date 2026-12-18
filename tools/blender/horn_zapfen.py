@@ -21,6 +21,7 @@ n = (n - g * n.dot(g)).normalized()                     # Zapfenachse in der Dru
 u = n.cross(g).normalized(); w = -g                      # w zeigt nach oben (weg von der Druckfläche)
 bm = blib.load_bin(src)
 bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)   # deckungsgleiche Punkte stören den exakten Boolean
+bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges[:]); bmesh.ops.triangulate(bm, faces=bm.faces[:])   # entartete Dreiecke ebenso
 # Trennfläche (Kappe): Dreiecke in der Ebene durch base mit Normale n
 cap = [f for f in bm.faces if abs((f.calc_center_median() - base).dot(nc)) < 0.05 and f.normal.dot(nc) > 0.99]
 edges = [e for f in cap for e in f.edges if sum(1 for ff in e.link_faces if ff in cap) == 1]
@@ -109,10 +110,12 @@ def obj(b, name):
     me = bpy.data.meshes.new(name); b.to_mesh(me); o = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o); return o
 oh, op = obj(bm, "horn"), obj(pz, "zapfen")
-mod = oh.modifiers.new("vereinen", "BOOLEAN"); mod.operation = "UNION"; mod.object = op; mod.solver = "EXACT"
+mod = oh.modifiers.new("vereinen", "BOOLEAN"); mod.operation = "UNION"; mod.object = op; mod.solver = "EXACT"; mod.use_self = os.environ.get("ZAPFEN_SELF") == "1"
 bpy.context.view_layer.objects.active = oh
 bpy.ops.object.modifier_apply(modifier=mod.name)
 out = bmesh.new(); out.from_mesh(oh.data)
+bmesh.ops.remove_doubles(out, verts=out.verts[:], dist=1e-5)       # Nullkanten aus dem Boolean entfernen
+bmesh.ops.dissolve_degenerate(out, dist=1e-5, edges=out.edges[:]); bmesh.ops.triangulate(out, faces=out.faces[:])
 print("nicht mannigfaltig", sum(1 for e in out.edges if not e.is_manifold))
 print("Rand", sum(1 for e in out.edges if e.is_boundary), "Volumen", round(out.calc_volume(), 1))
 blib.save_bin(out, dst)
