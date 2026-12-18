@@ -219,8 +219,8 @@
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 50.8,
-  "volumen_cm3": 23.9,
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 24.0,
   "beschreibung": "Ring 5 linkse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt"
  },
  {
@@ -235,56 +235,56 @@
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 50.8,
-  "volumen_cm3": 23.8,
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 23.9,
   "beschreibung": "Ring 5 rechtse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt"
  },
  {
   "teil": "deckplatte",
   "farbe": "Holzbraun",
-  "ok": false,
+  "ok": true,
   "koerper": 1,
   "druckmass_mm": [
    180.8,
    82.0,
    28.5
   ],
-  "ueberhang_mm2": 412.0,
-  "groesste_stelle_mm2": 302.3,
+  "ueberhang_mm2": 0.1,
+  "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 84.6,
+  "volumen_cm3": 84.8,
   "beschreibung": "Deckplatte, halb in den Ringen versenkt; Lasche an den Kopf, Schwalbenschwanz hinten"
  },
  {
   "teil": "bodenplatte",
   "farbe": "Holzbraun",
-  "ok": false,
+  "ok": true,
   "koerper": 1,
   "druckmass_mm": [
    180.8,
    138.0,
    51.0
   ],
-  "ueberhang_mm2": 268.1,
-  "groesste_stelle_mm2": 268.1,
+  "ueberhang_mm2": 0.1,
+  "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 164.8,
+  "volumen_cm3": 164.9,
   "beschreibung": "Bodenplatte, halb in den Ringen versenkt, mit 4 Hüften für die Beine, Lasche an den Kopf, Schwalbenschwanz hinten"
  },
  {
   "teil": "hinterteil",
   "farbe": "Holzbraun",
-  "ok": false,
+  "ok": true,
   "koerper": 1,
   "druckmass_mm": [
    104.0,
    116.0,
    10.5
   ],
-  "ueberhang_mm2": 154.7,
-  "groesste_stelle_mm2": 76.9,
+  "ueberhang_mm2": 0.0,
+  "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.0,
-  "volumen_cm3": 89.6,
+  "volumen_cm3": 89.7,
   "beschreibung": "Hinterteil, auf die Schwalbenschwänze gesteckt (Wolle einlegen)"
  },
  {

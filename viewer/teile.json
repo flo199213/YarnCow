@@ -1,5 +1,5 @@
 {
- "stand": "18.12.2026 21:14",
+ "stand": "18.12.2026 21:23",
  "teile": [
   {
    "name": "auge_links",
@@ -207,9 +207,9 @@
     79.3,
     19.0
    ],
-   "volumen_cm3": 23.9,
+   "volumen_cm3": 24.0,
    "eltern": null,
-   "dreiecke": 53736
+   "dreiecke": 53726
   },
   {
    "name": "ring_5_rechts",
@@ -222,9 +222,9 @@
     79.3,
     19.0
    ],
-   "volumen_cm3": 23.8,
+   "volumen_cm3": 23.9,
    "eltern": null,
-   "dreiecke": 53524
+   "dreiecke": 53518
   },
   {
    "name": "deckplatte",
@@ -237,9 +237,9 @@
     82.0,
     28.5
    ],
-   "volumen_cm3": 84.6,
+   "volumen_cm3": 84.8,
    "eltern": null,
-   "dreiecke": 13234
+   "dreiecke": 13156
   },
   {
    "name": "bodenplatte",
@@ -252,9 +252,9 @@
     138.0,
     51.0
    ],
-   "volumen_cm3": 164.8,
+   "volumen_cm3": 164.9,
    "eltern": null,
-   "dreiecke": 25584
+   "dreiecke": 25514
   },
   {
    "name": "hinterteil",
@@ -267,9 +267,9 @@
     116.0,
     10.5
    ],
-   "volumen_cm3": 89.6,
+   "volumen_cm3": 89.7,
    "eltern": null,
-   "dreiecke": 1376
+   "dreiecke": 1374
   },
   {
    "name": "bein_1",

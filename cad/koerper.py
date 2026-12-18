@@ -69,7 +69,7 @@ X_BEND_O = X_REAR_F + BEND_DROP             # Knick außen
 X_BEND_I = X_BEND_O + PLATE_T * (math.sqrt(2) - 1)   # Knick innen
 C_OUT = TOP_Z1 - X_BEND_O                   # Deckplatte außen: z = x + C_OUT
 C_IN = TOP_Z0 - X_BEND_I                    # Deckplatte innen:  z = x + C_IN
-BEND_R_OUT, BEND_R_IN = 10.0, 2.0           # Rundung am Knick außen / innen
+BEND_R_IN = 2.0                             # Rundung am Knick innen (außen = Druckbettseite: scharfer 45°-Knick)
 REAR_Z1 = X_REAR_F + C_OUT                  # Hinterteil oben (Vorderkante) = Ende der Plattenschräge
 REAR_Z0 = 2 * ZC - REAR_Z1                  # Hinterteil unten (gespiegelt)
 DT_WALL = 2.5                               # Decke über der oberen Zunge (senkrecht gemessen)
@@ -223,8 +223,12 @@ def _lug_boxes(i, s, off=0.0):
         return _tilt(b, i, s)
     def back(b):
         return b.rotate(V(c, s * TILT_U, 0), V(c, s * TILT_U, 1), -half_beta(i, s))
-    big_t = asm(_box(xb - LUG_L, xb + 0.5, y0, y1, TOP_Z0 - 25, TOP_Z0))
-    big_b = asm(_box(xb - LUG_L, xb + 0.5, y0, y1, BOT_Z1, BOT_Z1 + 25))
+    # Stirnseite unter dem Ring 45° geneigt (x + z <= ...): im Druck keine Brücke
+    ze = xb + 0.5 + C_IN - LAP_Z
+    end = _prism_xy([(-400, -400), (xb + 30, -400), (xb + 30, 400), (-400, 400)], 0, 300)
+    end = end.cut(_slab_sum(xb + 0.5 + ze))
+    big_t = asm(_box(xb - LUG_L, xb + 20, y0, y1, TOP_Z0 - 25, TOP_Z0)).intersect(asm(end))
+    big_b = asm(_box(xb - LUG_L, xb + 20, y0, y1, BOT_Z1, BOT_Z1 + 25)).intersect(_mirror(asm(end)))
     out = [back(asm(boxes[0]).intersect(_mirror(top_free))), back(big_b.intersect(_mirror(top_slab))),
            back(asm(boxes[2]).intersect(top_free)), back(big_t.intersect(top_slab))]
     return out
@@ -390,6 +394,13 @@ def _slab(c_lo, c_hi, x0, x1, hw=300.0):
     return cq.Solid.extrudeLinear(cq.Face.makeFromWires(w), V(0, 2 * hw, 0))
 
 
+def _slab_sum(c):
+    """Bereich z + x >= c."""
+    pts = [(-400, c + 400), (400, c - 400), (400, 1000), (-400, 1000)]
+    w = cq.Wire.makePolygon([V(x, -300, z) for x, z in pts], close=True)
+    return cq.Solid.extrudeLinear(cq.Face.makeFromWires(w), V(0, 600, 0))
+
+
 def plate_hw(x):
     """halbe Plattenbreite (Draufsicht): Plattenbreite, in der Mitte als flacher Bogen breiter."""
     x = np.asarray(x, float)
@@ -434,14 +445,13 @@ def _top_profile_solid():
     """Seitenansicht der Deckplatte (x, z): waagrecht, hinten 45° nach unten bis zum Hinterteil, als Prisma in y."""
     xe = X_PLATE_END
     s2 = 1 / math.sqrt(2)
-    a1, am, a2 = _fillet_pts((X_BEND_O, TOP_Z1), (-1, 0), (-s2, -s2), BEND_R_OUT)
     b1, bm, b2 = _fillet_pts((X_BEND_I, TOP_Z0), (s2, s2), (1, 0), BEND_R_IN)
     P = lambda q: V(q[0], -120, q[1])
-    pts = [(0.0, TOP_Z1), a1, am, a2, (xe, xe + C_OUT), (xe, xe + C_IN), b1, bm, b2, (0.0, TOP_Z0)]
-    e = [cq.Edge.makeLine(P(pts[0]), P(pts[1])), cq.Edge.makeThreePointArc(P(pts[1]), P(pts[2]), P(pts[3])),
-         cq.Edge.makeLine(P(pts[3]), P(pts[4])), cq.Edge.makeLine(P(pts[4]), P(pts[5])),
-         cq.Edge.makeLine(P(pts[5]), P(pts[6])), cq.Edge.makeThreePointArc(P(pts[6]), P(pts[7]), P(pts[8])),
-         cq.Edge.makeLine(P(pts[8]), P(pts[9])), cq.Edge.makeLine(P(pts[9]), P(pts[0]))]
+    pts = [(0.0, TOP_Z1), (X_BEND_O, TOP_Z1), (xe, xe + C_OUT), (xe, xe + C_IN), b1, bm, b2, (0.0, TOP_Z0)]
+    e = [cq.Edge.makeLine(P(pts[0]), P(pts[1])), cq.Edge.makeLine(P(pts[1]), P(pts[2])),
+         cq.Edge.makeLine(P(pts[2]), P(pts[3])), cq.Edge.makeLine(P(pts[3]), P(pts[4])),
+         cq.Edge.makeThreePointArc(P(pts[4]), P(pts[5]), P(pts[6])),
+         cq.Edge.makeLine(P(pts[6]), P(pts[7])), cq.Edge.makeLine(P(pts[7]), P(pts[0]))]
     return cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.assembleEdges(e)), V(0, 240, 0))
 
 
@@ -473,7 +483,7 @@ def _plate_body(top, ch):
     outer = lambda n, c: sg * n.z > 0.3
     side = lambda n, c: abs(n.z) < 0.1 and abs(n.x) < 0.99
     try:
-        p = p.chamfer(ch, None, _edges_between(p, outer, side))
+        p = p.chamfer(ch * 0.8, ch, _edges_between(p, outer, side))
     except Exception as ex:
         print("   Fase Plattenrand nicht möglich:", ex)
     return p
@@ -689,7 +699,7 @@ def hinterteil():
     bk = lambda n, c: n.x < -0.99
     sd = lambda n, c: abs(n.x) < 0.05
     sl = lambda n, c: abs(abs(n.z) - 0.707) < 0.05 and n.x < -0.6
-    for pa, pb, d in ((bk, lambda n, c: True, 1.2), (fr, sd, 0.8), (sl, sd, 0.8)):
+    for pa, pb, d in ((bk, sd, 1.2), (fr, sd, 0.8), (sl, sd, 0.8)):
         try:
             r = r.chamfer(d, None, _edges_between(r, pa, pb))
         except Exception as ex:
