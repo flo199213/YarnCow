@@ -119,4 +119,4 @@ bmesh.ops.dissolve_degenerate(out, dist=1e-5, edges=out.edges[:]); bmesh.ops.tri
 print("nicht mannigfaltig", sum(1 for e in out.edges if not e.is_manifold))
 print("Rand", sum(1 for e in out.edges if e.is_boundary), "Volumen", round(out.calc_volume(), 1))
 blib.save_bin(out, dst)
-json.dump(dict(sw=sw, uc=uc, L=L, n=list(n), u=list(u), w=list(w), wb=wb, base=list(base)), open(dst + "_zapfen.json", "w"))
+json.dump(dict(sw=sw, uc=uc, L=L, n=list(n), nc=list(nc), u=list(u), w=list(w), wb=wb, base=list(base)), open(dst + "_zapfen.json", "w"))
