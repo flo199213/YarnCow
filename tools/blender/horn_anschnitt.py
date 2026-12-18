@@ -5,6 +5,7 @@ unten bündig mit ihr sein kann. Ohne Winkelangabe wird unter allen solchen Eben
 gewählt; die Liste der Flächen wird immer ausgegeben.
 Aufruf: blender -b -P horn_anschnitt.py -- <ein> <aus> <nx,ny,nz> <Tiefe mm> [Winkel°]
 Mit Winkel wird die Ebene fest gewählt (0° = Druckfläche senkrecht nach unten wie im montierten Kopf).
+Statt des Winkels kann die Ebenennormale direkt vorgegeben werden: g=gx,gy,gz (z. B. aus horn_ebene_wurzel.py).
 """
 import bpy, bmesh, sys, os, math, json
 from mathutils import Vector, Matrix
@@ -31,14 +32,17 @@ def section_area(g, off):
 
 
 best = None
-for ang in range(-60, 61, 5):
+for ang in (range(-60, 61, 5) if len(a) < 5 else []):
     g = (Matrix.Rotation(math.radians(ang), 3, n) @ g0).normalized()
     h = max(v.co.dot(g) for v in bm.verts)
     A = section_area(g, h - depth)
     print(f"Winkel {ang:4d}°  Standfläche {A:6.1f} mm²")
     if best is None or A > best[0]:
         best = (A, ang, g, h)
-if len(a) > 4:
+if len(a) > 4 and a[4].startswith("g="):
+    g = Vector(tuple(map(float, a[4][2:].split(",")))).normalized(); ang = "fest"
+    h = max(v.co.dot(g) for v in bm.verts); best = (section_area(g, h - depth), ang, g, h)
+elif len(a) > 4:
     ang = int(a[4]); g = (Matrix.Rotation(math.radians(ang), 3, n) @ g0).normalized()
     h = max(v.co.dot(g) for v in bm.verts); best = (section_area(g, h - depth), ang, g, h)
 A, ang, g, h = best
