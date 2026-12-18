@@ -1,6 +1,7 @@
 """Horn entlang der Übergangskante Kopf/Horn vom Kopf trennen (Blender, bmesh).
 
-Aufruf:  blender -b -P tools/blender/horn_trennen.py -- <Winkel°> <x,y,z Startpunkt auf dem Horn> <Ausgabe> <Ebenenversatz>
+Aufruf:  blender -b -P tools/blender/horn_trennen.py -- <Winkel°> <x,y,z Startpunkt auf dem Horn> <Ausgabe> <Ebenenversatz> [rechts|links]
+         rechts = horn_rechts (y < 0, Standard), links = horn_links (y > 0)
 Eingabe: <Arbeitsordner>/h0_v.bin, h0_f.bin  (Kopf aus der Vorlage vor dem Zerlegen, float64/int32)
 
 Ablauf:
@@ -15,7 +16,7 @@ import bpy, bmesh, sys, math, array, json, os
 from mathutils import Vector, Matrix
 D=os.environ.get("YARNCOW_BLENDER_DIR", "/tmp/yarncow_build/blender/")
 args=sys.argv[sys.argv.index("--")+1:]
-thr=float(args[0]); seed=Vector(tuple(map(float,args[1].split(",")))); out=args[2]
+thr=float(args[0]); sg=-1 if (args[4] if len(args)>4 else 'rechts')=='rechts' else 1; seed=Vector(tuple(map(float,args[1].split(",")))); out=args[2]
 va=array.array("d"); va.frombytes(open(D+"h0_v.bin","rb").read())
 fa=array.array("i"); fa.frombytes(open(D+"h0_f.bin","rb").read())
 V=[tuple(va[i:i+3]) for i in range(0,len(va),3)]; F=[tuple(fa[i:i+3]) for i in range(0,len(fa),3)]
@@ -24,7 +25,7 @@ for v in V: bm.verts.new(v)
 bm.verts.ensure_lookup_table()
 for f in F: bm.faces.new([bm.verts[i] for i in f])
 bm.faces.ensure_lookup_table(); bm.normal_update()
-box=lambda c: c.x<50 and c.y<-28 and c.z>125
+box=lambda c: c.x<50 and sg*c.y>28 and c.z>125
 best=min((f for f in bm.faces if (f.calc_center_median()-seed).length<3), key=lambda f:(f.calc_center_median()-seed).length)
 reg={best}; st=[best]
 while st:
@@ -47,7 +48,7 @@ for e0 in bnd:
         if not nx: break
         used.add(nx[0]); cur=nx[0].other_vert(cur)
     loops.append(loop)
-loops.sort(key=lambda L: -max(v.co.y for v in L))   # Wurzelschleife = am weitesten innen (größtes y)
+loops.sort(key=lambda L: -max(-sg*v.co.y for v in L))   # Wurzelschleife = am weitesten innen (zur Kopfmitte)
 root=loops[0]; print("Schleifen",[len(L) for L in loops])
 # kleine Schleifen (Ohransatz, Löcher): Dreiecksfüllung
 for L in loops[1:]:
@@ -63,8 +64,8 @@ for q in P:
 # kleinster Eigenvektor: inverse Iteration
 Ci=(C+Matrix.Identity(3)*1e-6).inverted(); n=Vector((0,1,0))
 for _ in range(50): n=(Ci@n).normalized()
-# n zeigt vom Horn weg in den Kopf: Horn liegt bei kleinerem y (rechts) -> n.y > 0
-if n.y<0: n=-n
+# n zeigt vom Horn weg in den Kopf (zur Mitte y=0)
+if sg*n.y>0: n=-n
 dev=[(q-c).dot(n) for q in P]; dmax=max(dev); print("Normale",n,"Abweichung",min(dev),dmax)
 base=c+n*(dmax+float(args[3]))
 new=[]
