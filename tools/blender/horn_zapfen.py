@@ -87,6 +87,8 @@ for i in range(len(P)):                                   # Schnitt des Umrisses
     if (y1 - hm) * (y2 - hm) < 0:
         ss.append(x1 + (hm - y1) * (x2 - x1) / (y2 - y1))
 uc = (min(ss) + max(ss)) / 2
+if os.environ.get("ZAPFEN_UC"):                          # feste Seitenlage (z. B. Trennfläche nur verschoben)
+    uc = float(os.environ["ZAPFEN_UC"])
 print("Zapfen passt mit Randabstand", ZAPFEN_RAND, ":", ok(uc, sw))
 print("Zapfen: Schlüsselweite", sw, "mm, Mitte u", round(uc, 2), "Länge", L)
 # Prisma von der Trennfläche bis L in den Kopf

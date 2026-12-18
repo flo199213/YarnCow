@@ -3,16 +3,18 @@
 ![Keil am Horn](horn_rechts_keil.png)
 
 Vorgabe: Die glatte Fläche oben hinten an der Wurzel von Horn rechts (zwischen Zackennaht, Unterkante des Fellwulstes
-und Falte, Skizze des Auftraggebers) gehört zum Horn. Trennfläche, Zapfen und Tasche um den nötigen Betrag nach innen.
+und Falte, Skizze des Auftraggebers) gehört zum Horn. Trennfläche, Zapfen und Tasche um den nötigen Betrag nach innen. Rand sauber entlang der klaren Kanten.
 
-Umsetzung in Blender:
-- `tools/blender/horn_keil.py`: Keil aus der Vorlage (Wachstum über Kanten ≤ 4°, an der Faltenlinie aus der Skizze
-  begrenzt, 57 mm²) zum Horn; Wände und ebene Kappe in gleicher Richtung n um **3,7 mm** nach innen
-  (3,6 mm reichen nicht: der Keil steht 3,67 mm über die alte Trennfläche). Parameter: `cad/assets/blender/horn_rechts_keil.json`.
-- Anschnitt unten: unveränderte Ebene. Zapfen SW 16, 15 mm, gleiche Form, Kappenpunkt um 3,7 mm entlang n versetzt
-  (passt jetzt mit 1,6 mm Randabstand).
-- Kopf: `kopf_horn_tauschen.py` (Horn rechts neu), `kopf_ohr_ergaenzen.py` (Ohrfläche; für Horn rechts nur ein Band von 3 mm
-  um die neuen Flächen, `ZONE_BAND_FUER=hornT`), `kopf_taschen.py` (Tasche 16,36 mm tief, Restwand ≥ 2,32 mm).
+Umsetzung in Blender (überarbeitet: Kante sauber an Falte und Wulst statt an der Zackennaht):
+- `tools/blender/horn_keil.py`: Hornfläche wächst über die Zacken der alten Naht hinweg (Kanten ≤ 20°) bis zu den klaren
+  Kanten: Unterkante des Fellwulstes und Faltenlinie (Ebene aus der Skizze, Streifen 1,5 mm davor / 1 mm dahinter bis zur
+  Faltenkante, Knick ≤ 45°); eingeschlossene Kopfinseln gehören zum Horn. 68 mm² neu am Horn.
+  Wände und ebene Kappe in gleicher Richtung n um **5,6 mm** nach innen (die saubere Kante reicht in der Spitze unter
+  dem Wulst 5,55 mm über die alte Trennfläche). Parameter: `cad/assets/blender/horn_rechts_keil.json`.
+- Anschnitt unten: unveränderte Ebene. Zapfen SW 16, 15 mm, gleiche Form und gleiche Seitenlage (`ZAPFEN_UC`), um 5,6 mm
+  entlang n versetzt (passt mit 1,6 mm Randabstand).
+- Kopf: `kopf_horn_tauschen.py`, `kopf_ohr_ergaenzen.py` (für Horn rechts nur Band 3 mm um die neuen Flächen,
+  `ZONE_BAND_FUER=hornT`), `kopf_taschen.py` (Tasche 16,44 mm tief, Restwand ≥ 2,25 mm).
 - Prüfung: Kopf Rand 1 / nicht mannigfaltig 4 wie vorher; Horn rechts geschlossen. Kopfseite Horn links unverändert
   (0 abweichende Dreiecke). Keine neuen Überschneidungen Horn/Kopf. Horn links nicht geändert.
 
