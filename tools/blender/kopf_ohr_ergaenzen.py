@@ -29,7 +29,7 @@ def kd_of(verts):
 R = blib.load_bin(a[3]); R.verts.ensure_lookup_table(); R.verts.index_update()
 V0 = [v.co.copy() for v in R.verts]; kv = kd_of(R.verts)
 Vkeys = {tuple(sorted(v.index for v in f.verts)): f for f in R.faces}
-vol0 = R.calc_volume(); kugeln = []; alle_add = []; alle_del = []
+vol0 = R.calc_volume(); kugeln = []; alle_add = []; alle_del = []; neu_je_horn = []
 for i in range(4, len(a), 2):
     H = blib.load_bin(a[i]); e = json.load(open(a[i + 1])); g = Vector(e["g"]).normalized(); lvl = e["off"] + tol
     bmesh.ops.remove_doubles(H, verts=H.verts[:], dist=1e-5)
@@ -68,7 +68,7 @@ for i in range(4, len(a), 2):
     kugeln[-1] = (mz, rad)                             # Kugel umfasst alle neuen Flächen
     print(os.path.basename(a[i]), "Hornflächen", len(rf), "-> neu", len(add), "(Oberseite", len(fill), ")",
           "Kugel", tuple(round(c, 1) for c in mz), round(kugeln[-1][1], 1))
-    alle_del += rf; alle_add += add
+    alle_del += rf; alle_add += add; neu_je_horn.append(add)
 bmesh.ops.delete(R, geom=list(set(alle_del)), context="FACES")
 Rv = [v for v in R.verts if v.link_faces]; rk = kd_of(Rv); neu = []
 def rvert(co):
@@ -97,7 +97,18 @@ if os.environ.get("NUR_R"):
 
 
 def drin(co):
-    return any((co - mz).length < r for mz, r in kugeln)
+    for (mz, r), bk in zip(kugeln, band_kd):
+        if (co - mz).length < r and (bk is None or bk.find(co)[2] < BAND):
+            return True
+    return False
+
+
+# Zone je Horn: ganze Kugel, oder (ZONE_BAND_FUER=<Horndateien>) nur ein Band um die neuen Flächen,
+# damit die Kugel keine fremden, früheren Kopfänderungen erfasst
+BAND = float(os.environ.get("ZONE_BAND", "3"))
+band_fuer = [x for x in os.environ.get("ZONE_BAND_FUER", "").split(",") if x]
+band_kd = [kd_of([type("P", (), {"co": c})() for poly in neu_je_horn[k] for c in poly])
+           if os.path.basename(a[4 + 2 * k]) in band_fuer else None for k in range(len(kugeln))]
 
 
 bpy.ops.wm.stl_import(filepath=a[0]); ko = bpy.context.selected_objects[0]

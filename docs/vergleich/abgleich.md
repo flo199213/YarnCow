@@ -1,3 +1,21 @@
+# Änderung (18.12.2026) – Horn rechts: Keil oben hinten an der Wurzel gehört zum Horn
+
+![Keil am Horn](horn_rechts_keil.png)
+
+Vorgabe: Die glatte Fläche oben hinten an der Wurzel von Horn rechts (zwischen Zackennaht, Unterkante des Fellwulstes
+und Falte, Skizze des Auftraggebers) gehört zum Horn. Trennfläche, Zapfen und Tasche um den nötigen Betrag nach innen.
+
+Umsetzung in Blender:
+- `tools/blender/horn_keil.py`: Keil aus der Vorlage (Wachstum über Kanten ≤ 4°, an der Faltenlinie aus der Skizze
+  begrenzt, 57 mm²) zum Horn; Wände und ebene Kappe in gleicher Richtung n um **3,7 mm** nach innen
+  (3,6 mm reichen nicht: der Keil steht 3,67 mm über die alte Trennfläche). Parameter: `cad/assets/blender/horn_rechts_keil.json`.
+- Anschnitt unten: unveränderte Ebene. Zapfen SW 16, 15 mm, gleiche Form, Kappenpunkt um 3,7 mm entlang n versetzt
+  (passt jetzt mit 1,6 mm Randabstand).
+- Kopf: `kopf_horn_tauschen.py` (Horn rechts neu), `kopf_ohr_ergaenzen.py` (Ohrfläche; für Horn rechts nur ein Band von 3 mm
+  um die neuen Flächen, `ZONE_BAND_FUER=hornT`), `kopf_taschen.py` (Tasche 16,36 mm tief, Restwand ≥ 2,32 mm).
+- Prüfung: Kopf Rand 1 / nicht mannigfaltig 4 wie vorher; Horn rechts geschlossen. Kopfseite Horn links unverändert
+  (0 abweichende Dreiecke). Keine neuen Überschneidungen Horn/Kopf. Horn links nicht geändert.
+
 # Änderung 8 (17.12.2026) – Horn links (von vorne) entlang der Übergangskante getrennt – Zwischenstand
 
 ![Trennung](horn_trennung_links_vorne.png)
