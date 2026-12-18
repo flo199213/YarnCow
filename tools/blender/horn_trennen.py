@@ -66,6 +66,26 @@ Ci=(C+Matrix.Identity(3)*1e-6).inverted(); n=Vector((0,1,0))
 for _ in range(50): n=(Ci@n).normalized()
 # n zeigt vom Horn weg in den Kopf (zur Mitte y=0)
 if sg*n.y>0: n=-n
+def crossings(d):
+    # Anzahl Selbstschnitte der entlang d projizierten Wurzelkante (Kappe muss ein einfaches Vieleck sein)
+    e1=d.orthogonal().normalized(); e2=d.cross(e1); Q=[(q.dot(e1),q.dot(e2)) for q in P]; k=len(Q); cnt=0
+    def cr(a,b,c_): return (b[0]-a[0])*(c_[1]-a[1])-(b[1]-a[1])*(c_[0]-a[0])
+    for i in range(k):
+        a,b=Q[i],Q[(i+1)%k]
+        for j in range(i+2,k):
+            if i==0 and j==k-1: continue
+            c_,d_=Q[j],Q[(j+1)%k]
+            if cr(a,b,c_)*cr(a,b,d_)<0 and cr(c_,d_,a)*cr(c_,d_,b)<0: cnt+=1
+    return cnt
+if os.environ.get("HORN_EINFACHE_KAPPE")=="1" and crossings(n)>0:
+    # kleinste Abweichung von n, bei der die Kappe ein einfaches Vieleck ist (innenliegend, Außenform unberührt)
+    t1=n.orthogonal().normalized(); t2=n.cross(t1); best=None
+    for ang in range(1,31):
+        for k_ in range(24):
+            ph=math.radians(15*k_); d=(n*math.cos(math.radians(ang))+(t1*math.cos(ph)+t2*math.sin(ph))*math.sin(math.radians(ang))).normalized()
+            if crossings(d)==0: best=d; break
+        if best: break
+    print("Kappe: Selbstschnitte", crossings(n), "-> Wandrichtung um", ang, "° geneigt"); n=best
 dev=[(q-c).dot(n) for q in P]; dmax=max(dev); print("Normale",n,"Abweichung",min(dev),dmax)
 base=c+n*(dmax+float(args[3]))
 new=[]
