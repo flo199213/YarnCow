@@ -41,7 +41,8 @@ for ang in (range(-60, 61, 5) if len(a) < 5 else []):
     if best is None or A > best[0]:
         best = (A, ang, g, h)
 if len(a) > 4 and a[4].startswith("wurzel="):
-    base = Vector(tuple(map(float, a[4][7:].split(","))))
+    spec = a[4][7:].split(";"); base = Vector(tuple(map(float, spec[0].split(","))))
+    extra = float(spec[1]) if len(spec) > 1 else 0.0        # zusätzliche Kippung (°), Drehpunkt Wurzelunterkante
     capv = [v.co for v in bm.verts if abs((v.co - base).dot(n)) < 0.05]
     uq = n.cross(g0).normalized()
     gb = lambda b: (Matrix.Rotation(math.radians(b), 3, uq) @ g0).normalized()
@@ -50,8 +51,10 @@ if len(a) > 4 and a[4].startswith("wurzel="):
     for _ in range(30):
         m = (lo + hi) / 2
         lo, hi = (m, hi) if gap(m) < 1e-3 else (lo, m)
-    g = gb(lo); ang = round(lo, 2)
-    h = max(v.co.dot(g) for v in bm.verts); best = (section_area(g, h - depth), ang, g, h)
+    g = gb(lo + extra); ang = round(lo + extra, 2)
+    # Ebene liegt 'depth' über dem tiefsten Wurzelpunkt (bei extra=0 identisch mit dem tiefsten Punkt überhaupt)
+    h = max(c.dot(g) for c in capv); best = (section_area(g, h - depth), ang, g, h)
+    print("Anschnitttiefe max", round(max(v.co.dot(g) for v in bm.verts) - h + depth, 2), "mm")
 elif len(a) > 4:
     ang = int(a[4]); g = (Matrix.Rotation(math.radians(ang), 3, n) @ g0).normalized()
     h = max(v.co.dot(g) for v in bm.verts); best = (section_area(g, h - depth), ang, g, h)
