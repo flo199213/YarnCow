@@ -1,0 +1,112 @@
+"""Schritt 2: Sechskantzapfen an die innere Trennfläche des Horns.
+
+Achse = Normale n der Trennfläche (in den Kopf), in die Druckebene projiziert; eine Sechskantseite liegt unten bündig in der
+Anschnittebene (Druckfläche), oben eine waagrechte Sechskantseite (kurze Brücke), Flanken 60°.
+Größe: größte Schlüsselweite bis ZAPFEN_SW_MAX, die seitlich und oben ZAPFEN_RAND Abstand zum Rand der
+Trennfläche hält; seitlich mittig auf der Trennfläche.
+Aufruf: blender -b -P horn_zapfen.py -- <ein> <aus> <Ebene.json> <Kappenpunkt x,y,z> <Länge mm>
+"""
+import bpy, bmesh, sys, os, math, json
+from mathutils import Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blib
+
+ZAPFEN_SW_MAX = 16.0
+ZAPFEN_RAND = 1.6
+a = sys.argv[sys.argv.index("--") + 1:]
+src, dst, ebene = a[0], a[1], json.load(open(a[2]))
+base = Vector(tuple(map(float, a[3].split(",")))); L = float(a[4])
+n = Vector(ebene["n"]).normalized(); g = Vector(ebene["g"]).normalized(); off = ebene["off"]
+nc = n                                                  # Normale der Trennfläche
+n = (n - g * n.dot(g)).normalized()                     # Zapfenachse in der Druckebene
+u = n.cross(g).normalized(); w = -g                      # w zeigt nach oben (weg von der Druckfläche)
+bm = blib.load_bin(src)
+# Trennfläche (Kappe): Dreiecke in der Ebene durch base mit Normale n
+cap = [f for f in bm.faces if abs((f.calc_center_median() - base).dot(nc)) < 0.05 and f.normal.dot(nc) > 0.99]
+edges = [e for f in cap for e in f.edges if sum(1 for ff in e.link_faces if ff in cap) == 1]
+loop = max(blib.loops_from_edges(edges), key=len)
+P = [((v.co - base).dot(u), (v.co).dot(w)) for v in loop]
+wb = -off                                                # Höhe der Druckebene in w
+print("Trennfläche", len(cap), "Dreiecke, Fläche", round(sum(f.calc_area() for f in cap), 1),
+      "u", round(min(p[0] for p in P), 1), round(max(p[0] for p in P), 1),
+      "w über Druckebene", round(min(p[1] for p in P) - wb, 2), round(max(p[1] for p in P) - wb, 2))
+
+
+def inside(q):
+    c = False
+    for i in range(len(P)):
+        (x1, y1), (x2, y2) = P[i], P[(i + 1) % len(P)]
+        if (y1 > q[1]) != (y2 > q[1]) and q[0] < x1 + (q[1] - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
+
+
+def dist(q):
+    best = 1e9
+    for i in range(len(P)):
+        (x1, y1), (x2, y2) = P[i], P[(i + 1) % len(P)]
+        if y1 - wb < 0.1 and y2 - wb < 0.1:            # Kante in der Druckfläche ist kein Rand für den Zapfen
+            continue
+        dx, dy = x2 - x1, y2 - y1; l2 = dx * dx + dy * dy or 1e-12
+        t = max(0, min(1, ((q[0] - x1) * dx + (q[1] - y1) * dy) / l2))
+        best = min(best, math.hypot(q[0] - x1 - t * dx, q[1] - y1 - t * dy))
+    return best
+
+
+def hexagon(uc, sw):
+    R = sw / math.sqrt(3)
+    return [(uc - R / 2, wb), (uc + R / 2, wb), (uc + R, wb + sw / 2), (uc + R / 2, wb + sw),
+            (uc - R / 2, wb + sw), (uc - R, wb + sw / 2)]
+
+
+def ok(uc, sw):
+    H = hexagon(uc, sw)
+    for k in range(11):                                  # untere Seite: in der Druckfläche, innerhalb der Kante
+        q = (H[0][0] + (H[1][0] - H[0][0]) * k / 10, wb + 0.05)
+        if not inside(q):
+            return False
+    for i in range(1, 6):                                # übrige Seiten mit Randabstand
+        p1, p2 = H[i], H[(i + 1) % 6]
+        for k in range(11):
+            q = (p1[0] + (p2[0] - p1[0]) * k / 10, p1[1] + (p2[1] - p1[1]) * k / 10)
+            if q[1] - wb < 0.3:
+                if not inside((q[0], wb + 0.05)):
+                    return False
+                continue
+            if not inside(q) or dist(q) < ZAPFEN_RAND:
+                return False
+    return True
+
+
+umid = (min(p[0] for p in P) + max(p[0] for p in P)) / 2
+best = None
+for duc in [x * 0.25 for x in range(-24, 25)]:
+    sw = ZAPFEN_SW_MAX
+    while sw > 4 and not ok(umid + duc, sw):
+        sw -= 0.25
+    if best is None or sw > best[1] + 1e-9:
+        best = (umid + duc, sw)
+uc, sw = best
+print("Zapfen: Schlüsselweite", sw, "mm, Mitte u", round(uc, 2), "Länge", L)
+# Prisma ab T0 im Horn (Trennfläche ist zur Achse geneigt) bis L in den Kopf
+T0 = 0.5 + sw * abs(math.tan(math.acos(min(1, nc.dot(n)))))
+H = hexagon(uc, sw)
+pz = bmesh.new()
+ring = lambda t: [pz.verts.new(base + u * p[0] + w * (p[1] - base.dot(w)) + n * t) for p in H]
+r0, r1 = ring(-T0), ring(L)
+pz.faces.new(r0[::-1]); pz.faces.new(r1)
+for i in range(6):
+    pz.faces.new([r0[i], r0[(i + 1) % 6], r1[(i + 1) % 6], r1[i]])
+bmesh.ops.recalc_face_normals(pz, faces=pz.faces[:])
+# Vereinigen mit dem Boolean-Modifier (exakt)
+def obj(b, name):
+    me = bpy.data.meshes.new(name); b.to_mesh(me); o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o); return o
+oh, op = obj(bm, "horn"), obj(pz, "zapfen")
+mod = oh.modifiers.new("vereinen", "BOOLEAN"); mod.operation = "UNION"; mod.object = op; mod.solver = "EXACT"
+bpy.context.view_layer.objects.active = oh
+bpy.ops.object.modifier_apply(modifier=mod.name)
+out = bmesh.new(); out.from_mesh(oh.data)
+print("Rand", sum(1 for e in out.edges if e.is_boundary), "Volumen", round(out.calc_volume(), 1))
+blib.save_bin(out, dst)
+json.dump(dict(sw=sw, uc=uc, L=L, n=list(n), u=list(u), w=list(w), wb=wb, base=list(base)), open(dst + "_zapfen.json", "w"))
