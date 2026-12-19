@@ -417,8 +417,8 @@ Vorgabe aus dem markierten Bild: Das rechte Auge saß zu tief unter der Strähne
 
 ## Rechtes Auge tiefer (19.12.2026)
 
-- Das rechte Auge ist nur entlang seiner Achse (senkrecht zur flachen Rückseite) 0,6 mm tiefer gesetzt
-  (Augenrand t 7,85 statt 8,45).
+- Das rechte Auge ist nur entlang seiner Achse (senkrecht zur flachen Rückseite) 1,0 mm tiefer gesetzt
+  (Augenrand t 7,45 statt 8,45; erst 0,6 mm, dann weitere 0,4 mm nach Vorgabe).
 - Lage im Gesicht und Drehung sind unverändert. Tasche, Lidmulde und Einsetzweg im Kopf sind mitgeführt.
 - **Prüfung:**
   - Einsetzweg frei (0/216).

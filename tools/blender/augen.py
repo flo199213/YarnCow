@@ -309,7 +309,7 @@ for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
 for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
     P, ax, e1, e2, ts, tu = rand_t[name]
     # linkes Auge bleibt exakt wie freigegeben; rechtes nach seiner Fläche
-    tE = float(os.environ.get("TE_LINKS", "-0.09")) if name == "auge_links" else float(np.percentile(ts, float(os.environ.get("RAND_PZ_R", "30")))) - float(os.environ.get("TE_R_TIEFER", "0.6"))   # rechts: nach seiner Fläche, 0,6 mm tiefer (Vorgabe)
+    tE = float(os.environ.get("TE_LINKS", "-0.09")) if name == "auge_links" else float(np.percentile(ts, float(os.environ.get("RAND_PZ_R", "30")))) - float(os.environ.get("TE_R_TIEFER", "1.0"))   # rechts: nach seiner Fläche, 1,0 mm tiefer (Vorgabe)
     tB = tE - GRIP
     nase = -1.0 if s > 0 else 1.0                        # Richtung zur Nase in e1
     pu, pv = nase * P_NASE, -P_AB                        # Pupillenmitte
