@@ -84,6 +84,7 @@ die Seite funktioniert also auch ohne Internet.
 | `cad/koerper.py` | Ringe, Platten, Hinterteil, Beine, Hufe (Schritt 2) |
 | `export/3mf/*.3mf` | Jedes Teil einzeln in Druckausrichtung, mit Farbe, volle Auflösung |
 | `export/step/yarncow.step` | Baugruppe mit Farben (Netze als AP242-Tessellation; Kopf auf 350 000 Dreiecke ausgedünnt wegen der GitHub-Dateigrenze) |
+| `export/step/teile/<teil>.step` | jedes Teil einzeln in Druckausrichtung wie die 3MF (Platten, Beine, Hufe, Hinterteil exakt; Netzteile als Tessellation, Kopf auf 600 000 Dreiecke ausgedünnt) — erzeugt mit `python3 tools/step_export.py` (Kopf, Maul, Hörner aus der Blender-Bearbeitung) |
 | `export/pruefbericht.json` | Automatische Prüfung je Teil |
 | `viewer/` | 3D-Ansicht im Browser mit Explosionsmodus |
 | `docs/VORGABE.md` | Vorgabe des Auftraggebers, Ablauf |
