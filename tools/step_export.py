@@ -2,6 +2,7 @@
 """STEP-Export des aktuellen Gesamtstands.
 
   export/step/yarncow.step        Baugruppe in Montagelage, farbig
+  export/step/yarncow_kopf.step   Teilbaugruppe Kopf (Kopf, Maul, Hörner, Augen, Pupillen, Nasenlöcher) in Montagelage, farbig
   export/step/teile/<teil>.step   jedes Teil einzeln, in Druckausrichtung (wie export/3mf/<teil>.3mf)
 
 Quellen: Kopf, Maul und Hörner aus der Blender-Bearbeitung (Montagelage: Blender-Ergebnis bzw.
@@ -84,12 +85,14 @@ def main():
                "nasenloch_rechts": (os.path.join(TMP, "blender", "nasenloch_rechts.stl"), "holz")}
     os.makedirs(os.path.join(EXP, "step", "teile"), exist_ok=True)
     assy = cq.Assembly(name="YarnCow")
+    kopf_assy = cq.Assembly(name="YarnCow_Kopf")          # alle zum Kopf gehörenden Teile
     for name, (src, col) in blender.items():
         tm = trimesh.load(src, process=True)
         hexc = COLORS[col][1]
         n0 = len(tm.faces)
         tm = duenn(tm, ASSY_TRI.get(name, 350_000))
-        assy.add(mesh_to_tess_solid(tm), name=name, color=cq.Color(hexc))
+        sol = mesh_to_tess_solid(tm)
+        assy.add(sol, name=name, color=cq.Color(hexc)); kopf_assy.add(sol, name=name, color=cq.Color(hexc))
         tp = duenn(lies_3mf(os.path.join(EXP, "3mf", f"{name}.3mf")), TEIL_TRI)
         speichere(mesh_to_tess_solid(tp), name, hexc, os.path.join(EXP, "step", "teile", f"{name}.step"))
         print(f"   {name}: {n0} Dreiecke -> Baugruppe {len(tm.faces)}, Einzelteil {len(tp.faces)}")
@@ -108,6 +111,7 @@ def main():
             speichere(druckpose_shape(shp, p["up"], p.get("spin")), name, hexc,
                       os.path.join(EXP, "step", "teile", f"{name}.step"))
         print(f"   {name}")
+    kopf_assy.save(os.path.join(EXP, "step", "yarncow_kopf.step"))
     assy.save(os.path.join(EXP, "step", "yarncow.step"))
     print(f"fertig in {time.time() - t0:.0f}s")
 
