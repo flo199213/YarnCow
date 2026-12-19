@@ -292,9 +292,17 @@ Bilder: `docs/vergleich/maul_details/` (Front, beide Mundwinkel, Fadenöffnung, 
 
 - **Grübchen:** Das vorhandene Grübchen am Mundwinkel (Kuh-links) wird als Höhenfeld abgenommen. Am anderen
   Mundwinkel sitzt es in Verlängerung der Mundfurche, in gespiegelter Lage und mit gleicher Form.
-- **Fadenöffnung Ø 8 mm:** Sie sitzt im Loch der Vorlage (5,6 mm neben der alten Ø 3,2 Öffnung) und ist um
-  1,4 mm seitlich versetzt, damit keine dünne Lamelle der Mundfurche stehen bleibt. Der früher übernommene
-  alte Mund (abgesetzte Platte mit Zacken am Rand) entfällt, dort ist jetzt die Vorlagenfläche.
+- **Fadenöffnung Ø 8 mm (Korrektur):**
+  - Sitzt wieder mittig im Mund an der alten Stelle.
+  - Der alte Mund (geloftete Furche mit gerundeter Ø 3,2-Öffnung) ist wieder übernommen. Die Zacken am Rand
+    des alten Mundbereichs sind geglättet.
+  - Die Öffnung wurde in Blender radial auf Ø 8 mm aufgeweitet (proportional, weich auslaufend bis 8,4 mm).
+    Dadurch behalten Ober- und Unterlippe ihre Rundung. Dahinter läuft der Zylinder Ø 8 mm durch das Maul.
+- **Fadenkanal im Kopf:**
+  - Ø 8 mm auf derselben Achse, von der Maultasche bis durch die Rückseite (Austritt x = 0, y 0,9, z 98,2).
+  - Dort 1 mm Fase, weil die Rückseite die Druckbettseite ist.
+  - Beim Druck steht der Kanal fast senkrecht. Dahinter liegt der offene Innenraum des Körpers.
+  - Durchblick entlang der Achse ist frei (`maul_5_durchblick_kanal.png`).
 - **Nasenlöcher:** Der Rand liegt auf der Linie 0,3 mm unter der geglätteten Haut. Er wird geglättet und als
   Prisma durchs ganze Maul gebohrt (Achse 20° bzw. 28° zur Steckrichtung, das Nasenloch ist zu 100 % bzw.
   99,7 % sichtbar). Die Einsätze sind innen braun wie auf dem Bild, ihre Vorderseite ist die Original-Grube.
@@ -305,14 +313,11 @@ Bilder: `docs/vergleich/maul_details/` (Front, beide Mundwinkel, Fadenöffnung, 
   - Einsätze: geschlossen, ohne Überhang.
   - Bohrungen stehen in Druckrichtung höchstens 28° schräg und laufen hinten in der Kopftasche aus
     (verdeckt).
-- **Offen:** Der feine Riss in der Unterlippe neben der Fadenöffnung stammt aus der Vorlage und wurde nicht
-  verändert. Die Fadenöffnung endet weiter an der Taschenwand des Kopfes, ein Fadenkanal durch den Kopf
-  fehlt noch (siehe unten).
+- **Kopf:** 2,0 cm³ für den Kanal entfernt. Randkanten und nicht-mannigfaltige Kanten wie vorher (1 bzw. 4).
 
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und
   `cad/tail.py` und ist derzeit nicht Teil der Baugruppe.
 - Kopfbefestigung an der ebenen Rückseite.
-- Fadenführung (Spirale) hinter dem Loch im Lächeln.
 - Strähne hinter dem rechten Ohr (Schulterfell).

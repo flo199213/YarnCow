@@ -97,7 +97,7 @@ candA = [f for f in A.faces if zone(f.calc_center_median()) and frozenset(v.inde
 sM = [f for f in candM if (f.calc_center_median() - Hc).length < 6]
 sA = [f for f in candA if (f.calc_center_median() - Hc).length < 3]
 weg = list(flut(candM, sM)); dazu = list(flut(candA, sA))
-if not os.environ.get("MUND_ALT"):       # Fadenöffnung Ø 8 mm: Vorlagen-Mund bleibt, alter Mund nicht mehr nötig
+if os.environ.get("OHNE_MUND_ALT"):      # nur Vorlagen-Mund (Loch der Vorlage wird dann unten geschlossen)
     weg, dazu = [], []
 if os.environ.get("MUND_DIAG"):
     for nm_, bm_, fl in (("dA", A, dazu), ("dM", M, weg)):
@@ -122,6 +122,18 @@ for f in dazu:
         pass
 bmesh.ops.delete(M, geom=[v for v in M.verts if not v.link_faces], context="VERTS")
 bmesh.ops.remove_doubles(M, verts=[v for v in M.verts if (v.co - Hc).length < MUND_R + 1], dist=1e-5)
+# Zacken am Rand des alten Mundbereichs (Faltdreiecke aus dem alten Netz) glätten
+ZACKE = math.radians(float(os.environ.get("ZACKE_GRAD", "60")))
+zv = {v for e in M.edges if len(e.link_faces) == 2 and e.calc_face_angle() > ZACKE
+      and (e.verts[0].co - Hc).length < MUND_R + 2 and (e.verts[0].co - Hc).dot(n_old) > -8 for v in e.verts}
+for _ in range(2):
+    zv |= {e.other_vert(v) for v in list(zv) for e in v.link_edges}
+zv = [v for v in zv if not v.is_boundary]
+print("Zacken: Punkte", len(zv))
+for _ in range(int(os.environ.get("ZACKE_IT", "12"))):
+    pos = {v: v.co * 0.4 + 0.6 * sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in zv}
+    for v, p_ in pos.items():
+        v.co = p_
 tidx(M)
 rand = [e for e in M.edges if len(e.link_faces) == 1]
 loops = blib.loops_from_edges(rand)
@@ -275,30 +287,120 @@ def obj(bm, name):
     bpy.context.scene.collection.objects.link(o); return o
 
 
-# Mitte der Fadenöffnung = Loch der Vorlage (dort sitzt in der Fläche ein Füll-Fächer, wird vom Ø 8 mm Loch entfernt)
-if not os.environ.get("MUND_ALT"):
+# Loch der Vorlage (5,6 mm neben der Mundmitte, mit Füll-Fächer und Röhrenstummel) schließen:
+# Flächen im Umkreis löschen, Loch füllen, verfeinern und als Membran glätten (Rand fest)
+FAECHER_R = float(os.environ.get("FAECHER_R", "4.0"))
+def doppelt_weg(bm):
+    seen = {}; dup = []
+    for f in bm.faces:
+        k = frozenset(v.index for v in f.verts)
+        if k in seen: dup.append(f)
+        else: seen[k] = f
+    bm.verts.index_update()
+    if dup and not os.environ.get("NUR_ZAEHLEN"): bmesh.ops.delete(bm, geom=dup, context="FACES_ONLY")
+    return len(dup)
+if os.environ.get("OHNE_MUND_ALT"):
+    print("doppelt vorher", doppelt_weg(M))
     fa = max((v for v in M.verts if (v.co - Hc).length < 12), key=lambda v: len(v.link_edges))
-    dv = fa.co - Hc; Hc = Hc + (dv - n_old * dv.dot(n_old))
-    q = Vector((0, 1, 0)); q = (q - n_old * q.dot(n_old)).normalized()
-    Hc = Hc + q * float(os.environ.get("KANAL_DY", "1.4"))   # dünne Lamelle der Mundfurche rechts mit wegnehmen
-    print("Fadenöffnung auf Vorlagen-Loch verschoben:", tuple(round(x, 2) for x in Hc), "Valenz", len(fa.link_edges))
+    fc = fa.co.copy()
+    print("Vorlagen-Loch (Fächer) bei", tuple(round(x, 2) for x in fc), "Valenz", len(fa.link_edges), "Abstand zur Mitte %.2f" % (fc - Hc).length)
+    weg = [f for f in M.faces if any((v.co - fc).length < FAECHER_R for v in f.verts)]
+    bmesh.ops.delete(M, geom=weg, context="FACES")
+    bmesh.ops.delete(M, geom=[v for v in M.verts if not v.link_faces], context="VERTS")
+    rand = [e for e in M.edges if len(e.link_faces) == 1]
+    print("Fächer: gelöscht", len(weg), "Randschleifen", [len(L) for L in blib.loops_from_edges(rand)])
+    FL = M.faces.layers.int.get("neu") or M.faces.layers.int.new("neu")
+    RINGE = 14
+    neu = []
+    for lp in blib.loops_from_edges(rand):                  # jede Randschleife mit konzentrischen Ringen füllen
+        ctr = sum((v.co for v in lp), Vector()) / len(lp)
+        rg = max(2, min(RINGE, len(lp) // 8))
+        ringe = [lp] + [[M.verts.new(v.co.lerp(ctr, k / rg)) for v in lp] for k in range(1, rg)]
+        mv = M.verts.new(ctr)
+        for k in range(rg - 1):
+            A_, B_ = ringe[k], ringe[k + 1]
+            for i in range(len(lp)):
+                j = (i + 1) % len(lp)
+                neu.append(M.faces.new((A_[i], A_[j], B_[j]))); neu.append(M.faces.new((A_[i], B_[j], B_[i])))
+        for i in range(len(lp)):
+            neu.append(M.faces.new((ringe[-1][i], ringe[-1][(i + 1) % len(lp)], mv)))
+    for f in neu:
+        f[FL] = 1
+    M.verts.index_update(); print("doppelte Flächen entfernt", doppelt_weg(M))
+    fs = [f for f in M.faces if f[FL] == 1]
+    rv = {v for e in M.edges if any(g[FL] != 1 for g in e.link_faces) for v in e.verts}
+    innen = [v for v in {v for f in fs for v in f.verts} if v not in rv]
+    # biharmonische Füllung: Innenpunkte lösen L²x = 0, Rand + 2 Ringe außen fest (Steigung der Mundfurche läuft weiter)
+    from scipy import sparse
+    from scipy.sparse.linalg import spsolve
+    fest = set(rv)
+    for _ in range(2):
+        fest |= {e.other_vert(v) for v in list(fest) for e in v.link_edges}
+    fest -= set(innen)
+    alle = list(innen) + list(fest); ix = {v: i for i, v in enumerate(alle)}; ni = len(innen)
+    nb = {v: [e.other_vert(v) for e in v.link_edges] for v in alle}
+    rows, cols, vals = [], [], []
+    for v in alle:                                       # uniforme Laplace-Matrix, nur für Punkte mit allen Nachbarn bekannt
+        i = ix[v]; rows.append(i); cols.append(i); vals.append(-1.0)
+        w = 1.0 / len(nb[v])
+        for u in nb[v]:
+            if u in ix:
+                rows.append(i); cols.append(ix[u]); vals.append(w)
+    Lm = sparse.csr_matrix((vals, (rows, cols)), shape=(len(alle), len(alle)))
+    L2 = (Lm @ Lm)[:ni]
+    X = np.array([v.co[:] for v in alle])
+    Xi = np.column_stack([spsolve(L2[:, :ni].tocsc(), -(L2[:, ni:] @ X[ni:, k])) for k in range(3)])
+    for v, x in zip(innen, Xi):
+        v.co = Vector(x)
+    bmesh.ops.beautify_fill(M, faces=fs, edges=list({e for f in fs for e in f.edges if all(g[FL] == 1 for g in e.link_faces)}))
+    bmesh.ops.triangulate(M, faces=[f for f in M.faces if len(f.verts) > 3])
+    fs = [f for f in M.faces if f[FL] == 1]
+    print("Fächer geschlossen: Flächen", len(fs), "Membranpunkte", len(innen), "Randkanten", sum(1 for e in M.edges if len(e.link_faces) == 1),
+          "nicht-mannigfaltig", sum(1 for e in M.edges if not e.is_manifold))
+if os.environ.get("NUR_FAECHER"):
+    blib.save_bin(M, "/tmp/yarncow_build/blender/maulFa"); sys.exit(0)
+
+# Fadenöffnung Ø 8 mm in der Mundmitte (alte Stelle): die alte, gerundete Ø 3,2-Öffnung wird radial aufgeweitet
+# (wie Proportional-Skalieren in Blender): bis AUF_R0 um den vollen Betrag, weich auslaufend bis AUF_R1;
+# die Rundung des Randes bleibt erhalten. Dahinter schneidet der Zylinder Ø 8 mm durch.
+AUF_R0, AUF_R1 = float(os.environ.get("AUF_R0", "2.4")), float(os.environ.get("AUF_R1", "8.4"))
+R_ALT = 1.609; DR = KANAL_R + 0.05 - R_ALT
+AUF_T = -float(os.environ.get("AUF_T", "6.5"))
+t_h = Hc.dot(n_old)
+anz = 0
+if not os.environ.get("OHNE_MUND_ALT"):
+    for v in M.verts:
+        d = v.co - Hc; t = d.dot(n_old); rv_ = d - n_old * t; r = rv_.length
+        if r < 1e-6 or r > AUF_R1 or t < AUF_T or t > 3:
+            continue
+        x = min(1, max(0, (AUF_R1 - r) / (AUF_R1 - AUF_R0))); wr = x * x * (3 - 2 * x)
+        y = min(1, max(0, (t - AUF_T) / 1.0)); wt = y * y * (3 - 2 * y)
+        v.co = v.co + rv_ / r * (DR * wr * wt); anz += 1
+    print("Öffnung aufgeweitet: Punkte", anz, "um %.2f mm" % DR)
 om = obj(M, "maul")
 L = (Hc.dot(n_old) + 1.0) - (t_bot - 1.0) / max(0.2, n.dot(n_old))
-bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=KANAL_R, depth=L, location=Hc + n_old * 1.0 - n_old * (L / 2))
+bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=KANAL_R, depth=L, location=Hc + n_old * 1.0 - n_old * (L / 2))
 cy = bpy.context.active_object
 cy.rotation_mode = "QUATERNION"; cy.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n_old)
 mod = om.modifiers.new("kanal", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = cy; mod.solver = "EXACT"
 bpy.context.view_layer.objects.active = om
 bpy.ops.object.modifier_apply(modifier="kanal")
-FASE = float(os.environ.get("KANAL_FASE", "0"))     # 45°-Trichter an der Öffnung (Faden läuft weich aus)
-if FASE > 0:
-    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=KANAL_R - 0.01, radius2=KANAL_R + FASE + 4, depth=FASE + 4,
-                                    location=Hc - n_old * FASE + n_old * ((FASE + 4) / 2))
-    co = bpy.context.active_object
-    co.rotation_mode = "QUATERNION"; co.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n_old)
-    mod = om.modifiers.new("fase", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = co; mod.solver = "EXACT"
-    bpy.context.view_layer.objects.active = om
-    bpy.ops.object.modifier_apply(modifier="fase")
+cy.hide_set(True)
+# Rand runden (Blender-Bevel auf der Schnittkante Lochwand/Maulvorderseite)
+RUND = float(os.environ.get("KANAL_RUND", "0"))
+if RUND > 0:
+    B = bmesh.new(); B.from_mesh(om.data)
+    t_h = Hc.dot(n_old)
+    def an_wand(v):
+        d = v.co - Hc; t = d.dot(n_old); return abs((d - n_old * t).length - KANAL_R) < 0.01 and t > -9
+    kanten = [e for e in B.edges if len(e.link_faces) == 2 and all(an_wand(v) for v in e.verts)
+              and e.calc_face_angle() > math.radians(25)
+              and any(abs(f.normal.dot(n_old)) > 0.08 or not all(an_wand(v) for v in f.verts) for f in e.link_faces)]
+    print("Rundung: Kanten am Lochrand", len(kanten))
+    bmesh.ops.bevel(B, geom=list(set(v for e in kanten for v in e.verts)) + kanten, offset=RUND, offset_type="OFFSET",
+                    segments=5, profile=0.5, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.triangulate(B, faces=[f for f in B.faces if len(f.verts) > 3])
+    B.to_mesh(om.data)
 M2 = bmesh.new(); M2.from_mesh(om.data)
 nm = sum(1 for e in M2.edges if not e.is_manifold)
 print("Maul mit Kanal: Flächen", len(M2.faces), "nicht-mannigfaltig", nm, "Volumen %.1f cm³" % (M2.calc_volume(signed=True) / 1000))
@@ -315,4 +417,25 @@ grenz = [v for v in KO.verts if any(len(e.link_faces) == 1 for e in v.link_edges
 bmesh.ops.remove_doubles(KO, verts=grenz, dist=2e-4)
 rand = sum(1 for e in KO.edges if len(e.link_faces) == 1); nm = sum(1 for e in KO.edges if not e.is_manifold)
 print("Kopf neu: Flächen", len(KO.faces), "Randkanten", rand, "nicht-mannigfaltig", nm)
+# Fadenkanal Ø 8 mm durch den Kopf: Verlängerung der Maulöffnung von der Taschenwand bis durch die Rückseite (x = 0),
+# dort 45°-Fase (Druckbettseite). Steht beim Druck (Rückseite unten) fast senkrecht.
+if not os.environ.get("OHNE_KOPFKANAL"):
+    ok_ = obj(KO, "kopf")
+    t0 = 6.0                                           # Start im Maulbereich (Tasche), dort nur Luft
+    t_ex = Hc.x / n_old.x                              # Abstand Hc -> Rückseite x = 0 entlang -n_old
+    L2 = t_ex + 4 - t0
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=KANAL_R, depth=L2, location=Hc - n_old * (t0 + L2 / 2))
+    c2 = bpy.context.active_object; c2.rotation_mode = "QUATERNION"; c2.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n_old)
+    FK = float(os.environ.get("KOPF_FASE", "1.0"))
+    pe = Hc - n_old * t_ex                             # Austritt Rückseite
+    bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=KANAL_R + FK + 2, radius2=KANAL_R - 0.01, depth=FK + 2,
+                                    location=pe - n_old * 2 + n_old * ((FK + 2) / 2))
+    c3 = bpy.context.active_object; c3.rotation_mode = "QUATERNION"; c3.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n_old)
+    v0 = KO.calc_volume(signed=True)
+    for cu in (c2, c3):
+        md = ok_.modifiers.new("k", "BOOLEAN"); md.operation = "DIFFERENCE"; md.object = cu; md.solver = "EXACT"
+        bpy.context.view_layer.objects.active = ok_; bpy.ops.object.modifier_apply(modifier="k"); cu.hide_set(True)
+    KO = bmesh.new(); KO.from_mesh(ok_.data)
+    print("Kopf mit Fadenkanal: Austritt", tuple(round(x, 1) for x in pe), "Volumen -%.2f cm³" % ((v0 - KO.calc_volume(signed=True)) / 1000),
+          "Randkanten", sum(1 for e in KO.edges if len(e.link_faces) == 1), "nicht-mannigfaltig", sum(1 for e in KO.edges if not e.is_manifold))
 blib.save_stl(KO, a[7])

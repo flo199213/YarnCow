@@ -66,28 +66,28 @@
    "datei": "modelle/maul.glb",
    "farbe": "Hellbeige",
    "hex": "#EBCFA6",
-   "beschreibung": "Maul exakt an der Farbgrenze der Vorlage getrennt (glatte Naht, unten in der Kante), konische Wand 45°, Zapfen 8 mm in den Kopf eingepresst (0,15 mm); Fadenöffnung Ø 8 mm im Loch der Vorlage; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt für die braunen Einsätze",
+   "beschreibung": "Maul exakt an der Farbgrenze der Vorlage getrennt (glatte Naht, unten in der Kante), konische Wand 45°, Zapfen 8 mm in den Kopf eingepresst (0,15 mm); Fadenöffnung Ø 8 mm in der Mundmitte mit gerundetem Rand, Fadenkanal läuft im Kopf weiter; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt für die braunen Einsätze",
    "druckmass_mm": [
     45.6,
     64.0,
     37.9
    ],
-   "volumen_cm3": 60.3,
+   "volumen_cm3": 60.2,
    "eltern": "kopf",
-   "dreiecke": 95994
+   "dreiecke": 223492
   },
   {
    "name": "kopf",
    "datei": "modelle/kopf.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken",
+   "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm)",
    "druckmass_mm": [
     180.6,
     178.0,
     73.1
    ],
-   "volumen_cm3": 604.3,
+   "volumen_cm3": 602.3,
    "eltern": null,
    "dreiecke": 300000
   },
@@ -419,7 +419,7 @@
    ],
    "volumen_cm3": 0.24,
    "eltern": "maul",
-   "dreiecke": 2458
+   "dreiecke": 2452
   }
  ]
 }
