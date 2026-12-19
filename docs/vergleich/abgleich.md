@@ -154,6 +154,20 @@ Vom Körper der Vorlage-3MF wird nichts übernommen.
 
 ![Foto gegen Modell](vergleich.png)
 
+
+## Maul neu getrennt (exakter Schnitt an der Farbgrenze), Maul-Körper und Kopftasche
+
+- Naht: geglättete Farbgrenze der Original-3MF, Dreiecke exakt entlang der Linie geteilt (`tools/blender/maul_naht.py`);
+  Unterseite in die Kante zum Fell gelegt, Ausfransungen der Bemalung geschlossen, beige bemalte Bartsträhnen entfernt.
+  Ansichten: `maul_naht/`.
+- Körper (`tools/blender/maul_koerper.py`): Wand hinter der Naht konisch 45° nach innen (liegt im Material, entformbar),
+  Maul ab 1,6 mm hinter der Naht 0,25 mm zurückgesetzt, Zapfen 8–12,7 mm (Umriss 4 mm innen), Tasche im Kopf
+  +0,15 mm (Presspassung), 0,5 mm tiefer. Mundfurche und Fadenkanal Ø3,2 unverändert aus dem bisherigen Maul übernommen.
+- Kopf: nur bis 35 mm um die Nahtmitte ausgetauscht (dort dreieckgleich mit der Vorlage); Hörner/Ohren/Augen unverändert.
+- Prüfung: Maul geschlossen/mannigfaltig, 64,6 cm³; keine Überschneidung Maul/Kopf; Steckweg frei;
+  Kopfwand um die Tasche ≥ 2,02 mm; Überhänge Maul 2031 mm² (wie bisher 2014 mm², Mundschlitz/Nüstern der Vorlage),
+  Rückseite ohne Stützen. Ansichten/Schnitte: `maul_koerper/`.
+
 ## Umsetzung der Vorgabe
 
 | Vorgabe | Umsetzung |
