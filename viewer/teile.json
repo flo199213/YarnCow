@@ -1,5 +1,5 @@
 {
- "stand": "18.12.2026 21:23",
+ "stand": "19.12.2026",
  "teile": [
   {
    "name": "auge_links",
@@ -66,15 +66,15 @@
    "datei": "modelle/maul.glb",
    "farbe": "Hellbeige",
    "hex": "#EBCFA6",
-   "beschreibung": "Maul an der natürlichen Kante getrennt, Zapfen in den Kopf eingepresst, Fadenöffnung Ø3.2 in der Mundmitte; Stützen nur an der verdeckten Rückseite (vom Druckbett)",
+   "beschreibung": "Maul exakt an der Farbgrenze der Vorlage getrennt (glatte Naht, unten in der Kante), konische Wand 45°, Zapfen 8 mm in den Kopf eingepresst (0,15 mm); Fadenöffnung Ø 8 mm im Loch der Vorlage; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt für die braunen Einsätze",
    "druckmass_mm": [
-    44.9,
+    45.6,
     64.0,
-    36.5
+    37.9
    ],
-   "volumen_cm3": 62.5,
+   "volumen_cm3": 60.3,
    "eltern": "kopf",
-   "dreiecke": 300000
+   "dreiecke": 95994
   },
   {
    "name": "kopf",
@@ -390,6 +390,36 @@
    "volumen_cm3": 10.1,
    "eltern": "bein_4",
    "dreiecke": 3410
+  },
+  {
+   "name": "nasenloch_links",
+   "datei": "modelle/nasenloch_links.glb",
+   "farbe": "Holzbraun",
+   "hex": "#C4823F",
+   "beschreibung": "Nasenloch-Einsatz: Vorderseite = Original-Nasenloch, Umriss 0,15 mm kleiner (Presspassung); von hinten ins Maul einpressen und mit Schraubendreher bündig nach vorne drücken; stehend auf der Rückseite drucken",
+   "druckmass_mm": [
+    10.6,
+    6.1,
+    9.5
+   ],
+   "volumen_cm3": 0.29,
+   "eltern": "maul",
+   "dreiecke": 2756
+  },
+  {
+   "name": "nasenloch_rechts",
+   "datei": "modelle/nasenloch_rechts.glb",
+   "farbe": "Holzbraun",
+   "hex": "#C4823F",
+   "beschreibung": "Nasenloch-Einsatz: Vorderseite = Original-Nasenloch, Umriss 0,15 mm kleiner (Presspassung); von hinten ins Maul einpressen und mit Schraubendreher bündig nach vorne drücken; stehend auf der Rückseite drucken",
+   "druckmass_mm": [
+    10.0,
+    5.3,
+    10.1
+   ],
+   "volumen_cm3": 0.24,
+   "eltern": "maul",
+   "dreiecke": 2458
   }
  ]
 }

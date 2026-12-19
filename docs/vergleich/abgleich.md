@@ -286,6 +286,29 @@ Die Hörner sind in der Vorlage nicht durchgehend hornfarbig bemalt. Deshalb wur
 - Wegen der Dateigröße auf GitHub ist das Kopfnetz im STEP auf 350 000 Dreiecke ausgedünnt.
   Die 3MF-Dateien haben die volle Auflösung (Kopf 1,6 Mio. Dreiecke).
 
+## Maul-Details (19.12.2026)
+
+Bilder: `docs/vergleich/maul_details/` (Front, beide Mundwinkel, Fadenöffnung, schräg, Rückseite).
+
+- **Grübchen:** Das vorhandene Grübchen am Mundwinkel (Kuh-links) wird als Höhenfeld abgenommen. Am anderen
+  Mundwinkel sitzt es in Verlängerung der Mundfurche, in gespiegelter Lage und mit gleicher Form.
+- **Fadenöffnung Ø 8 mm:** Sie sitzt im Loch der Vorlage (5,6 mm neben der alten Ø 3,2 Öffnung) und ist um
+  1,4 mm seitlich versetzt, damit keine dünne Lamelle der Mundfurche stehen bleibt. Der früher übernommene
+  alte Mund (abgesetzte Platte mit Zacken am Rand) entfällt, dort ist jetzt die Vorlagenfläche.
+- **Nasenlöcher:** Der Rand liegt auf der Linie 0,3 mm unter der geglätteten Haut. Er wird geglättet und als
+  Prisma durchs ganze Maul gebohrt (Achse 20° bzw. 28° zur Steckrichtung, das Nasenloch ist zu 100 % bzw.
+  99,7 % sichtbar). Die Einsätze sind innen braun wie auf dem Bild, ihre Vorderseite ist die Original-Grube.
+  Umriss 0,15 mm kleiner, Länge 10,7 bzw. 11,3 mm.
+- **Prüfung:**
+  - Maul: 0 nicht-mannigfaltige Kanten, 60,3 cm³, Überhang über 45° nur noch 127 mm² (die Nasenlöcher waren
+    vorher Überhang).
+  - Einsätze: geschlossen, ohne Überhang.
+  - Bohrungen stehen in Druckrichtung höchstens 28° schräg und laufen hinten in der Kopftasche aus
+    (verdeckt).
+- **Offen:** Der feine Riss in der Unterlippe neben der Fadenöffnung stammt aus der Vorlage und wurde nicht
+  verändert. Die Fadenöffnung endet weiter an der Taschenwand des Kopfes, ein Fadenkanal durch den Kopf
+  fehlt noch (siehe unten).
+
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und

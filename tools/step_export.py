@@ -66,7 +66,7 @@ def speichere(shp, name, col, pfad):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kopf", default=os.path.join(TMP, "blender", "kopfN.stl"))
-    ap.add_argument("--maul", default=os.path.join(TMP, "blender", "maulN.stl"))
+    ap.add_argument("--maul", default=os.path.join(TMP, "blender", "maulE.stl"))
     args = ap.parse_args()
     enable_step_tessellation()
     from cad.koerper import build_koerper
@@ -77,7 +77,9 @@ def main():
                "horn_links": (os.path.join(BL, "horn_links_zapfen.stl"), "beige"),
                "horn_rechts": (os.path.join(BL, "horn_rechts_zapfen.stl"), "beige"),
                "auge_links": (os.path.join(TMP, "auge_links.stl"), "schwarz"),
-               "auge_rechts": (os.path.join(TMP, "auge_rechts.stl"), "schwarz")}
+               "auge_rechts": (os.path.join(TMP, "auge_rechts.stl"), "schwarz"),
+               "nasenloch_links": (os.path.join(TMP, "blender", "nasenloch_links.stl"), "holz"),
+               "nasenloch_rechts": (os.path.join(TMP, "blender", "nasenloch_rechts.stl"), "holz")}
     os.makedirs(os.path.join(EXP, "step", "teile"), exist_ok=True)
     assy = cq.Assembly(name="YarnCow")
     for name, (src, col) in blender.items():

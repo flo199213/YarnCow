@@ -18,7 +18,8 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 | Teil | Farbe | Druckmaß (mm) | Drucklage | Verbindung |
 |---|---|---|---|---|
 | kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite |
-| maul | Hellbeige | 45 × 64 × 36 | Zapfenende aufs Bett, **Stützen nur an der verdeckten Rückseite** | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 3,2 in der Mundmitte |
+| maul | Hellbeige | 46 × 64 × 38 | Zapfenende aufs Bett, ohne Stützen | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 8 mm im Loch der Vorlage; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt |
+| nasenloch_links / nasenloch_rechts | Holzbraun | 11 × 6 × 10 | Rückseite aufs Bett (stehend) | Vorderseite = Original-Nasenloch; von hinten ins Maul einpressen (0,15 mm) und mit dem Schraubendreher bündig nach vorn drücken, dann Maul in den Kopf |
 | horn_links / horn_rechts | Hellbeige | 26 × 35 × 57 / 34 × 38 × 63 | Zapfenende aufs Bett, **Brim** | Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm), seitlich in die Kopftasche gesteckt (0,2 mm Spiel) |
 | auge_links / auge_rechts | Schwarz | Ø 8,6 × 5–6 | Flachseite aufs Bett | einpressen |
 | ring_3 | Holzbraun | 124 × 146 × 19 | Vorderseite aufs Bett (Laschen oben) | außen leichtes Fell, oben/unten bündig mit den Platten; Überblattung mit den Platten; 4 Laschen innen, je M3 × 8 Senkkopf in die Platte |

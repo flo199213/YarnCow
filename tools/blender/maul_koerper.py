@@ -24,7 +24,7 @@ KEGEL = 45.0
 WAND_EXAKT, WAND_TOL = 1.6, 0.25
 ZAPFEN_IN, ZAPFEN_L = 4.0, 8.0
 TOL_PRESS, TASCHE_EXTRA = 0.15, 0.5
-KANAL_R = 1.65
+KANAL_R = float(os.environ.get("KANAL_R", "4.0"))  # Fadenöffnung Ø 8 mm
 R_TAUSCH = 35.0
 MUND_R = 20.0
 
@@ -97,6 +97,8 @@ candA = [f for f in A.faces if zone(f.calc_center_median()) and frozenset(v.inde
 sM = [f for f in candM if (f.calc_center_median() - Hc).length < 6]
 sA = [f for f in candA if (f.calc_center_median() - Hc).length < 3]
 weg = list(flut(candM, sM)); dazu = list(flut(candA, sA))
+if not os.environ.get("MUND_ALT"):       # Fadenöffnung Ø 8 mm: Vorlagen-Mund bleibt, alter Mund nicht mehr nötig
+    weg, dazu = [], []
 if os.environ.get("MUND_DIAG"):
     for nm_, bm_, fl in (("dA", A, dazu), ("dM", M, weg)):
         b = bm_.copy(); b.faces.ensure_lookup_table(); keep = {f.index for f in fl}
@@ -273,6 +275,13 @@ def obj(bm, name):
     bpy.context.scene.collection.objects.link(o); return o
 
 
+# Mitte der Fadenöffnung = Loch der Vorlage (dort sitzt in der Fläche ein Füll-Fächer, wird vom Ø 8 mm Loch entfernt)
+if not os.environ.get("MUND_ALT"):
+    fa = max((v for v in M.verts if (v.co - Hc).length < 12), key=lambda v: len(v.link_edges))
+    dv = fa.co - Hc; Hc = Hc + (dv - n_old * dv.dot(n_old))
+    q = Vector((0, 1, 0)); q = (q - n_old * q.dot(n_old)).normalized()
+    Hc = Hc + q * float(os.environ.get("KANAL_DY", "1.4"))   # dünne Lamelle der Mundfurche rechts mit wegnehmen
+    print("Fadenöffnung auf Vorlagen-Loch verschoben:", tuple(round(x, 2) for x in Hc), "Valenz", len(fa.link_edges))
 om = obj(M, "maul")
 L = (Hc.dot(n_old) + 1.0) - (t_bot - 1.0) / max(0.2, n.dot(n_old))
 bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=KANAL_R, depth=L, location=Hc + n_old * 1.0 - n_old * (L / 2))
@@ -281,6 +290,15 @@ cy.rotation_mode = "QUATERNION"; cy.rotation_quaternion = Vector((0, 0, 1)).rota
 mod = om.modifiers.new("kanal", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = cy; mod.solver = "EXACT"
 bpy.context.view_layer.objects.active = om
 bpy.ops.object.modifier_apply(modifier="kanal")
+FASE = float(os.environ.get("KANAL_FASE", "0"))     # 45°-Trichter an der Öffnung (Faden läuft weich aus)
+if FASE > 0:
+    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=KANAL_R - 0.01, radius2=KANAL_R + FASE + 4, depth=FASE + 4,
+                                    location=Hc - n_old * FASE + n_old * ((FASE + 4) / 2))
+    co = bpy.context.active_object
+    co.rotation_mode = "QUATERNION"; co.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(n_old)
+    mod = om.modifiers.new("fase", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = co; mod.solver = "EXACT"
+    bpy.context.view_layer.objects.active = om
+    bpy.ops.object.modifier_apply(modifier="fase")
 M2 = bmesh.new(); M2.from_mesh(om.data)
 nm = sum(1 for e in M2.edges if not e.is_manifold)
 print("Maul mit Kanal: Flächen", len(M2.faces), "nicht-mannigfaltig", nm, "Volumen %.1f cm³" % (M2.calc_volume(signed=True) / 1000))
