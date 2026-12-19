@@ -415,6 +415,15 @@ Vorgabe aus dem markierten Bild: Das rechte Auge saß zu tief unter der Strähne
   - Kopf: Rand- und Mehrfachkanten wie im Ausgangsnetz.
   - Augenteile: Überhang 0 mm².
 
+## Rechtes Auge tiefer (19.12.2026)
+
+- Das rechte Auge ist nur entlang seiner Achse (senkrecht zur flachen Rückseite) 0,6 mm tiefer gesetzt
+  (Augenrand t 7,85 statt 8,45).
+- Lage im Gesicht und Drehung sind unverändert. Tasche, Lidmulde und Einsetzweg im Kopf sind mitgeführt.
+- **Prüfung:**
+  - Einsetzweg frei (0/216).
+  - Kopf: Rand- und Mehrfachkanten wie im Ausgangsnetz.
+
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und
