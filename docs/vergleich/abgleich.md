@@ -345,6 +345,34 @@ etwas kleiner als im Foto.
   - Randkanten und nicht-mannigfaltige Kanten wie vorher (1 bzw. 4).
   - Volumen −1,58 cm³.
 
+## Augen symmetrisch (19.12.2026)
+
+Bild: `docs/vergleich/augen/augen_symmetrisch.png`. Der Auftraggeber sah ein Schielen. Ursache waren die
+asymmetrischen Augenstellen der Vorlage.
+
+| | Auge rechts | Auge links |
+|---|---|---|
+| vorher: Abstand zur Mitte | 25,7 mm | 35,0 mm |
+| vorher: Höhe | 124,3 mm | 118,0 mm |
+| vorher: Blickwinkel zur Seite | 31° | 45° |
+| jetzt | ±30,35 mm, z 121,13 mm, 38,1° | gespiegelt gleich |
+
+Die neue Lage ist das Mittel aus jedem Auge und dem gespiegelten Gegenauge. Auch die Tiefe ist für beide Augen
+gleich (Mittel des 25-%-Werts der Kopffläche entlang des Umrisses).
+
+**Alte Augenstellen:**
+- Ringnut und Kugel der Vorlage sind in Blender geschlossen.
+- Füllkörper und Abtrag (r 7 mm) folgen einer harmonisch interpolierten Fläche aus der Umgebung
+  (Fourier-Fortsetzung des Randverlaufs).
+- Die Naht ist weich geglättet.
+- Danach entstehen in einem Schritt die neuen Taschen und Lidmulden.
+- Entartete Splitter aus Boolean und Glätten wurden entfernt.
+
+**Prüfung:**
+- Kopf: Rand- und Mehrfachkanten wie im Ausgangsnetz.
+- Augenteile: Überhang 0 mm².
+- In der Frontansicht schauen beide Pupillen gleich nach vorn.
+
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und

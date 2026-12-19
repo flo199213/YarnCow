@@ -42,8 +42,10 @@ def obj(b, name):
     bpy.context.scene.collection.objects.link(o); return o
 
 
-def boolean(o, cutter, op):
+def boolean(o, cutter, op, tol=False):
     m = o.modifiers.new("b", "BOOLEAN"); m.operation = op; m.object = cutter; m.solver = "EXACT"
+    if tol:
+        m.use_self = True
     bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="b"); cutter.hide_set(True)
 
 
@@ -111,8 +113,9 @@ def oval_feld(P, ax, e1, e2, cu, cv, A, B, front, t_back, seg=SEG):
     for i in range(1, NB + 1):
         s = math.sin(0.5 * math.pi * i / NB)
         ringe.append([V_(u, v, front(u, v)) for u, v in ring_pts(cu, cv, A * s, B * s, seg)])
-    unten = [V_(u, v, t_back) for u, v in ring_pts(cu, cv, A, B, seg)]
-    mitte = V_(cu, cv, t_back)
+    tb = t_back if callable(t_back) else (lambda u, v: t_back)
+    unten = [V_(u, v, tb(u, v)) for u, v in ring_pts(cu, cv, A, B, seg)]
+    mitte = V_(cu, cv, tb(cu, cv))
     for k in range(seg):
         j = (k + 1) % seg; b.faces.new((top, ringe[0][k], ringe[0][j]))
     for R0, R1 in zip(ringe[:-1] + [ringe[-1]], ringe[1:] + [unten]):
@@ -151,27 +154,118 @@ def ell_abstand(u, v, A, B):
     return 0.5 * (lo + hi)
 
 
-info = {}
-kopf_schnitte = []
+def rahmen(ax):
+    e2 = np.array([0, 0, 1.0]); e2 = e2 - ax * (e2 @ ax); e2 /= np.linalg.norm(e2); e1 = np.cross(e2, ax)
+    return (-e1 if e1[1] < 0 else e1), e2                # e1 = im Bild rechts (+y), e2 = oben
+
+
+# alte Augen der Vorlage
+alt = {}
 for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
     m = (col == C_EYE) & (np.sign(ct[:, 1]) == s)
     ax = cr[m].sum(0); ax /= np.linalg.norm(ax)
     P = (ct[m] * ar[m, None]).sum(0) / ar[m].sum()
     rel = ct[m] - P; t = rel @ ax; P = P + ((rel - np.outer(t, ax)) * ar[m, None]).sum(0) / ar[m].sum()
-    rel = ct[m] - P; t = rel @ ax; r = np.linalg.norm(rel - np.outer(t, ax), axis=1)
-    kr = (r > R_UMRISS - 0.5) & (r < R_UMRISS + 0.1)
-    tE = float(np.median(t[kr]))                         # Augenrand: Höhe der Vorlage am alten Umriss
-    tB = tE - GRIP
-    e2 = np.array([0, 0, 1.0]); e2 = e2 - ax * (e2 @ ax); e2 /= np.linalg.norm(e2); e1 = np.cross(e2, ax)
-    if e1[1] < 0:
-        e1 = -e1                                         # e1 = im Bild rechts (+y), e2 = oben
+    alt[name] = (P, ax)
+# symmetrische neue Lage: Mittel aus Auge und gespiegeltem Gegenauge
+SP = np.array([1, -1, 1.0])
+neu_lage = {}
+for name, gegen in (("auge_links", "auge_rechts"), ("auge_rechts", "auge_links")):
+    P = 0.5 * (alt[name][0] + alt[gegen][0] * SP); ax = alt[name][1] + alt[gegen][1] * SP; ax /= np.linalg.norm(ax)
+    neu_lage[name] = (P, ax)
+    print(name, "alt", alt[name][0].round(2), alt[name][1].round(3), "-> neu", P.round(2), ax.round(3),
+          "Gierwinkel %.1f°" % math.degrees(math.atan2(abs(ax[1]), ax[0])))
+
+# ---------------------------------------------------------------- Kopf: alte Augen glatt zumachen
+from mathutils.bvhtree import BVHTree
+bpy.ops.wm.stl_import(filepath=a[2]); ko = bpy.context.selected_objects[0]
+K = bmesh.new(); K.from_mesh(ko.data); K.transform(ko.matrix_world); v0 = K.calc_volume(signed=True)
+bpy.data.objects.remove(ko)
+RF = float(os.environ.get("RF", "7.0")); NA = 128; NF = int(os.environ.get("NF", "10"))
+
+
+def tiefster_treffer(bvh, o, d, tmin):
+    """tiefster eintretender Treffer entlang d (Fläche unter überhängenden Strähnen)."""
+    best = None; p = Vector(o); dd = Vector(d)
+    for _ in range(20):
+        hit = bvh.ray_cast(p, dd)
+        if hit[0] is None:
+            break
+        t_ = (hit[0] - Vector(o)).dot(dd)
+        if hit[1].dot(dd) < 0:
+            best = t_
+        p = hit[0] + dd * 1e-3
+    return best
+
+
+bvh = BVHTree.FromBMesh(K)
+fuell, ab = [], []
+for name, (P, ax) in alt.items():
+    e1, e2 = rahmen(ax)
+    th = 2 * np.pi * np.arange(NA) / NA; h = np.zeros(NA)
+    for k_ in range(NA):
+        q = P + ax * 30 + RF * (e1 * math.cos(th[k_]) + e2 * math.sin(th[k_]))
+        tt = tiefster_treffer(bvh, q, -ax, None)
+        h[k_] = 30 - tt
+    g_ = np.exp(-0.5 * (np.r_[0:NA // 2, -NA // 2:0] / 2.5) ** 2); h = np.real(np.fft.ifft(np.fft.fft(h) * np.fft.fft(g_ / g_.sum())))
+    c_ = np.fft.fft(h) / NA
+    def H(u, v, c_=c_):
+        r = min(1.0, math.hypot(u, v) / RF); phi = math.atan2(v, u); z = c_[0].real
+        for n in range(1, NF):
+            z += 2 * (c_[n] * (r ** n) * complex(math.cos(n * phi), math.sin(n * phi))).real
+        return z
+    print(name, "alte Fläche am Rand t %.2f..%.2f (Mitte %.2f)" % (h.min(), h.max(), H(0, 0)))
+    fuell.append(oval_feld(P, ax, e1, e2, 0, 0, RF + 0.3, RF + 0.3, lambda u, v, H=H: H(u, v) + 0.05 - 0.4 * (math.hypot(u, v) / (RF + 0.3)) ** 4, -7.0))
+    ab.append(oval_feld(P, ax, e1, e2, 0, 0, RF, RF, lambda u, v: 12.0, H))
+
+
+def vereint(bs):
+    me = bpy.data.meshes.new("v"); b = bmesh.new()
+    for x in bs:
+        x.to_mesh(me); b.from_mesh(me)
+    return b
+
+
+kopf = obj(K, "kopf")
+boolean(kopf, obj(vereint(fuell), "fuell"), "UNION")
+boolean(kopf, obj(vereint(ab), "ab"), "DIFFERENCE")
+K = bmesh.new(); K.from_mesh(kopf.data); bpy.data.objects.remove(kopf)
+print("nach Füllen: Volumen %+.2f cm³" % ((K.calc_volume(signed=True) - v0) / 1000), "Rand", sum(1 for e in K.edges if len(e.link_faces) == 1),
+      "nm", sum(1 for e in K.edges if not e.is_manifold))
+for name, (P, ax) in alt.items():
+    band = [v for v in K.verts if abs(np.linalg.norm((np.array(v.co[:]) - P) - ax * ((np.array(v.co[:]) - P) @ ax)) - RF) < 2.0
+            and -6 < (np.array(v.co[:]) - P) @ ax < 13]
+    for _ in range(int(os.environ.get("NAHT_IT", "14"))):
+        pos = {v: v.co * 0.5 + 0.5 * sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in band}
+        for v, p_ in pos.items():
+            v.co = p_
+    print(name, "alte Augenstelle zu, Naht geglättet:", len(band))
+bvh = BVHTree.FromBMesh(K)
+
+info = {}
+kopf_schnitte = []
+rand_t = {}
+for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
+    P, ax = neu_lage[name]; e1, e2 = rahmen(ax)
+    # Augenrand: Kopffläche entlang des neuen Umrisses (unteres Drittel, damit das Auge nirgends übersteht)
+    ts = []
+    for k_ in range(96):
+        ph_ = 2 * math.pi * k_ / 96; q = P + ax * 30 + e1 * (AW + 0.5) * math.cos(ph_) + e2 * (BW + 0.5) * math.sin(ph_)
+        tt = tiefster_treffer(bvh, q, -ax, None)
+        if tt is not None:
+            ts.append(30 - tt)
+    rand_t[name] = (P, ax, e1, e2, ts)
+tE_sym = float(np.mean([np.percentile(v[4], float(os.environ.get("RAND_PZ", "25"))) for v in rand_t.values()]))
+for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
+    P, ax, e1, e2, ts = rand_t[name]
+    tE = tE_sym; tB = tE - GRIP
     nase = -1.0 if s > 0 else 1.0                        # Richtung zur Nase in e1
     pu, pv = nase * P_NASE, -P_AB                        # Pupillenmitte
     gu, gv = pu + G_RECHTS[name], pv + G_AUF             # Glanzpunktmitte
     D = lambda u, v: tE + WOELB * math.sqrt(max(0.0, 1 - (u / AW) ** 2 - (v / BW) ** 2))
     Df = lambda u, v: D(u, v) + LIFT
     tR = tE - REC
-    print(name, "Achse", ax.round(3), "Mitte", P.round(2), "Rand t %.2f Rückseite t %.2f" % (tE, tB),
+    print(name, "Achse", ax.round(3), "Mitte", P.round(2), "Rand t %.2f (Fläche %.2f..%.2f) Rückseite t %.2f" % (tE, min(ts), max(ts), tB),
           "weiß %.1fx%.1f Pupille %.1fx%.1f Glanz %.1fx%.1f" % (2 * AW, 2 * BW, 2 * AP, 2 * BP, 2 * G_A, 2 * G_B))
     # weiß: Wölbung - Pupillenmulde + Glanzzapfen
     wo = obj(oval_feld(P, ax, e1, e2, 0, 0, AW, BW, D, tB), name + "_weiss")
@@ -191,17 +285,10 @@ for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
     info[name] = dict(achse=list(ax), mitte=list(P), e1=list(e1), e2=list(e2), weiss=[AW, BW], pupille=[pu, pv, AP, BP],
                       glanz=[gu, gv, G_A, G_B], t_rand=tE, t_rueck=tB, t_mulde=tR, oben_schwarz=list(ax))
 json.dump(info, open(os.path.join(out_dir, "augen.json"), "w"), indent=1)
-if os.environ.get("NUR_TEILE"):
-    for name, b, *_ in kopf_schnitte:
-        blib.save_stl(b, os.path.join(out_dir, f"{name}_kopfschnitt.stl"))
-    sys.exit(0)
 
 # ---------------------------------------------------------------- Kopf
-bpy.ops.wm.stl_import(filepath=a[2]); ko = bpy.context.selected_objects[0]
-K = bmesh.new(); K.from_mesh(ko.data); K.transform(ko.matrix_world); v0 = K.calc_volume(signed=True)
 kopf = obj(K, "kopf")
-for name, b, *_ in kopf_schnitte:
-    boolean(kopf, obj(b, name + "_ks"), "DIFFERENCE")
+boolean(kopf, obj(vereint([b for _, b, *_ in kopf_schnitte]), "ks"), "DIFFERENCE")
 K = bmesh.new(); K.from_mesh(kopf.data)
 for name, b, P, ax, e1, e2, t0 in kopf_schnitte:
     band = []
@@ -220,6 +307,40 @@ for name, b, P, ax, e1, e2, t0 in kopf_schnitte:
         for v, p_ in pos.items():
             v.co = p_
     print(name, "Muldenrand geglättet: Punkte", len(band))
+# Aufräumen: entartete Splitter (aus Boolean + Glätten) und lose Kleinteile in der Augengegend
+nah = lambda co: any((Vector(co) - Vector(P_)).length < 14 for P_, _ in list(alt.values()) + list(neu_lage.values()))
+bmesh.ops.triangulate(K, faces=[f for f in K.faces if len(f.verts) > 3])
+bmesh.ops.remove_doubles(K, verts=[v for v in K.verts if nah(v.co)], dist=2e-4)
+bmesh.ops.dissolve_degenerate(K, dist=1e-4, edges=[e for e in K.edges if nah(e.verts[0].co)])
+from collections import defaultdict
+gl = defaultdict(list)
+for f in K.faces:
+    if nah(f.verts[0].co):
+        gl[frozenset(v.index for v in f.verts)].append(f)
+K.verts.index_update()
+gl = defaultdict(list)
+for f in K.faces:
+    if nah(f.verts[0].co):
+        gl[frozenset(v.index for v in f.verts)].append(f)
+dop = [f for fs in gl.values() if len(fs) > 1 for f in fs]
+bmesh.ops.delete(K, geom=dop, context="FACES")
+print("doppelte Flächen entfernt", len(dop))
+seen = set(); klein = []
+for f0 in K.faces:
+    if f0 in seen: continue
+    st = [f0]; comp = []; seen.add(f0)
+    while st:
+        f = st.pop(); comp.append(f)
+        for e in f.edges:
+            if not e.is_manifold:
+                continue
+            for g in e.link_faces:
+                if g not in seen: seen.add(g); st.append(g)
+    if len(comp) < 200 and nah(comp[0].calc_center_median()):
+        klein += comp
+bmesh.ops.delete(K, geom=klein, context="FACES")
+bmesh.ops.delete(K, geom=[v for v in K.verts if not v.link_faces], context="VERTS")
+print("aufgeräumt: Flächen entfernt", len(klein))
 print("Kopf: Volumen -%.2f cm³" % ((v0 - K.calc_volume(signed=True)) / 1000), "Randkanten", sum(1 for e in K.edges if len(e.link_faces) == 1),
       "nicht-mannigfaltig", sum(1 for e in K.edges if not e.is_manifold))
 blib.save_stl(K, a[3])
