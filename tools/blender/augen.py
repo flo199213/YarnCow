@@ -1,10 +1,12 @@
-"""Zweiteilige Augen (Blender, bmesh + exakte Booleans).
+"""Zweiteilige Augen nach dem Foto (Blender, bmesh + exakte Booleans).
 
-Je Auge: weißes Auge (Scheibe in der Kopftasche, Presspassung) mit ovalem Zapfen oben rechts in Blickrichtung,
-darauf gepresst die schwarze Kappe (Wölbung nach der Vorlage, runder Umriss, flache Rückseite) mit ovalem Loch,
-durch das der weiße Zapfen bündig als Glanzpunkt nach vorn kommt. Beide Teile liegen flach (Rückseite aufs Bett).
-Kopf: alte Knopfbohrung und Augenfläche komplett weg: Tasche (Presspassung) + Lidmulde als Kegel um den
-Augenrand, Rand der Mulde weich geglättet.
+Je Auge (Maße aus dem Nahfoto, Größe an den Augenstellen der Vorlage):
+- weißes Auge: ovale Wölbung mit flacher Rückseite in der Kopftasche (Presspassung), vorn eine ovale Mulde
+  für die Pupille (zur Nase hin und leicht nach unten versetzt) und ein ovaler Zapfen oben in der Pupille;
+- schwarze Pupille: ovale Kappe mit flacher Rückseite, folgt vorn der Augenwölbung (etwas erhaben), mit Loch,
+  durch das der weiße Zapfen bündig als Glanzpunkt kommt.
+Beide Teile liegen flach (Rückseite aufs Bett). Kopf: alte Augen komplett weg: ovale Tasche + Lidmulde
+(Kegel), Rand der Mulde weich geglättet.
 Aufruf: blender -b -P augen.py -- <h0-Präfix> <h0_farbe.npy> <kopf.stl> <aus_kopf.stl> <aus_dir>
 Env NUR_TEILE=1: nur Augenteile (schnelle Bilder).
 """
@@ -85,6 +87,70 @@ def oval_prisma(P, ax, e1, e2, cu, cv, A, B, rot, t0, t1, seg=96):
     return b
 
 
+
+# Maße aus dem Nahfoto (Verhältnisse) auf die Augenstellen der Vorlage
+AW, BW = float(os.environ.get("AW", "5.6")), float(os.environ.get("BW", "7.2"))   # weiß: Halbachsen quer/hoch
+AP, BP = float(os.environ.get("AP", "4.15")), float(os.environ.get("BP", "6.35"))   # Pupille
+P_NASE, P_AB = 0.65, 0.05                                 # Pupillen-Versatz zur Nase / nach unten
+G_A, G_B = 0.31 * AP, 0.31 * BP                          # Glanzpunkt-Halbachsen
+G_AUF = 0.22 * 2 * BP                                    # Glanzpunkt über Pupillenmitte
+G_RECHTS = {"auge_rechts": 0.076 * 2 * AP, "auge_links": 0.23 * 2 * AP}   # im Bild nach rechts
+WOELB = float(os.environ.get("WOELB", "1.6"))            # Wölbung weiß (Rand -> Mitte)
+LIFT, REC = 0.5, 0.7                                     # Pupille steht vor / Mulde unter Augenrand
+NB = 40
+
+
+def ring_pts(cu, cv, A, B, seg=SEG):
+    return [(cu + A * math.cos(2 * math.pi * k / seg), cv + B * math.sin(2 * math.pi * k / seg)) for k in range(seg)]
+
+
+def oval_feld(P, ax, e1, e2, cu, cv, A, B, front, t_back, seg=SEG):
+    """geschlossener Körper: ovaler Umriss, vorn Höhenfeld front(u, v), hinten Ebene t_back."""
+    b = bmesh.new(); V_ = lambda u, v, t: b.verts.new(Vector(P + ax * t + e1 * u + e2 * v))
+    top = V_(cu, cv, front(cu, cv)); ringe = []
+    for i in range(1, NB + 1):
+        s = math.sin(0.5 * math.pi * i / NB)
+        ringe.append([V_(u, v, front(u, v)) for u, v in ring_pts(cu, cv, A * s, B * s, seg)])
+    unten = [V_(u, v, t_back) for u, v in ring_pts(cu, cv, A, B, seg)]
+    mitte = V_(cu, cv, t_back)
+    for k in range(seg):
+        j = (k + 1) % seg; b.faces.new((top, ringe[0][k], ringe[0][j]))
+    for R0, R1 in zip(ringe[:-1] + [ringe[-1]], ringe[1:] + [unten]):
+        for k in range(seg):
+            j = (k + 1) % seg; b.faces.new((R0[k], R1[k], R1[j], R0[j]))
+    for k in range(seg):
+        j = (k + 1) % seg; b.faces.new((mitte, unten[j], unten[k]))
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    if b.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(b, faces=b.faces)
+    return b
+
+
+def oval_loft(P, ax, e1, e2, prof, seg=SEG):
+    """Körper aus Ringen [(d, t)]: Ellipse (AW+d, BW+d) auf Höhe t; Anfang/Ende mit Deckel."""
+    b = bmesh.new(); R_ = []
+    for d, t in prof:
+        R_.append([b.verts.new(Vector(P + ax * t + e1 * u + e2 * v)) for u, v in ring_pts(0, 0, AW + d, BW + d, seg)])
+    for R0, R1 in zip(R_[:-1], R_[1:]):
+        for k in range(seg):
+            j = (k + 1) % seg; b.faces.new((R0[k], R1[k], R1[j], R0[j]))
+    b.faces.new(R_[0][::-1]); b.faces.new(R_[-1])
+    bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    if b.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(b, faces=b.faces)
+    return b
+
+
+def ell_abstand(u, v, A, B):
+    """Abstand d (Ellipsen-Offset): (u/(A+d))² + (v/(B+d))² = 1, Bisektion."""
+    lo, hi = -min(A, B) + 1e-3, 40.0
+    for _ in range(40):
+        m_ = 0.5 * (lo + hi)
+        if (u / (A + m_)) ** 2 + (v / (B + m_)) ** 2 > 1: lo = m_
+        else: hi = m_
+    return 0.5 * (lo + hi)
+
+
 info = {}
 kopf_schnitte = []
 for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
@@ -93,44 +159,37 @@ for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
     P = (ct[m] * ar[m, None]).sum(0) / ar[m].sum()
     rel = ct[m] - P; t = rel @ ax; P = P + ((rel - np.outer(t, ax)) * ar[m, None]).sum(0) / ar[m].sum()
     rel = ct[m] - P; t = rel @ ax; r = np.linalg.norm(rel - np.outer(t, ax), axis=1)
-    k = r < 4.5                                         # Kugel mit Mitte auf der Achse: r² + t² = 2 t tc + (R² - tc²)
-    Am = np.c_[2 * t[k], np.ones(k.sum())]; sol = np.linalg.lstsq(Am, r[k] ** 2 + t[k] ** 2, rcond=None)[0]
-    tc = sol[0]; R = math.sqrt(sol[1] + tc * tc)
-    rE = R_UMRISS
-    kr = (r > rE - 0.5) & (r < rE + 0.1)
-    tE = float(np.median(t[kr])) if kr.sum() > 5 else tc   # Rand: Höhe der Vorlage am Umriss
-    tT = tc + R                                         # Kuppe aus der Kugel
-    CH = tT - tE                                        # Halbkugel-artig: Ellipse r²/rE² + (t-tE)²/CH² = 1
-    tB = tE - GRIP                                      # flache Rückseite
-    # Rahmen: e1 = in Blickrichtung rechts (Bild rechts = +y), e2 = oben
+    kr = (r > R_UMRISS - 0.5) & (r < R_UMRISS + 0.1)
+    tE = float(np.median(t[kr]))                         # Augenrand: Höhe der Vorlage am alten Umriss
+    tB = tE - GRIP
     e2 = np.array([0, 0, 1.0]); e2 = e2 - ax * (e2 @ ax); e2 /= np.linalg.norm(e2); e1 = np.cross(e2, ax)
     if e1[1] < 0:
-        e1 = -e1
-    print(name, "Achse", ax.round(3), "Mitte", P.round(2), "Kugel R %.2f (Mitte t %.2f)" % (R, tc), "Umriss r %.2f" % rE,
-          "Kuppe t %.2f Rand t %.2f Rückseite t %.2f" % (tT, tE, tB))
-    # Profil der Augenwölbung (Ellipse vom Rand tE bis zur Kuppe tT)
-    nb = 48
-    kuppe = [(0.0, tT)] + [(rE * math.sin((math.pi / 2) * i / nb), tE + CH * math.cos((math.pi / 2) * i / nb)) for i in range(1, nb + 1)]
-    tS = tE - TEIL_TIEF                                 # Trennebene weiß/schwarz (in der Kopftasche verdeckt)
-    cu, cv = GLANZ_AB * rE, GLANZ_AUF * rE
-    # schwarze Kappe: Wölbung bis zur Trennebene, flache Rückseite, ovales Loch für den Glanzpunkt
-    ko_ = obj(drehkoerper(kuppe + [(rE, tS), (0.0, tS)], P, ax, e1, e2), name + "_schwarz")
-    boolean(ko_, obj(oval_prisma(P, ax, e1, e2, cu, cv, GLANZ_A, GLANZ_B, GLANZ_DREH, tS - 1, tT + 2), name + "_loch"), "DIFFERENCE")
-    # weißes Auge: Scheibe (Trennebene bis Rückseite) + ovaler Zapfen bis in die Wölbung (= Glanzpunkt), PRESS kleiner
-    wo = obj(drehkoerper(kuppe + [(rE, tB), (0.0, tB)], P, ax, e1, e2), name + "_weiss")
-    boolean(wo, obj(oval_prisma(P, ax, e1, e2, cu, cv, GLANZ_A - PRESS, GLANZ_B - PRESS, GLANZ_DREH, tB - 1, tT + 2), name + "_zapfen"), "INTERSECT")
-    boolean(wo, obj(drehkoerper([(0.0, tS), (rE, tS), (rE, tB), (0.0, tB)], P, ax, e1, e2), name + "_scheibe"), "UNION")
+        e1 = -e1                                         # e1 = im Bild rechts (+y), e2 = oben
+    nase = -1.0 if s > 0 else 1.0                        # Richtung zur Nase in e1
+    pu, pv = nase * P_NASE, -P_AB                        # Pupillenmitte
+    gu, gv = pu + G_RECHTS[name], pv + G_AUF             # Glanzpunktmitte
+    D = lambda u, v: tE + WOELB * math.sqrt(max(0.0, 1 - (u / AW) ** 2 - (v / BW) ** 2))
+    Df = lambda u, v: D(u, v) + LIFT
+    tR = tE - REC
+    print(name, "Achse", ax.round(3), "Mitte", P.round(2), "Rand t %.2f Rückseite t %.2f" % (tE, tB),
+          "weiß %.1fx%.1f Pupille %.1fx%.1f Glanz %.1fx%.1f" % (2 * AW, 2 * BW, 2 * AP, 2 * BP, 2 * G_A, 2 * G_B))
+    # weiß: Wölbung - Pupillenmulde + Glanzzapfen
+    wo = obj(oval_feld(P, ax, e1, e2, 0, 0, AW, BW, D, tB), name + "_weiss")
+    boolean(wo, obj(oval_feld(P, ax, e1, e2, pu, pv, AP, BP, lambda u, v: tE + WOELB + 3, tR), name + "_mulde"), "DIFFERENCE")
+    boolean(wo, obj(oval_feld(P, ax, e1, e2, gu, gv, G_A - PRESS, G_B - PRESS, Df, tR - 0.3), name + "_zapfen"), "UNION")
+    # schwarz: Kappe (Presspassung in der Mulde), Loch für den Glanzpunkt
+    ko_ = obj(oval_feld(P, ax, e1, e2, pu, pv, AP - PRESS, BP - PRESS, Df, tR), name + "_schwarz")
+    boolean(ko_, obj(oval_prisma(P, ax, e1, e2, gu, gv, G_A, G_B, 0.0, tR - 1, tE + WOELB + 3), name + "_loch"), "DIFFERENCE")
     for o_, suf in ((ko_, "schwarz"), (wo, "weiss")):
         b = bmesh.new(); b.from_mesh(o_.data)
         print("  ", suf, "Flächen", len(b.faces), "nicht-mannigfaltig", sum(1 for e in b.edges if not e.is_manifold),
               "Volumen %.1f mm³" % b.calc_volume(signed=True))
         blib.save_stl(b, os.path.join(out_dir, f"{name}_{suf}.stl"))
-    # Kopf-Schnitt: Tasche (Presspassung) + Lidmulde (Kegel nach vorn)
-    rp = rE + PRESS; t0 = tE - MULDE_EIN; L = 10.0
-    kprof = [(0.0, tB - 0.3), (rp, tB - 0.3), (rp, t0), (rp + MULDE_K * L, t0 + L), (0.0, t0 + L)]
-    kopf_schnitte.append((name, drehkoerper(kprof, P, ax, e1, e2), P, ax, rp, t0))
-    info[name] = dict(achse=list(ax), mitte=list(P), R=R, tc=tc, r_umriss=rE, t_rand=tE, t_rueck=tB,
-                      oben_schwarz=list(ax), glanz=[cu, cv, GLANZ_A, GLANZ_B, GLANZ_DREH])
+    t0 = tE - MULDE_EIN; L = 10.0
+    kprof = [(PRESS, tB - 0.3), (PRESS, t0), (PRESS + MULDE_K * L, t0 + L)]
+    kopf_schnitte.append((name, oval_loft(P, ax, e1, e2, kprof), P, ax, e1, e2, t0))
+    info[name] = dict(achse=list(ax), mitte=list(P), e1=list(e1), e2=list(e2), weiss=[AW, BW], pupille=[pu, pv, AP, BP],
+                      glanz=[gu, gv, G_A, G_B], t_rand=tE, t_rueck=tB, t_mulde=tR, oben_schwarz=list(ax))
 json.dump(info, open(os.path.join(out_dir, "augen.json"), "w"), indent=1)
 if os.environ.get("NUR_TEILE"):
     for name, b, *_ in kopf_schnitte:
@@ -141,17 +200,20 @@ if os.environ.get("NUR_TEILE"):
 bpy.ops.wm.stl_import(filepath=a[2]); ko = bpy.context.selected_objects[0]
 K = bmesh.new(); K.from_mesh(ko.data); K.transform(ko.matrix_world); v0 = K.calc_volume(signed=True)
 kopf = obj(K, "kopf")
-for name, b, P, ax, rp, t0 in kopf_schnitte:
+for name, b, *_ in kopf_schnitte:
     boolean(kopf, obj(b, name + "_ks"), "DIFFERENCE")
 K = bmesh.new(); K.from_mesh(kopf.data)
-# Muldenrand weich: Punkte an der Schnittkante Kegel/Fell (außerhalb der Tasche) leicht glätten
-for name, b, P, ax, rp, t0 in kopf_schnitte:
-    def lage(v):
-        d = np.array(v.co[:]) - P; t = d @ ax; r = np.linalg.norm(d - ax * t); return r, t
+for name, b, P, ax, e1, e2, t0 in kopf_schnitte:
     band = []
     for v in K.verts:
-        r, t = lage(v)
-        if t > t0 + 0.05 and rp + 0.05 < r < rp + MULDE_K * (t - t0) + RAND_B and t < t0 + 10:
+        d_ = np.array(v.co[:]) - P; t = d_ @ ax
+        if not (t0 + 0.05 < t < t0 + 10):
+            continue
+        u, w = d_ @ e1, d_ @ e2
+        if abs(u) > AW + 15 or abs(w) > BW + 15:
+            continue
+        dd = ell_abstand(u, w, AW, BW)
+        if PRESS + 0.05 < dd < PRESS + MULDE_K * (t - t0) + RAND_B:
             band.append(v)
     for _ in range(int(os.environ.get("RAND_IT", "6"))):
         pos = {v: v.co * 0.5 + 0.5 * sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in band}

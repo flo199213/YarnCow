@@ -6,11 +6,11 @@
    "datei": "modelle/auge_links.glb",
    "farbe": "Weiß",
    "hex": "#F2F2EE",
-   "beschreibung": "Weißes Auge: Scheibe Ø11,2 in der Kopftasche (Presspassung 0,15 mm), vorne ovaler Zapfen = Glanzpunkt; flach auf der Rückseite drucken",
+   "beschreibung": "Weißes Auge nach Foto: oval 11,2 × 14,4 mm, Rückseite in der Kopftasche (Presspassung 0,15 mm), vorn ovale Mulde für die Pupille und Zapfen = Glanzpunkt; flach auf der Rückseite drucken",
    "druckmass_mm": [
     11.2,
-    11.2,
-    6.1
+    14.4,
+    5.1
    ],
    "volumen_cm3": 0.2,
    "eltern": "kopf",
@@ -21,11 +21,11 @@
    "datei": "modelle/auge_rechts.glb",
    "farbe": "Weiß",
    "hex": "#F2F2EE",
-   "beschreibung": "Weißes Auge: Scheibe Ø11,2 in der Kopftasche (Presspassung 0,15 mm), vorne ovaler Zapfen = Glanzpunkt; flach auf der Rückseite drucken",
+   "beschreibung": "Weißes Auge nach Foto: oval 11,2 × 14,4 mm, Rückseite in der Kopftasche (Presspassung 0,15 mm), vorn ovale Mulde für die Pupille und Zapfen = Glanzpunkt; flach auf der Rückseite drucken",
    "druckmass_mm": [
     11.2,
-    11.2,
-    6.4
+    14.4,
+    5.1
    ],
    "volumen_cm3": 0.2,
    "eltern": "kopf",
@@ -426,11 +426,11 @@
    "datei": "modelle/pupille_links.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Schwarze Kappe mit Wölbung nach der Vorlage, ovales Loch für den Glanzpunkt; auf das weiße Auge pressen (0,15 mm); flach auf der Rückseite drucken",
+   "beschreibung": "Schwarze Pupille nach Foto: oval 8,0 × 12,4 mm, zur Nase versetzt, in die Mulde des weißen Auges gepresst, Loch oben für den weißen Glanzpunkt; flach drucken",
    "druckmass_mm": [
-    11.2,
-    11.2,
-    4.2
+    8.0,
+    12.4,
+    2.8
    ],
    "volumen_cm3": 0.3,
    "eltern": "kopf",
@@ -441,11 +441,11 @@
    "datei": "modelle/pupille_rechts.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Schwarze Kappe mit Wölbung nach der Vorlage, ovales Loch für den Glanzpunkt; auf das weiße Auge pressen (0,15 mm); flach auf der Rückseite drucken",
+   "beschreibung": "Schwarze Pupille nach Foto: oval 8,0 × 12,4 mm, zur Nase versetzt, in die Mulde des weißen Auges gepresst, Loch oben für den weißen Glanzpunkt; flach drucken",
    "druckmass_mm": [
-    11.2,
-    11.2,
-    4.5
+    8.0,
+    12.4,
+    2.8
    ],
    "volumen_cm3": 0.3,
    "eltern": "kopf",

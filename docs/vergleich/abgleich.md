@@ -315,23 +315,35 @@ Bilder: `docs/vergleich/maul_details/` (Front, beide Mundwinkel, Fadenöffnung, 
     (verdeckt).
 - **Kopf:** 2,0 cm³ für den Kanal entfernt. Randkanten und nicht-mannigfaltige Kanten wie vorher (1 bzw. 4).
 
-## Augen zweiteilig (19.12.2026)
+## Augen zweiteilig, oval nach Foto (19.12.2026)
 
-Bilder: `docs/vergleich/augen/`. Vorbild: Foto des gedruckten Originals (schwarze Augen mit weißem Glanzpunkt
-oben rechts).
+Bilder: `docs/vergleich/augen/` (`augen_oval_vs_foto.png`: oben Foto, unten je Auge entlang seiner Achse;
+`augen_oval_front.png`). Vorbild: Nahfoto des gedruckten Originals. Die Verhältnisse stammen aus dem Foto, die
+Größe aus den Augenstellen der Vorlage. Die Foto-Größe (17–19 × 22 mm) war laut Auftraggeber zu groß.
 
-- **Weißes Auge** (`auge_*`): Scheibe Ø 11,2 mm, sitzt mit Presspassung in der Kopftasche. Vorne trägt sie
-  einen ovalen Zapfen (2,2 × 2,8 mm, 25° gedreht), dessen Oberseite die Augenwölbung fortsetzt.
-- **Schwarze Kappe** (`pupille_*`): Die Wölbung folgt der Vorlage (Umriss r 5,6 mm, Kuppe aus Kugelfit, Rand
-  auf Höhe der Vorlage). Flache Rückseite, ovales Loch mit 0,15 mm Presspassung zum Zapfen. Die Trennebene
-  liegt 1 mm unter dem Augenrand in der Tasche (verdeckt).
-- Alle vier Teile liegen flach auf ihrer Rückseite: kein Überhang, keine Stützen.
+| Maß (aus dem Foto, je Auge segmentiert) | Foto | Modell |
+|---|---|---|
+| Weiß, Breite : Höhe | 0,78 | 11,2 × 14,4 mm (0,78) |
+| Pupille / Weiß (Breite, Höhe) | 0,79 / 0,95 | 8,3 × 12,7 mm (0,74 / 0,88) |
+| Pupille versetzt | zur Nase, leicht nach unten | 0,65 mm zur Nase, 0,05 mm nach unten |
+| Glanzpunkt / Pupille | 0,31 | 2,6 × 3,9 mm |
+| Glanzpunkt-Lage | 0,22 Pupillenhöhe über der Mitte, im Bild rechts | gleich |
+
+Wegen der Druckbarkeit bleibt der weiße Rand mindestens 0,8 mm (zwei Linien) breit. Die Pupille ist deshalb
+etwas kleiner als im Foto.
+
+- **Weißes Auge** (`auge_*`):
+  - Ovale Wölbung (1,6 mm hoch) mit flacher Rückseite, steckt mit Presspassung in der ovalen Kopftasche.
+  - Vorn eine ovale Mulde (0,7 mm unter dem Augenrand) für die Pupille.
+  - Darin ein Zapfen (0,15 mm kleiner als das Loch), dessen Oberseite bündig mit der Pupille abschließt.
+- **Schwarze Pupille** (`pupille_*`): flache Rückseite, Umriss 0,15 mm kleiner als die Mulde. Sie folgt vorn
+  der Augenwölbung und steht 0,5 mm vor. Das Loch für den Glanzpunkt sitzt oben.
+- Alle vier Teile liegen flach auf ihrer Rückseite: Überhang 0 mm².
 - **Kopf:**
-  - Alte Knopfbohrungen und Augenfläche samt Lidfetzen vor dem Auge sind weg. Die neue Tasche Ø 11,5 umfasst
-    die alten Bohrungen und ist 0,15 mm tiefer.
-  - Um den Augenrand liegt eine Lidmulde (Kegel, 0,8 mm je mm), deren Rand weich geglättet ist.
-  - Vor dem Auge (r < 5 mm) ist keine Kopffläche mehr.
+  - Alte Augen komplett weg: ovale Tasche (Weiß + 0,15 mm) und Lidmulde als ovaler Kegel. Der Rand der Lidmulde
+    ist weich geglättet.
   - Randkanten und nicht-mannigfaltige Kanten wie vorher (1 bzw. 4).
+  - Volumen −1,58 cm³.
 
 ## Offen für Schritt 2 (erst nach Freigabe)
 
