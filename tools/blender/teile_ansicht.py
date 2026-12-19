@@ -16,7 +16,7 @@ for i, (p, col) in enumerate(cfg["teile"]):
         b = blib.load_bin(p); me = bpy.data.meshes.new(f"t{i}"); b.to_mesh(me); o = bpy.data.objects.new(f"t{i}", me); sc.collection.objects.link(o)
     m = bpy.data.materials.new(f"m{i}"); m.diffuse_color = (*col, 1); o.data.materials.clear(); o.data.materials.append(m)
 sc.render.engine = "BLENDER_WORKBENCH"; sc.display.shading.light = "STUDIO"; sc.display.shading.color_type = "MATERIAL"
-sc.display.shading.show_cavity = True; sc.render.resolution_x = sc.render.resolution_y = 700
+sc.display.shading.show_cavity = True; sc.render.resolution_x = sc.render.resolution_y = int(os.environ.get("RES", "700"))
 cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.type = "ORTHO"
 for name, d, t, w in cfg["ansichten"]:
     d = Vector(d).normalized(); cam.location = Vector(t) + d * 400; cam.data.ortho_scale = w; cam.data.clip_end = 2000

@@ -42,7 +42,7 @@ for s in cand:
 # Ausfransungen der Bemalung schließen: geodätisches Schließen (Dilatation + Erosion um <r> mm) auf den Flächen
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
-r_sch = float(os.environ.get("SCHLIESSEN", "2.5"))
+r_sch = float(os.environ.get("SCHLIESSEN", "3.5"))
 if r_sch > 0:
     bc = np.array([R.faces[i].calc_center_median()[:] for i in best]); lo = bc.min(0) - 3 * r_sch; hi = bc.max(0) + 3 * r_sch
     L = [f for f in R.faces if np.all((np.array(f.calc_center_median()[:]) > lo) & (np.array(f.calc_center_median()[:]) < hi))]
@@ -71,14 +71,68 @@ if r_sch > 0:
                     comp.add(g.index); st.append(g.index)
     print("Schließen", r_sch, "mm:", len(best), "->", len(comp), "Dreiecke")
     best = comp
+# Unterseite: Naht in die Kante legen, an der das Maul ins Fell übergeht. Von der Farbfläche aus über glatte
+# Fläche (Knick < KANTE_KNICK°) weiterwachsen, nur nach unten gewandte Dreiecke unterhalb der Maulmitte, max. KANTE_MAX mm.
+k_knick = math.radians(float(os.environ.get("KANTE_KNICK", "15"))); k_max = float(os.environ.get("KANTE_MAX", "8"))
+if k_max > 0:
+    zm = sum((R.faces[i].calc_center_median() for i in best), Vector()) / len(best)
+    def unten(f):
+        return f.normal.z < -float(os.environ.get("KANTE_NZ", "0.65")) and f.calc_center_median().z < zm.z
+    rand0 = [R.faces[i] for i in best]
+    dist = {}; st = []
+    for f in rand0:
+        for e in f.edges:
+            for g in e.link_faces:
+                if g.index not in best and g not in dist and unten(g) and f.normal.angle(g.normal, 0) < k_knick:
+                    dist[g] = (g.calc_center_median() - f.calc_center_median()).length; st.append(g)
+    while st:
+        f = st.pop()
+        for e in f.edges:
+            if len(e.link_faces) != 2:
+                continue
+            for g in e.link_faces:
+                if g is f or g.index in best or not unten(g) or f.normal.angle(g.normal, 0) >= k_knick:
+                    continue
+                d = dist[f] + (g.calc_center_median() - f.calc_center_median()).length
+                if d < k_max and d < dist.get(g, 1e9):
+                    dist[g] = d; st.append(g)
+    print("Unterseite bis zur Kante:", len(dist), "Dreiecke dazu")
+    best = best | {f.index for f in dist}
+# dünne Ausläufer (bemalte Bartsträhnen) entfernen: geodätisches Öffnen (Erosion + Dilatation um <r> mm)
+r_off = float(os.environ.get("OEFFNEN", "1.0"))
+if r_off > 0 and r_sch > 0:
+    inb = np.array([L[j].index in best for j in range(len(L))])
+    d3 = dijkstra(G, indices=np.nonzero(~inb)[0], min_only=True, limit=r_off)
+    kern = inb & ~np.isfinite(d3)
+    sub = G[inb][:, inb]; ib = np.nonzero(inb)[0]; pos = {j: k for k, j in enumerate(ib)}
+    d4 = dijkstra(sub, indices=[pos[j] for j in np.nonzero(kern)[0]], min_only=True, limit=r_off * 1.05)
+    behalten = {L[ib[k]].index for k in np.nonzero(np.isfinite(d4))[0]}
+    ausser = {i for i in best if i not in li}
+    neu2 = behalten | ausser
+    st = [max(neu2, key=lambda i: 0) ]
+    st = [i for i in neu2 if R.faces[i].calc_center_median().x > zm.x][:1] or [next(iter(neu2))]
+    comp = set(st)
+    while st:
+        f = R.faces[st.pop()]
+        for e in f.edges:
+            for g in e.link_faces:
+                if g.index in neu2 and g.index not in comp:
+                    comp.add(g.index); st.append(g.index)
+    print("Öffnen", r_off, "mm:", len(best), "->", len(comp), "Dreiecke")
+    best = comp
 # eingeschlossene Inseln (Löcher in der Fläche) gehören dazu: nur die längste Randschleife zählt
 edges = [e for i in best for e in R.faces[i].edges if sum(1 for g in e.link_faces if g.index in best) == 1]
 loops = blib.loops_from_edges(edges)
 outer = max(loops, key=lambda L: sum((L[i].co - L[i - 1].co).length for i in range(len(L))))
+for i in best:
+    R.faces[i][FL] = 1          # Farbfläche markieren (geteilte Dreiecke erben die Markierung)
 if os.environ.get("NUR_FARBE"):
     b2 = R.copy(); b2.faces.ensure_lookup_table()
     bmesh.ops.delete(b2, geom=[f for f in b2.faces if f.index not in best], context="FACES")
-    blib.save_bin(b2, os.environ["NUR_FARBE"]); print("Farbfläche gespeichert"); sys.exit(0)
+    blib.save_bin(b2, os.environ["NUR_FARBE"])
+    b3 = R.copy(); b3.faces.ensure_lookup_table()
+    bmesh.ops.delete(b3, geom=[f for f in b3.faces if f.index in best], context="FACES")
+    blib.save_bin(b3, os.environ["NUR_FARBE"] + "_rest"); print("Farbfläche gespeichert"); sys.exit(0)
 print("Maulfläche (Farbe)", len(best), "Dreiecke; Randschleifen", len(loops), "außen", len(outer), "Punkte")
 # 2. Kurve glätten (gleichmäßig neu abtasten, Gauß), auf die Fläche projizieren
 P = np.array([v.co[:] for v in outer]); Q = np.vstack([P, P[:1]])
@@ -178,8 +232,10 @@ maul = {start}; st = [start]
 while st:
     f = st.pop()
     for e in f.edges:
+        if e in grenze:            # die Nahtlinie ist eine harte Grenze
+            continue
         for g in e.link_faces:
-            if g not in maul and (g not in zl or g in innen):
+            if g not in maul and ((g not in zl and g[FL] == 1) or g in innen):
                 maul.add(g); st.append(g)
 # kleine Inseln im Streifen der jeweils anderen Seite zuschlagen (Kopf-Flecken im Maul, Maul-Flecken am Kopf)
 for _ in range(3):
@@ -207,6 +263,42 @@ for _ in range(3):
     print("Inseln umgeschlagen", flip)
     if not flip:
         break
+# Maul-Dreiecke, die nahe der Naht klar außerhalb liegen (Fasern in Nachbarsträhnen), gehen an den Kopf
+aus = {f for f in maul if ck.find(f.calc_center_median())[2] < 4.0 and sg * seite(f.calc_center_median()) < -0.15} if os.environ.get("AUSSEN_WEG") else set()
+maul -= aus; print("außerhalb der Naht entfernt", len(aus))
+# Abschluss: vom Maul nur das zusammenhängende Hauptstück (über die Naht hinweg nicht verbunden) ...
+seen = set(); teile = []
+for f0 in maul:
+    if f0 in seen:
+        continue
+    comp = {f0}; st = [f0]; seen.add(f0)
+    while st:
+        f = st.pop()
+        for e in f.edges:
+            if e in grenze:
+                continue
+            for g in e.link_faces:
+                if g in maul and g not in seen:
+                    seen.add(g); comp.add(g); st.append(g)
+    teile.append(comp)
+haupt = max(teile, key=len); weg = len(maul) - len(haupt); maul = set(haupt)
+# ... und kleine Kopfstücke am Maul (< 25 mm², ohne Verbindung zum übrigen Kopf) gehen ans Maul
+dazu = 0; seen = set()
+for f0 in [g for f in maul for e in f.edges for g in e.link_faces if g not in maul]:
+    if f0 in seen:
+        continue
+    comp = {f0}; st = [f0]; seen.add(f0); A = f0.calc_area(); gross = False
+    while st and not gross:
+        f = st.pop()
+        for e in f.edges:
+            for g in e.link_faces:
+                if g not in maul and g not in comp:
+                    comp.add(g); seen.add(g); st.append(g); A += g.calc_area()
+                    if A > 25 or len(comp) > 20000:
+                        gross = True
+    if not gross and not (comp & aus):
+        maul |= comp; dazu += len(comp)
+print("Abschluss: Maul-Splitter entfernt", weg, "Kopf-Splitter zum Maul", dazu)
 print("Maul", len(maul), "Flächen", round(sum(f.calc_area() for f in maul), 1), "mm²; Kopf", len(R.faces) - len(maul))
 for f in R.faces:
     f[FL] = int(f in maul)
