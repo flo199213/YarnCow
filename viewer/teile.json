@@ -96,15 +96,15 @@
    "datei": "modelle/hinterkopf.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Hinterkopf (Vorlage des Auftraggebers) hinter dem Kopf, mit 2 Schrauben M3 (Senkung hinten) an der Kopfrückseite; gerade Extrusionen unten am Rücken und an den beiden Ausläufen in Blender zu Fell umgeformt: Strähnen mit Rillen, versetzten Spitzen und nach innen eingerollten Enden; Ebene x = 0 samt Umriss, Ausschnitt (Decke z = 142, Wände y = ±32,3) und Bohrungen unverändert; flach auf der Ebene x = 0 drucken, ohne Stützen",
+   "beschreibung": "Hinterkopf (Vorlage des Auftraggebers) hinter dem Kopf, mit 2 Schrauben M3 (Senkung hinten) an der Kopfrückseite; an den geraden Extrusionen (Band unten am Rücken, beide Ausläufe) in Blender nur die ankommende Fellstruktur leicht ergänzt (flache Strähnenrillen und feine Haarlinien, max. 0,6 mm), Form sonst wie Vorlage; Ebene x = 0 samt Umriss, Ausschnitt und Bohrungen unverändert; flach auf der Ebene x = 0 drucken, ohne Stützen",
    "druckmass_mm": [
     65.3,
     87.2,
     23.9
    ],
-   "volumen_cm3": 34.7,
+   "volumen_cm3": 35.4,
    "eltern": "kopf",
-   "dreiecke": 120000
+   "dreiecke": 65184
   },
   {
    "name": "ring_1_links",

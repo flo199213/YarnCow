@@ -18,7 +18,7 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 | Teil | Farbe | Druckmaß (mm) | Drucklage | Verbindung |
 |---|---|---|---|---|
 | kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm) |
-| hinterkopf | Holzbraun | 65 × 87 × 24 | Ebene x = 0 aufs Bett, ohne Stützen | Vorlage des Auftraggebers; 2 × M3 von hinten (Senkung) in die Kopfrückseite; Band unten am Rücken und Ausläufe in Blender zu Fell umgeformt (`tools/blender/hinterkopf_fell.py`) |
+| hinterkopf | Holzbraun | 65 × 87 × 24 | Ebene x = 0 aufs Bett, ohne Stützen | Vorlage des Auftraggebers; 2 × M3 von hinten (Senkung) in die Kopfrückseite; Fellstruktur an den geraden Extrusionen in Blender leicht ergänzt (`tools/blender/hinterkopf_fell.py`) |
 | maul | Hellbeige | 46 × 64 × 38 | Zapfenende aufs Bett, ohne Stützen | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 8 mm in der Mundmitte mit gerundetem Rand; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt |
 | nasenloch_links / nasenloch_rechts | Holzbraun | 11 × 6 × 10 | Rückseite aufs Bett (stehend) | Vorderseite = Original-Nasenloch; von hinten ins Maul einpressen (0,15 mm) und mit dem Schraubendreher bündig nach vorn drücken, dann Maul in den Kopf |
 | horn_links / horn_rechts | Hellbeige | 26 × 35 × 57 / 34 × 38 × 63 | Zapfenende aufs Bett, **Brim** | Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm), seitlich in die Kopftasche gesteckt (0,2 mm Spiel) |

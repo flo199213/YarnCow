@@ -25,8 +25,9 @@ CX, CY = 3.0, 4.6      # Achse für den Umlaufwinkel (vor der Schnittebene x = 0
 DT, DZ = 0.15, 0.25    # Rasterweite Winkel (°) / Höhe (mm)
 U_TIEF = 1.4           # Tiefe der unteren Fellschicht
 CURL = 1.2             # Einrollen der Spitzen
-KRONE = 0.9            # Wölbung je Strähne (Rille zwischen den Strähnen)
-MAXT = 3.2             # größte Abtragtiefe
+KRONE = 0.4            # Wölbung je Strähne (Rille zwischen den Strähnen)
+HAAR, HAAR_ABST = 0.3, 1.1   # feine Haarrillen: Tiefe / Abstand (mm)
+MAXT = 0.8             # größte Abtragtiefe (nur Oberflächenstruktur)
 TOL = 0.12             # Zugabe, damit unveränderte Bereiche nicht angeschnitten werden
 SEED = int(os.environ.get("SEED", "7"))
 
@@ -66,7 +67,7 @@ def sst(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def feld(cx, cy, sg, t0, t1, z0, z1, z_ansatz, seed, name, ausblenden=None, dt=DT, dz=DZ):
+def feld(cx, cy, sg, t0, t1, z0, z1, z_ansatz, seed, name, ausblenden=None, dt=DT, dz=DZ, haar=None, relief=1.0):
     """Außenradius r(θ, z) um die Achse (cx, cy) (Richtung (-cos θ, sg·sin θ)), Strähnen-Verschiebung D ≤ 0.
     Liefert T, Z, Richtungen, RF (Radius, unten aufgefüllt), D."""
     T = np.radians(np.arange(t0, t1 + 1e-9, dt))
@@ -154,8 +155,18 @@ def feld(cx, cy, sg, t0, t1, z0, z1, z_ansatz, seed, name, ausblenden=None, dt=D
             D = np.maximum(D, Dk)
         return D
 
-    D = np.maximum(schicht(aussen, 0.0, U_TIEF + 2, KRONE), schicht(innen, -U_TIEF, MAXT + 3, 0.6 * KRONE))
-    D = np.maximum(D, -(MAXT + 2.5 * (1 - sst(0.0, 4.0, E))))     # unten tiefer: Spitzen deutlich getrennt
+    # Nur flache Fellstruktur, kein Einfallen: leichte Wölbung je Strähne (Rille an den Strähnengrenzen)
+    D = np.full(TT.shape, -KRONE)
+    for s in aussen:
+        u = (TT - s["c"]) * s["R"] - s["drift"] * H
+        D = np.maximum(D, -KRONE * np.clip(np.abs(u) / s["b"], 0, 1) ** 2)
+    # feine Haarrillen, leicht wellig, folgen den Strähnen von oben
+    bogen = TT * rs[None, :]
+    nfl = np.random.default_rng(seed + 2)
+    pf = glatt(nfl.uniform(0, 6.28, len(T)), 40)[None, :]
+    v = bogen + 0.45 * np.sin(0.22 * H + pf) + 0.06 * H * np.sin(pf)
+    ht, ha, hp = haar or (HAAR, HAAR_ABST, 6)
+    D = D - ht * (0.5 + 0.5 * np.cos(2 * np.pi * v / ha)) ** hp
     # Strähnen laufen leicht schräg/wellig: Relief seitlich versetzt, alte gerade Grate abgetragen
     nrow = np.random.default_rng(seed + 1)
     amp = glatt(nrow.uniform(-1, 1, len(T)), 60); amp /= np.abs(amp).max()
@@ -168,26 +179,19 @@ def feld(cx, cy, sg, t0, t1, z0, z1, z_ansatz, seed, name, ausblenden=None, dt=D
         jump = np.abs(np.gradient(row)) > 0.6
         jump = np.convolve(jump.astype(float), np.ones(25), mode="same") > 0
         wj = 1 - np.clip(np.convolve(jump.astype(float), np.ones(15) / 15, mode="same"), 0, 1)
-        drel = np.clip(det_s - det_r, -1.0, 0.0) * wj
+        drel = np.clip(det_s - det_r, -0.4, 0.0) * wj * relief
         D[j] = D[j] + drel
-    D = np.clip(D, -MAXT - 2.5, 0.0) * sst(0.0, 1.2, H)
+    D = np.clip(D, -MAXT, 0.0) * sst(0.0, 1.5, H)
     if ausblenden is not None:
         D = D * ausblenden(ZZ, zbot[None, :])
     D = np.minimum(0.0, D + 0.3) * (MAXT + 2.5) / (MAXT + 2.2)   # keine flachen Streifschnitte
-    # Stufen/Absätze der Grundform zu Schrägen (≤ 45° je Höhe), nur abtragend
-    RB = RF.copy()
-    for j in range(1, len(Z)):
-        RB[j] = np.minimum(RB[j], RB[j - 1] + dz)
-    for j in range(len(Z) - 2, -1, -1):
-        RB[j] = np.minimum(RB[j], RB[j + 1] + dz)
-    D = D - (RF - RB) * (H > -0.2)
     xo = cx - RF * np.cos(TT)                                        # x des Außenpunkts
     D = np.maximum(D, -0.7 * np.maximum(-xo - 0.3, 0.0))          # zur Ebene x = 0: Abtrag ≤ 0,7 × Abstand (≈ 35°)
     k = np.exp(-0.5 * (np.arange(-4, 5) / 1.6) ** 2); k /= k.sum()
     D = np.apply_along_axis(lambda r: np.convolve(np.pad(r, 4, mode="edge"), k, mode="valid"), 1, D)
     D = np.apply_along_axis(lambda r: np.convolve(np.pad(r, 4, mode="edge"), k, mode="valid"), 0, D)
     # wo abgetragen wird, zügig tiefer (kurzer Streifschnitt-Bereich über scharfen Originalkanten), stetig
-    D = D - 0.4 * sst(0.0, 0.35, -D)
+    D = D - 0.15 * sst(0.0, 0.2, -D)
     D = np.maximum(D, -0.7 * np.maximum(-xo - 0.3, 0.0))
     print(name, "Abtrag max %.2f mm" % -D.min())
     return T, Z, C, S, RF, D, zbot
@@ -243,7 +247,7 @@ schalen = []
 for name, sg, z0 in (("Auslauf rechts (+y)", 1, 116.0), ("Auslauf links (-y)", -1, 129.0)):
     cy = sg * (Y_WAND - 1.3)
     T2, Z2, C2, S2, RF2, D2, zb2 = feld(1.0, cy, sg, -10, 90, z0, Z_DECKE + 0.5, Z_DECKE, SEED + (3 if sg > 0 else 5), name,
-                                         dt=0.1, dz=0.15)
+                                         dt=0.1, dz=0.15, haar=(0.22, 1.6, 3), relief=0.0)
     RI = np.where((RF2 > 0.5) & (D2 < -1e-3), RF2 + TOL + D2, 40.0)
     RI[Z2 > Z_DECKE] = 40.0
     RI = np.minimum(RI, 40.0)
