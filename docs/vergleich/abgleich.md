@@ -373,6 +373,20 @@ gleich (Mittel des 25-%-Werts der Kopffläche entlang des Umrisses).
 - Augenteile: Überhang 0 mm².
 - In der Frontansicht schauen beide Pupillen gleich nach vorn.
 
+## Augenlage nach Vorgabe (19.12.2026)
+
+Bild: `docs/vergleich/augen/augen_lage_final.png`. Vorgabe des Auftraggebers (markiertes Bild): Das linke Auge
+(Sicht der Kuh) bleibt, wo es ist; nur der Hinterschnitt in der Strähne darüber kommt weg. Das rechte Auge
+rückt zur Mitte.
+
+- **Linkes Auge:** unverändert (y +30,35, z 121,13, 38°, Rand t −0,09).
+- **Rechtes Auge:** 9 mm zur Mitte (y −21,35, z 121,13), gleicher Blickwinkel. Die Tiefe richtet sich nach der
+  Kopffläche an der neuen Stelle.
+- **Hinterschnitt:** Die Lidmulde lief als Kegel 10 mm nach vorn und schnitt dabei überhängende Strähnen von
+  unten an. Sie ist jetzt auf 3 mm begrenzt, die Strähnen bleiben vollständig.
+- **Kopf:** Rand- und Mehrfachkanten wie im Ausgangsnetz (1 bzw. 4).
+- **Augenteile:** unverändert (Überhang 0 mm²).
+
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und

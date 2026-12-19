@@ -172,6 +172,8 @@ SP = np.array([1, -1, 1.0])
 neu_lage = {}
 for name, gegen in (("auge_links", "auge_rechts"), ("auge_rechts", "auge_links")):
     P = 0.5 * (alt[name][0] + alt[gegen][0] * SP); ax = alt[name][1] + alt[gegen][1] * SP; ax /= np.linalg.norm(ax)
+    ein = float(os.environ.get("EIN_" + name.split("_")[1].upper(), {"auge_links": "0", "auge_rechts": "9.0"}[name]))
+    P = P - np.array([0, np.sign(P[1]) * ein, 0])          # zur Mitte (Vorgabe Auftraggeber: nur rechtes Auge)
     neu_lage[name] = (P, ax)
     print(name, "alt", alt[name][0].round(2), alt[name][1].round(3), "-> neu", P.round(2), ax.round(3),
           "Gierwinkel %.1f°" % math.degrees(math.atan2(abs(ax[1]), ax[0])))
@@ -181,7 +183,7 @@ from mathutils.bvhtree import BVHTree
 bpy.ops.wm.stl_import(filepath=a[2]); ko = bpy.context.selected_objects[0]
 K = bmesh.new(); K.from_mesh(ko.data); K.transform(ko.matrix_world); v0 = K.calc_volume(signed=True)
 bpy.data.objects.remove(ko)
-RF = float(os.environ.get("RF", "7.0")); NA = 128; NF = int(os.environ.get("NF", "10"))
+RF = float(os.environ.get("RF", "7.0")); RF_AB = float(os.environ.get("RF_AB", "7.0")); NA = 128; NF = int(os.environ.get("NF", "10"))
 
 
 def tiefster_treffer(bvh, o, d, tmin):
@@ -216,7 +218,7 @@ for name, (P, ax) in alt.items():
         return z
     print(name, "alte Fläche am Rand t %.2f..%.2f (Mitte %.2f)" % (h.min(), h.max(), H(0, 0)))
     fuell.append(oval_feld(P, ax, e1, e2, 0, 0, RF + 0.3, RF + 0.3, lambda u, v, H=H: H(u, v) + 0.05 - 0.4 * (math.hypot(u, v) / (RF + 0.3)) ** 4, -7.0))
-    ab.append(oval_feld(P, ax, e1, e2, 0, 0, RF, RF, lambda u, v: 12.0, H))
+    ab.append(oval_feld(P, ax, e1, e2, 0, 0, RF_AB, RF_AB, lambda u, v: 12.0, H))
 
 
 def vereint(bs):
@@ -246,7 +248,20 @@ info = {}
 kopf_schnitte = []
 rand_t = {}
 for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
-    P, ax = neu_lage[name]; e1, e2 = rahmen(ax)
+    P, ax = neu_lage[name]
+    if name == "auge_rechts" and os.environ.get("NORMALE"):   # verschobenes Auge: Achse halb zur Flächennormale drehen
+        pts = []
+        for k_ in range(48):
+            ph_ = 2 * math.pi * k_ / 48; e1_, e2_ = rahmen(ax)
+            q = P + ax * 30 + e1_ * (AW + 1) * math.cos(ph_) + e2_ * (BW + 1) * math.sin(ph_)
+            tt = tiefster_treffer(bvh, q, -ax, None)
+            if tt is not None:
+                pts.append(q - ax * tt)
+        pts = np.array(pts); c0 = pts.mean(0); nrm = np.linalg.svd(pts - c0)[2][2]
+        nrm = nrm if nrm @ ax > 0 else -nrm
+        ax = ax + nrm; ax /= np.linalg.norm(ax); neu_lage[name] = (P, ax)
+        print(name, "Flächennormale", nrm.round(3), "-> Achse", ax.round(3), "Gierwinkel %.1f°" % math.degrees(math.atan2(abs(ax[1]), ax[0])))
+    e1, e2 = rahmen(ax)
     # Augenrand: Kopffläche entlang des neuen Umrisses (unteres Drittel, damit das Auge nirgends übersteht)
     ts = []
     for k_ in range(96):
@@ -258,7 +273,9 @@ for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
 tE_sym = float(np.mean([np.percentile(v[4], float(os.environ.get("RAND_PZ", "25"))) for v in rand_t.values()]))
 for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
     P, ax, e1, e2, ts = rand_t[name]
-    tE = tE_sym; tB = tE - GRIP
+    # linkes Auge bleibt exakt wie freigegeben; rechtes nach seiner Fläche
+    tE = float(os.environ.get("TE_LINKS", "-0.09")) if name == "auge_links" else float(np.percentile(ts, float(os.environ.get("RAND_PZ", "25"))))
+    tB = tE - GRIP
     nase = -1.0 if s > 0 else 1.0                        # Richtung zur Nase in e1
     pu, pv = nase * P_NASE, -P_AB                        # Pupillenmitte
     gu, gv = pu + G_RECHTS[name], pv + G_AUF             # Glanzpunktmitte
@@ -279,7 +296,7 @@ for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
         print("  ", suf, "Flächen", len(b.faces), "nicht-mannigfaltig", sum(1 for e in b.edges if not e.is_manifold),
               "Volumen %.1f mm³" % b.calc_volume(signed=True))
         blib.save_stl(b, os.path.join(out_dir, f"{name}_{suf}.stl"))
-    t0 = tE - MULDE_EIN; L = 10.0
+    t0 = tE - MULDE_EIN; L = float(os.environ.get("MULDE_L", "3.0"))   # kurz: keine Strähne von unten anschneiden
     kprof = [(PRESS, tB - 0.3), (PRESS, t0), (PRESS + MULDE_K * L, t0 + L)]
     kopf_schnitte.append((name, oval_loft(P, ax, e1, e2, kprof), P, ax, e1, e2, t0))
     info[name] = dict(achse=list(ax), mitte=list(P), e1=list(e1), e2=list(e2), weiss=[AW, BW], pupille=[pu, pv, AP, BP],

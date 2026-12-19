@@ -81,7 +81,7 @@
    "datei": "modelle/kopf.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm); Augentaschen Ø11,5 mit weicher Lidmulde (alte Augen komplett entfernt); Augen symmetrisch gesetzt (gleiche Höhe, ±30,35 mm, 38°), alte Augenstellen glatt geschlossen",
+   "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm); Augentaschen Ø11,5 mit weicher Lidmulde (alte Augen komplett entfernt); Augen: links y +30,35, rechts y −21,35 (nach Vorgabe zur Mitte), Höhe 121 mm, alte Augenstellen glatt geschlossen, Lidmulde 3 mm (kein Hinterschnitt)",
    "druckmass_mm": [
     180.6,
     178.0,
