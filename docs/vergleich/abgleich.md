@@ -424,6 +424,26 @@ Vorgabe aus dem markierten Bild: Das rechte Auge saß zu tief unter der Strähne
   - Einsetzweg frei (0/216).
   - Kopf: Rand- und Mehrfachkanten wie im Ausgangsnetz.
 
+## Hinterkopf: gerade Extrusionen zu Fell (19.12.2026)
+
+Vorlage: `cad/assets/hinterkopf_vorlage.step` (vom Auftraggeber). Bearbeitung ausschließlich in Blender
+(`tools/blender/hinterkopf_fell.py`), Ergebnis `cad/assets/blender/hinterkopf.stl`.
+
+- Geändert: das senkrecht extrudierte Band unten am Rücken (z 142–147,5) und beide Ausläufe samt ihrer flachen bzw.
+  schrägen Endflächen. Jede Strähne aus dem Profil am Bandansatz läuft mit eigener Länge in eine Spitze aus, ist
+  gewölbt (Rillen zwischen den Strähnen), verläuft leicht schräg/wellig und rollt am Ende nach innen; darunter liegt
+  eine zweite, versetzte Fellschicht. Absätze/Stufen der Extrusion sind zu Schrägen (≤ 45°) abgetragen.
+- Rein abtragend (exakte Boolesche Schnitte), daher unverändert: Ebene x = 0 (Fläche 3102,29 mm² vorher = nachher,
+  Umriss identisch), Decke z = 142 und Wände y = ±32,3 bleiben Ebenen (nur hinten kürzer), Bohrungen und alles
+  oberhalb z 149,5 Abweichung 0,000 mm, Außenmaße gleich.
+- Druck: flach auf x = 0, Überhang > 45° 8,7 mm² (Vorlage 4,1 mm², Zuwachs nur in Flecken < 0,4 mm²), Netz geschlossen.
+- Entfernt: ein Splitterkörper ohne Volumen (0,1 mm) aus der Original-STEP an y −32,3 / z 141,8.
+- Bekannt: an einer Originalkante des rechten Auslaufs (Schrägfläche/Rückseite) und an einer Spitze des linken
+  Auslaufs bleiben feine Zacken < 0,3 mm.
+
+![Vorher/Nachher](hinterkopf/vorher_nachher.png)
+![Mit Kopf](hinterkopf/mit_kopf.png)
+
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und

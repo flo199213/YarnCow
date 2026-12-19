@@ -2,10 +2,10 @@
 """STEP-Export des aktuellen Gesamtstands.
 
   export/step/yarncow.step        Baugruppe in Montagelage, farbig
-  export/step/yarncow_kopf.step   Teilbaugruppe Kopf (Kopf, Maul, Hörner, Augen, Pupillen, Nasenlöcher) in Montagelage, farbig
+  export/step/yarncow_kopf.step   Teilbaugruppe Kopf (Kopf, Hinterkopf, Maul, Hörner, Augen, Pupillen, Nasenlöcher) in Montagelage, farbig
   export/step/teile/<teil>.step   jedes Teil einzeln, in Druckausrichtung (wie export/3mf/<teil>.3mf)
 
-Quellen: Kopf, Maul und Hörner aus der Blender-Bearbeitung (Montagelage: Blender-Ergebnis bzw.
+Quellen: Kopf, Hinterkopf, Maul und Hörner aus der Blender-Bearbeitung (Montagelage: Blender-Ergebnis bzw.
 cad/assets/blender, Druckausrichtung: export/3mf), Augen aus dem letzten build.py-Lauf, Körperteile aus
 cad/koerper.py (Platten, Beine, Hufe, Hinterteil als exakte CAD-Körper).
 Dichte Netze werden im STEP ausgedünnt (GitHub-Grenze 100 MB); die 3MF-Dateien bleiben in voller Auflösung.
@@ -82,7 +82,8 @@ def main():
                "pupille_links": (os.path.join(TMP, "augen", "auge_links_schwarz.stl"), "schwarz"),
                "pupille_rechts": (os.path.join(TMP, "augen", "auge_rechts_schwarz.stl"), "schwarz"),
                "nasenloch_links": (os.path.join(TMP, "blender", "nasenloch_links.stl"), "holz"),
-               "nasenloch_rechts": (os.path.join(TMP, "blender", "nasenloch_rechts.stl"), "holz")}
+               "nasenloch_rechts": (os.path.join(TMP, "blender", "nasenloch_rechts.stl"), "holz"),
+               "hinterkopf": (os.path.join(BL, "hinterkopf.stl"), "holz")}
     os.makedirs(os.path.join(EXP, "step", "teile"), exist_ok=True)
     assy = cq.Assembly(name="YarnCow")
     kopf_assy = cq.Assembly(name="YarnCow_Kopf")          # alle zum Kopf gehörenden Teile
