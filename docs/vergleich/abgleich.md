@@ -424,22 +424,33 @@ Vorgabe aus dem markierten Bild: Das rechte Auge saß zu tief unter der Strähne
   - Einsetzweg frei (0/216).
   - Kopf: Rand- und Mehrfachkanten wie im Ausgangsnetz.
 
-## Hinterkopf: Fell an den geraden Extrusionen leicht ergänzt (19.12.2026)
+## Hinterkopf: ankommende Fellform weich nach unten auslaufen lassen (19.12.2026)
 
-Vorlage: `cad/assets/hinterkopf_vorlage.step` (vom Auftraggeber). Bearbeitung ausschließlich in Blender
-(`tools/blender/hinterkopf_fell.py`), Ergebnis `cad/assets/blender/hinterkopf.stl`.
+Vorlage: `cad/assets/hinterkopf_vorlage.step` (Auftraggeber). Die Fellform kommt von oben an und war bis z = 147,5
+gerade nach unten extrudiert. Vorgabe: diese ankommende Form weich nach unten ausbessern, ohne die Kanten zu zerstören,
+keine Rillen, nichts nach innen einfallen lassen; rechts (von hinten gesehen, −y) den Überhang ausglätten, links (+y,
+langer Auslauf) die kleinen flachen Ebenen in grobe, weich auslaufende Strähnen verwandeln.
+(Zwei frühere Versuche – Strähnenspitzen/Einrollen, danach flache Rillen – wurden vom Auftraggeber verworfen.)
 
-- Erster Versuch (Strähnenspitzen, Einrollen, tiefe Unterschicht) vom Auftraggeber verworfen: zu viel geändert,
-  unten eingefallen. Jetzt nur noch Oberflächenstruktur: die von oben ankommenden Strähnen laufen als flache Rillen
-  (0,4 mm) weiter, dazu feine, leicht wellige Haarlinien; am Band läuft das Relief leicht schräg weiter.
-  Größte Abtragtiefe 0,6 mm, keine Formänderung, kein Einfallen, Endflächen der Ausläufe bleiben.
-- Rein abtragend, unverändert: Ebene x = 0 (Fläche und Umriss), Wände y = ±32,3 (Fläche gleich), Decke z = 142
-  (Fläche −1,6 mm² am hinteren Rand), Bohrungen und alles oberhalb z 149,5 (Abweichung 0,000 mm), Außenmaße.
-- Druck: flach auf x = 0, Überhang > 45° 15,6 mm² (Vorlage 4,1 mm²), nur Rillenflanken in Flecken ≤ 1,5 mm².
-- Entfernt: ein Splitterkörper ohne Volumen (0,1 mm) aus der Original-STEP an y −32,3 / z 141,8.
+Umsetzung in Blender (`tools/blender/hinterkopf_fell.py`), nur mit Blender-Modifiern auf Gewichtsgruppen:
+Netz im Arbeitsbereich verfeinert; Smooth-Modifier auf der Knickzone z = 147,5 ± 3 mm (Übergang ankommende Form →
+Extrusion); Laplacian Smooth leicht auf dem Band; Smooth-Modifier kräftig am rechten Absatz; links Displace-Modifier
+mit senkrecht gestreckter Marmor-Textur (Streifenbreite ≈ 5 mm, nur nach außen, max. 1,2 mm) und anschließend
+Laplacian Smooth → grobe, weich auslaufende Strähnen.
 
-![Vorher/Nachher](hinterkopf/vorher_nachher.png)
-![Mit Kopf](hinterkopf/mit_kopf.png)
+Prüfung (`pruef`-Skript, Flächenabstand zur Vorlage):
+
+| Merkmal | Ergebnis |
+|---|---|
+| Ebene x = 0 (Fläche / Umriss) | 3102,29 → 3102,28 mm² · Umriss 0,000 mm Abweichung (nur Null-Volumen-Splitter der STEP entfernt) |
+| Ausschnitt: Decke z = 142 (innen) / Wände y = ±32,3 | 1149,56 / 261,02 / 91,72 mm² – unverändert |
+| Bohrungen (r < 4,5 mm um die Achsen) | 0,000 mm Abweichung |
+| Bereich oberhalb z = 151 | max. 0,012 mm |
+| Absatz rechts (waagrechte Unterseite außerhalb des Ausschnitts) | 3,6 mm² → 0 (ausgeglättet) |
+| Überhang > 45° (Druck auf x = 0) | 4,1 → 7,5 mm² (kleine Einzelflecken) |
+| Netz | geschlossen, 1 Teil, 35,8 cm³, Druckmaß 66,4 × 87,4 × 23,9 mm |
+
+Bilder: `hinterkopf/vorher_nachher.png` (oben Vorlage, unten neu), `hinterkopf/nah.png` (Bandmitte | rechter Auslauf | linker Auslauf).
 
 ## Offen für Schritt 2 (erst nach Freigabe)
 
