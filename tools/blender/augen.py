@@ -100,6 +100,7 @@ G_RECHTS = {"auge_rechts": 0.076 * 2 * AP, "auge_links": 0.23 * 2 * AP}   # im B
 WOELB = float(os.environ.get("WOELB", "1.6"))            # Wölbung weiß (Rand -> Mitte)
 LIFT, REC = 0.5, 0.7                                     # Pupille steht vor / Mulde unter Augenrand
 NB = 40
+FREI = float(os.environ.get("FREI", "1.5"))              # rechtes Auge: freier Einsetzweg (Abstand zum Weiß)
 
 
 def ring_pts(cu, cv, A, B, seg=SEG):
@@ -172,8 +173,9 @@ SP = np.array([1, -1, 1.0])
 neu_lage = {}
 for name, gegen in (("auge_links", "auge_rechts"), ("auge_rechts", "auge_links")):
     P = 0.5 * (alt[name][0] + alt[gegen][0] * SP); ax = alt[name][1] + alt[gegen][1] * SP; ax /= np.linalg.norm(ax)
-    ein = float(os.environ.get("EIN_" + name.split("_")[1].upper(), {"auge_links": "0", "auge_rechts": "9.0"}[name]))
-    P = P - np.array([0, np.sign(P[1]) * ein, 0])          # zur Mitte (Vorgabe Auftraggeber: nur rechtes Auge)
+    ein = float(os.environ.get("EIN_" + name.split("_")[1].upper(), {"auge_links": "0", "auge_rechts": "15.5"}[name]))
+    auf = float(os.environ.get("AUF_" + name.split("_")[1].upper(), {"auge_links": "0", "auge_rechts": "2.9"}[name]))
+    P = P - np.array([0, np.sign(P[1]) * ein, -auf])          # zur Mitte (Vorgabe Auftraggeber: nur rechtes Auge)
     neu_lage[name] = (P, ax)
     print(name, "alt", alt[name][0].round(2), alt[name][1].round(3), "-> neu", P.round(2), ax.round(3),
           "Gierwinkel %.1f°" % math.degrees(math.atan2(abs(ax[1]), ax[0])))
@@ -263,18 +265,17 @@ for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
         print(name, "Flächennormale", nrm.round(3), "-> Achse", ax.round(3), "Gierwinkel %.1f°" % math.degrees(math.atan2(abs(ax[1]), ax[0])))
     e1, e2 = rahmen(ax)
     # Augenrand: Kopffläche entlang des neuen Umrisses (unteres Drittel, damit das Auge nirgends übersteht)
-    ts = []
+    ts = []; tu = []
     for k_ in range(96):
         ph_ = 2 * math.pi * k_ / 96; q = P + ax * 30 + e1 * (AW + 0.5) * math.cos(ph_) + e2 * (BW + 0.5) * math.sin(ph_)
         tt = tiefster_treffer(bvh, q, -ax, None)
         if tt is not None:
-            ts.append(30 - tt)
-    rand_t[name] = (P, ax, e1, e2, ts)
-tE_sym = float(np.mean([np.percentile(v[4], float(os.environ.get("RAND_PZ", "25"))) for v in rand_t.values()]))
+            ts.append(30 - tt); tu.append(30 - tt if math.sin(ph_) < -0.2 else None)
+    rand_t[name] = (P, ax, e1, e2, ts, [x for x in tu if x is not None])
 for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
-    P, ax, e1, e2, ts = rand_t[name]
+    P, ax, e1, e2, ts, tu = rand_t[name]
     # linkes Auge bleibt exakt wie freigegeben; rechtes nach seiner Fläche
-    tE = float(os.environ.get("TE_LINKS", "-0.09")) if name == "auge_links" else float(np.percentile(ts, float(os.environ.get("RAND_PZ", "25"))))
+    tE = float(os.environ.get("TE_LINKS", "-0.09")) if name == "auge_links" else float(np.percentile(ts, float(os.environ.get("RAND_PZ_R", "30"))))   # rechts: nach seiner Fläche
     tB = tE - GRIP
     nase = -1.0 if s > 0 else 1.0                        # Richtung zur Nase in e1
     pu, pv = nase * P_NASE, -P_AB                        # Pupillenmitte
@@ -298,6 +299,8 @@ for s, name in ((1, "auge_links"), (-1, "auge_rechts")):
         blib.save_stl(b, os.path.join(out_dir, f"{name}_{suf}.stl"))
     t0 = tE - MULDE_EIN; L = float(os.environ.get("MULDE_L", "3.0"))   # kurz: keine Strähne von unten anschneiden
     kprof = [(PRESS, tB - 0.3), (PRESS, t0), (PRESS + MULDE_K * L, t0 + L)]
+    if name == "auge_rechts":                            # Einsetzweg frei: Strähne darüber entlang der Achse zurückgenommen
+        kprof = [(PRESS, tB - 0.3), (PRESS, t0), (FREI, t0 + (FREI - PRESS) / MULDE_K), (FREI, t0 + 30)]
     kopf_schnitte.append((name, oval_loft(P, ax, e1, e2, kprof), P, ax, e1, e2, t0))
     info[name] = dict(achse=list(ax), mitte=list(P), e1=list(e1), e2=list(e2), weiss=[AW, BW], pupille=[pu, pv, AP, BP],
                       glanz=[gu, gv, G_A, G_B], t_rand=tE, t_rueck=tB, t_mulde=tR, oben_schwarz=list(ax))
@@ -311,19 +314,33 @@ for name, b, P, ax, e1, e2, t0 in kopf_schnitte:
     band = []
     for v in K.verts:
         d_ = np.array(v.co[:]) - P; t = d_ @ ax
-        if not (t0 + 0.05 < t < t0 + 10):
+        frei = name == "auge_rechts"
+        if not (t0 + 0.05 < t < t0 + (30 if frei else 10)):
             continue
         u, w = d_ @ e1, d_ @ e2
         if abs(u) > AW + 15 or abs(w) > BW + 15:
             continue
         dd = ell_abstand(u, w, AW, BW)
-        if PRESS + 0.05 < dd < PRESS + MULDE_K * (t - t0) + RAND_B:
+        if PRESS + 0.05 < dd < (FREI + 1.5 if frei else PRESS + MULDE_K * (t - t0) + RAND_B):
             band.append(v)
-    for _ in range(int(os.environ.get("RAND_IT", "6"))):
+    for _ in range(int(os.environ.get("RAND_IT", "6")) + (6 if name == "auge_rechts" else 0)):
         pos = {v: v.co * 0.5 + 0.5 * sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in band}
         for v, p_ in pos.items():
             v.co = p_
     print(name, "Muldenrand geglättet: Punkte", len(band))
+# Reste der alten Auffüllung im Taschenraum (innere Flächen) entfernen
+rest = []
+for f in K.faces:
+    c = np.array(f.calc_center_median()[:])
+    for name, b, P, ax, e1, e2, t0 in kopf_schnitte:
+        d_ = c - P; t = d_ @ ax
+        if info[name]["t_rueck"] - 0.2 < t < t0 + 2.5:
+            u, w = d_ @ e1, d_ @ e2
+            if (u / AW) ** 2 + (w / BW) ** 2 < 0.9:
+                rest.append(f); break
+print("Reste im Taschenraum:", len(rest))
+bmesh.ops.delete(K, geom=rest, context="FACES")
+bmesh.ops.delete(K, geom=[v for v in K.verts if not v.link_faces], context="VERTS")
 # Aufräumen: entartete Splitter (aus Boolean + Glätten) und lose Kleinteile in der Augengegend
 nah = lambda co: any((Vector(co) - Vector(P_)).length < 14 for P_, _ in list(alt.values()) + list(neu_lage.values()))
 bmesh.ops.triangulate(K, faces=[f for f in K.faces if len(f.verts) > 3])
@@ -358,6 +375,16 @@ for f0 in K.faces:
 bmesh.ops.delete(K, geom=klein, context="FACES")
 bmesh.ops.delete(K, geom=[v for v in K.verts if not v.link_faces], context="VERTS")
 print("aufgeräumt: Flächen entfernt", len(klein))
+bvh2 = BVHTree.FromBMesh(K)
+for name, b, P, ax, e1, e2, t0 in kopf_schnitte:
+    zu = 0
+    for k_ in range(72):
+        for sc in (0.3, 0.7, 1.0):
+            ph_ = 2 * math.pi * k_ / 72
+            q = P + ax * (t0 + 0.2) + e1 * (AW * sc) * math.cos(ph_) + e2 * (BW * sc) * math.sin(ph_)
+            if bvh2.ray_cast(Vector(q), Vector(ax), 60)[0] is not None:
+                zu += 1
+    print(name, "Einsetzweg: blockierte Strahlen", zu, "von 216")
 print("Kopf: Volumen -%.2f cm³" % ((v0 - K.calc_volume(signed=True)) / 1000), "Randkanten", sum(1 for e in K.edges if len(e.link_faces) == 1),
       "nicht-mannigfaltig", sum(1 for e in K.edges if not e.is_manifold))
 blib.save_stl(K, a[3])

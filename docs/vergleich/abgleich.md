@@ -387,6 +387,19 @@ rückt zur Mitte.
 - **Kopf:** Rand- und Mehrfachkanten wie im Ausgangsnetz (1 bzw. 4).
 - **Augenteile:** unverändert (Überhang 0 mm²).
 
+## Rechtes Auge höher und zur Mitte (19.12.2026)
+
+Vorgabe aus dem markierten Bild: Das rechte Auge saß zu tief unter der Strähne und war so nicht montierbar.
+
+- Das Auge sitzt jetzt bei y −14,85 / z 124,03 (vorher −21,35 / 121,13), mit gleichem Blickwinkel wie das linke.
+- Die Tiefe entspricht dem 30-%-Wert der Kopffläche am Umriss.
+- **Strähne darüber:** Sie ist entlang der Augenachse 1,5 mm um das Weiß zurückgenommen (freier Einsetzweg).
+  Die Schnittkante ist weich verrundet (12 Glättschritte).
+- **Montageprüfung:** 216 Strahlen aus der Tasche entlang der Achse, blockiert 0 (links und rechts).
+- In der linken Tasche lagen keine Reste der alten Auffüllung (Prüfung: Taschenboden bei t −3,39).
+- Das linke Auge ist unverändert.
+- **Kopf:** Rand- und Mehrfachkanten wie im Ausgangsnetz (1 bzw. 4).
+
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und
