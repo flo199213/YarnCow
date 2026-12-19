@@ -4,32 +4,32 @@
   {
    "name": "auge_links",
    "datei": "modelle/auge_links.glb",
-   "farbe": "Schwarz",
-   "hex": "#141414",
-   "beschreibung": "Augenknopf Ø8.6 zum Einpressen",
+   "farbe": "Weiß",
+   "hex": "#F2F2EE",
+   "beschreibung": "Weißes Auge: Scheibe Ø11,2 in der Kopftasche (Presspassung 0,15 mm), vorne ovaler Zapfen = Glanzpunkt; flach auf der Rückseite drucken",
    "druckmass_mm": [
-    8.6,
-    8.6,
-    4.8
+    11.2,
+    11.2,
+    6.1
    ],
    "volumen_cm3": 0.2,
    "eltern": "kopf",
-   "dreiecke": 2500
+   "dreiecke": 2606
   },
   {
    "name": "auge_rechts",
    "datei": "modelle/auge_rechts.glb",
-   "farbe": "Schwarz",
-   "hex": "#141414",
-   "beschreibung": "Augenknopf Ø8.6 zum Einpressen",
+   "farbe": "Weiß",
+   "hex": "#F2F2EE",
+   "beschreibung": "Weißes Auge: Scheibe Ø11,2 in der Kopftasche (Presspassung 0,15 mm), vorne ovaler Zapfen = Glanzpunkt; flach auf der Rückseite drucken",
    "druckmass_mm": [
-    8.6,
-    8.6,
-    6.2
+    11.2,
+    11.2,
+    6.4
    ],
-   "volumen_cm3": 0.3,
+   "volumen_cm3": 0.2,
    "eltern": "kopf",
-   "dreiecke": 2594
+   "dreiecke": 2670
   },
   {
    "name": "horn_links",
@@ -81,7 +81,7 @@
    "datei": "modelle/kopf.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm)",
+   "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm); Augentaschen Ø11,5 mit weicher Lidmulde (alte Augen komplett entfernt)",
    "druckmass_mm": [
     180.6,
     178.0,
@@ -420,6 +420,36 @@
    "volumen_cm3": 0.24,
    "eltern": "maul",
    "dreiecke": 2452
+  },
+  {
+   "name": "pupille_links",
+   "datei": "modelle/pupille_links.glb",
+   "farbe": "Schwarz",
+   "hex": "#141414",
+   "beschreibung": "Schwarze Kappe mit Wölbung nach der Vorlage, ovales Loch für den Glanzpunkt; auf das weiße Auge pressen (0,15 mm); flach auf der Rückseite drucken",
+   "druckmass_mm": [
+    11.2,
+    11.2,
+    4.2
+   ],
+   "volumen_cm3": 0.3,
+   "eltern": "kopf",
+   "dreiecke": 18648
+  },
+  {
+   "name": "pupille_rechts",
+   "datei": "modelle/pupille_rechts.glb",
+   "farbe": "Schwarz",
+   "hex": "#141414",
+   "beschreibung": "Schwarze Kappe mit Wölbung nach der Vorlage, ovales Loch für den Glanzpunkt; auf das weiße Auge pressen (0,15 mm); flach auf der Rückseite drucken",
+   "druckmass_mm": [
+    11.2,
+    11.2,
+    4.5
+   ],
+   "volumen_cm3": 0.3,
+   "eltern": "kopf",
+   "dreiecke": 18648
   }
  ]
 }

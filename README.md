@@ -21,7 +21,8 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 | maul | Hellbeige | 46 × 64 × 38 | Zapfenende aufs Bett, ohne Stützen | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 8 mm in der Mundmitte mit gerundetem Rand; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt |
 | nasenloch_links / nasenloch_rechts | Holzbraun | 11 × 6 × 10 | Rückseite aufs Bett (stehend) | Vorderseite = Original-Nasenloch; von hinten ins Maul einpressen (0,15 mm) und mit dem Schraubendreher bündig nach vorn drücken, dann Maul in den Kopf |
 | horn_links / horn_rechts | Hellbeige | 26 × 35 × 57 / 34 × 38 × 63 | Zapfenende aufs Bett, **Brim** | Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm), seitlich in die Kopftasche gesteckt (0,2 mm Spiel) |
-| auge_links / auge_rechts | Schwarz | Ø 8,6 × 5–6 | Flachseite aufs Bett | einpressen |
+| auge_links / auge_rechts | Weiß | Ø 11,2 × 6,1–6,4 | Rückseite aufs Bett | weißes Auge, in die Kopftasche eingepresst (0,15 mm); vorne ovaler Zapfen = Glanzpunkt |
+| pupille_links / pupille_rechts | Schwarz | Ø 11,2 × 4,2–4,5 | Rückseite aufs Bett | Kappe mit Wölbung nach der Vorlage und ovalem Loch; auf das weiße Auge gepresst (0,15 mm), Zapfen kommt bündig durch |
 | ring_3 | Holzbraun | 124 × 146 × 19 | Vorderseite aufs Bett (Laschen oben) | außen leichtes Fell, oben/unten bündig mit den Platten; Überblattung mit den Platten; 4 Laschen innen, je M3 × 8 Senkkopf in die Platte |
 | ring_1/2/4/5_links/rechts | Holzbraun | 121 × 79 × 19 / 123 × 76 × 19 | Vorderseite aufs Bett (Laschen oben) | Ringhälften, 15° bzw. 7,5° schräg; außen Fell, bündig mit den Platten; je 2 Laschen innen (oben/unten), M3 × 8 Senkkopf in die Platte |
 | deckplatte | Holzbraun | 181 × 64 × 28 | Oberseite aufs Bett | von unten gekerbt, halb über die Ringe gesetzt (0,3 mm Spiel); 10 × Ruthex M3 kurz für die Ringlaschen; 2 × M3 × 10 in den Kopf |

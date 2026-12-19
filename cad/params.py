@@ -100,4 +100,5 @@ COLORS = {
     "beige":   ("Hellbeige", "#EBCFA6"),
     "dunkel":  ("Dunkelbraun", "#4E3020"),
     "schwarz": ("Schwarz", "#141414"),
+    "weiss":   ("Weiß", "#F2F2EE"),
 }

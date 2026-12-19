@@ -315,6 +315,24 @@ Bilder: `docs/vergleich/maul_details/` (Front, beide Mundwinkel, Fadenöffnung, 
     (verdeckt).
 - **Kopf:** 2,0 cm³ für den Kanal entfernt. Randkanten und nicht-mannigfaltige Kanten wie vorher (1 bzw. 4).
 
+## Augen zweiteilig (19.12.2026)
+
+Bilder: `docs/vergleich/augen/`. Vorbild: Foto des gedruckten Originals (schwarze Augen mit weißem Glanzpunkt
+oben rechts).
+
+- **Weißes Auge** (`auge_*`): Scheibe Ø 11,2 mm, sitzt mit Presspassung in der Kopftasche. Vorne trägt sie
+  einen ovalen Zapfen (2,2 × 2,8 mm, 25° gedreht), dessen Oberseite die Augenwölbung fortsetzt.
+- **Schwarze Kappe** (`pupille_*`): Die Wölbung folgt der Vorlage (Umriss r 5,6 mm, Kuppe aus Kugelfit, Rand
+  auf Höhe der Vorlage). Flache Rückseite, ovales Loch mit 0,15 mm Presspassung zum Zapfen. Die Trennebene
+  liegt 1 mm unter dem Augenrand in der Tasche (verdeckt).
+- Alle vier Teile liegen flach auf ihrer Rückseite: kein Überhang, keine Stützen.
+- **Kopf:**
+  - Alte Knopfbohrungen und Augenfläche samt Lidfetzen vor dem Auge sind weg. Die neue Tasche Ø 11,5 umfasst
+    die alten Bohrungen und ist 0,15 mm tiefer.
+  - Um den Augenrand liegt eine Lidmulde (Kegel, 0,8 mm je mm), deren Rand weich geglättet ist.
+  - Vor dem Auge (r < 5 mm) ist keine Kopffläche mehr.
+  - Randkanten und nicht-mannigfaltige Kanten wie vorher (1 bzw. 4).
+
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und
