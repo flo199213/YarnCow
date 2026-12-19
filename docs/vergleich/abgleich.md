@@ -400,6 +400,21 @@ Vorgabe aus dem markierten Bild: Das rechte Auge saß zu tief unter der Strähne
 - Das linke Auge ist unverändert.
 - **Kopf:** Rand- und Mehrfachkanten wie im Ausgangsnetz (1 bzw. 4).
 
+## Feinschliff Augen (19.12.2026)
+
+- **Sternstruktur neben dem rechten Auge entfernt:** Die alten Augenstellen sind nicht mehr per Boolean gefüllt.
+  - Der Netzbereich von Ringnut und Kugel (r < 7 mm) ist gelöscht.
+  - Das Loch ist mit konzentrischen Ringen geschlossen, biharmonisch geglättet (Rand und 2 Ringe fest) und
+    in der Mitte nachgeglättet.
+  - Ergebnis: keine Fächerkanten, keine Dellen.
+- **Rechtes Auge:** je 1 mm höher und zur Mitte (y −13,85, z 125,03).
+- **Linkes Auge:** Lage unverändert. Der Glanzpunkt sitzt jetzt wie beim rechten Auge (0,63 mm im Bild rechts,
+  2,8 mm über der Pupillenmitte), damit der Steg zum Pupillenrand druckbar bleibt.
+- **Prüfung:**
+  - Einsetzweg beider Augen frei (0/216 Strahlen blockiert).
+  - Kopf: Rand- und Mehrfachkanten wie im Ausgangsnetz.
+  - Augenteile: Überhang 0 mm².
+
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und

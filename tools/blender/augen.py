@@ -96,7 +96,7 @@ AP, BP = float(os.environ.get("AP", "4.15")), float(os.environ.get("BP", "6.35")
 P_NASE, P_AB = 0.65, 0.05                                 # Pupillen-Versatz zur Nase / nach unten
 G_A, G_B = 0.31 * AP, 0.31 * BP                          # Glanzpunkt-Halbachsen
 G_AUF = 0.22 * 2 * BP                                    # Glanzpunkt über Pupillenmitte
-G_RECHTS = {"auge_rechts": 0.076 * 2 * AP, "auge_links": 0.23 * 2 * AP}   # im Bild nach rechts
+G_RECHTS = {"auge_rechts": 0.076 * 2 * AP, "auge_links": 0.076 * 2 * AP}   # im Bild nach rechts (beide gleich: druckbarer Steg)
 WOELB = float(os.environ.get("WOELB", "1.6"))            # Wölbung weiß (Rand -> Mitte)
 LIFT, REC = 0.5, 0.7                                     # Pupille steht vor / Mulde unter Augenrand
 NB = 40
@@ -107,12 +107,13 @@ def ring_pts(cu, cv, A, B, seg=SEG):
     return [(cu + A * math.cos(2 * math.pi * k / seg), cv + B * math.sin(2 * math.pi * k / seg)) for k in range(seg)]
 
 
-def oval_feld(P, ax, e1, e2, cu, cv, A, B, front, t_back, seg=SEG):
+def oval_feld(P, ax, e1, e2, cu, cv, A, B, front, t_back, seg=SEG, nb=None):
     """geschlossener Körper: ovaler Umriss, vorn Höhenfeld front(u, v), hinten Ebene t_back."""
     b = bmesh.new(); V_ = lambda u, v, t: b.verts.new(Vector(P + ax * t + e1 * u + e2 * v))
     top = V_(cu, cv, front(cu, cv)); ringe = []
-    for i in range(1, NB + 1):
-        s = math.sin(0.5 * math.pi * i / NB)
+    nb = nb or NB
+    for i in range(1, nb + 1):
+        s = math.sin(0.5 * math.pi * i / nb) if nb == NB else i / nb
         ringe.append([V_(u, v, front(u, v)) for u, v in ring_pts(cu, cv, A * s, B * s, seg)])
     tb = t_back if callable(t_back) else (lambda u, v: t_back)
     unten = [V_(u, v, tb(u, v)) for u, v in ring_pts(cu, cv, A, B, seg)]
@@ -173,8 +174,8 @@ SP = np.array([1, -1, 1.0])
 neu_lage = {}
 for name, gegen in (("auge_links", "auge_rechts"), ("auge_rechts", "auge_links")):
     P = 0.5 * (alt[name][0] + alt[gegen][0] * SP); ax = alt[name][1] + alt[gegen][1] * SP; ax /= np.linalg.norm(ax)
-    ein = float(os.environ.get("EIN_" + name.split("_")[1].upper(), {"auge_links": "0", "auge_rechts": "15.5"}[name]))
-    auf = float(os.environ.get("AUF_" + name.split("_")[1].upper(), {"auge_links": "0", "auge_rechts": "2.9"}[name]))
+    ein = float(os.environ.get("EIN_" + name.split("_")[1].upper(), {"auge_links": "0", "auge_rechts": "16.5"}[name]))
+    auf = float(os.environ.get("AUF_" + name.split("_")[1].upper(), {"auge_links": "0", "auge_rechts": "3.9"}[name]))
     P = P - np.array([0, np.sign(P[1]) * ein, -auf])          # zur Mitte (Vorgabe Auftraggeber: nur rechtes Auge)
     neu_lage[name] = (P, ax)
     print(name, "alt", alt[name][0].round(2), alt[name][1].round(3), "-> neu", P.round(2), ax.round(3),
@@ -185,7 +186,7 @@ from mathutils.bvhtree import BVHTree
 bpy.ops.wm.stl_import(filepath=a[2]); ko = bpy.context.selected_objects[0]
 K = bmesh.new(); K.from_mesh(ko.data); K.transform(ko.matrix_world); v0 = K.calc_volume(signed=True)
 bpy.data.objects.remove(ko)
-RF = float(os.environ.get("RF", "7.0")); RF_AB = float(os.environ.get("RF_AB", "7.0")); NA = 128; NF = int(os.environ.get("NF", "10"))
+FSEG, FNB = int(os.environ.get("FSEG", "128")), int(os.environ.get("FNB", "28")); RF = float(os.environ.get("RF", "7.0")); RF_AB = float(os.environ.get("RF_AB", "7.0")); NA = 128; NF = int(os.environ.get("NF", "10"))
 
 
 def tiefster_treffer(bvh, o, d, tmin):
@@ -202,25 +203,6 @@ def tiefster_treffer(bvh, o, d, tmin):
     return best
 
 
-bvh = BVHTree.FromBMesh(K)
-fuell, ab = [], []
-for name, (P, ax) in alt.items():
-    e1, e2 = rahmen(ax)
-    th = 2 * np.pi * np.arange(NA) / NA; h = np.zeros(NA)
-    for k_ in range(NA):
-        q = P + ax * 30 + RF * (e1 * math.cos(th[k_]) + e2 * math.sin(th[k_]))
-        tt = tiefster_treffer(bvh, q, -ax, None)
-        h[k_] = 30 - tt
-    g_ = np.exp(-0.5 * (np.r_[0:NA // 2, -NA // 2:0] / 2.5) ** 2); h = np.real(np.fft.ifft(np.fft.fft(h) * np.fft.fft(g_ / g_.sum())))
-    c_ = np.fft.fft(h) / NA
-    def H(u, v, c_=c_):
-        r = min(1.0, math.hypot(u, v) / RF); phi = math.atan2(v, u); z = c_[0].real
-        for n in range(1, NF):
-            z += 2 * (c_[n] * (r ** n) * complex(math.cos(n * phi), math.sin(n * phi))).real
-        return z
-    print(name, "alte Fläche am Rand t %.2f..%.2f (Mitte %.2f)" % (h.min(), h.max(), H(0, 0)))
-    fuell.append(oval_feld(P, ax, e1, e2, 0, 0, RF + 0.3, RF + 0.3, lambda u, v, H=H: H(u, v) + 0.05 - 0.4 * (math.hypot(u, v) / (RF + 0.3)) ** 4, -7.0))
-    ab.append(oval_feld(P, ax, e1, e2, 0, 0, RF_AB, RF_AB, lambda u, v: 12.0, H))
 
 
 def vereint(bs):
@@ -230,20 +212,72 @@ def vereint(bs):
     return b
 
 
-kopf = obj(K, "kopf")
-boolean(kopf, obj(vereint(fuell), "fuell"), "UNION")
-boolean(kopf, obj(vereint(ab), "ab"), "DIFFERENCE")
-K = bmesh.new(); K.from_mesh(kopf.data); bpy.data.objects.remove(kopf)
-print("nach Füllen: Volumen %+.2f cm³" % ((K.calc_volume(signed=True) - v0) / 1000), "Rand", sum(1 for e in K.edges if len(e.link_faces) == 1),
-      "nm", sum(1 for e in K.edges if not e.is_manifold))
+# alte Augenstellen: Ringnut + Kugel als Netzbereich löschen, Loch mit Ringen füllen, biharmonisch glätten
+from scipy import sparse
+from scipy.sparse.linalg import spsolve
+R_DEL, T_DEL = float(os.environ.get("R_DEL", "7.0")), float(os.environ.get("T_DEL", "3.0"))
 for name, (P, ax) in alt.items():
-    band = [v for v in K.verts if abs(np.linalg.norm((np.array(v.co[:]) - P) - ax * ((np.array(v.co[:]) - P) @ ax)) - RF) < 2.0
-            and -6 < (np.array(v.co[:]) - P) @ ax < 13]
-    for _ in range(int(os.environ.get("NAHT_IT", "14"))):
-        pos = {v: v.co * 0.5 + 0.5 * sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in band}
+    K.faces.ensure_lookup_table()
+    def lage(co):
+        d_ = np.array(co[:]) - P; t = d_ @ ax; return np.linalg.norm(d_ - ax * t), t
+    sel = set()
+    for f in K.faces:
+        r_, t_ = lage(f.calc_center_median())
+        if r_ < R_DEL and -6 < t_ < T_DEL:
+            sel.add(f)
+    f0 = min(sel, key=lambda f: (Vector(f.calc_center_median()) - Vector(P + ax * 2)).length)
+    comp = {f0}; st = [f0]
+    while st:
+        f = st.pop()
+        for e in f.edges:
+            for g in e.link_faces:
+                if g in sel and g not in comp:
+                    comp.add(g); st.append(g)
+    bmesh.ops.delete(K, geom=list(comp), context="FACES")
+    bmesh.ops.delete(K, geom=[v for v in K.verts if not v.link_faces], context="VERTS")
+    rand = [e for e in K.edges if len(e.link_faces) == 1 and lage(e.verts[0].co)[0] < R_DEL + 3]
+    loops = sorted(blib.loops_from_edges(rand), key=lambda l: -len(l))
+    print(name, "alte Stelle: Flächen gelöscht", len(comp), "Randschleifen", [len(l) for l in loops[:5]])
+    neu_f = []; innen = []
+    for lp in loops:
+        ctr = sum((v.co for v in lp), Vector()) / len(lp)
+        rg = max(2, min(24, len(lp) // 6))
+        ringe = [lp] + [[K.verts.new(v.co.lerp(ctr, k / rg)) for v in lp] for k in range(1, rg)]
+        mv = K.verts.new(ctr); innen += [v for R_ in ringe[1:] for v in R_] + [mv]
+        for k in range(rg - 1):
+            A_, B_ = ringe[k], ringe[k + 1]
+            for i in range(len(lp)):
+                j = (i + 1) % len(lp)
+                neu_f.append(K.faces.new((A_[i], A_[j], B_[j]))); neu_f.append(K.faces.new((A_[i], B_[j], B_[i])))
+        for i in range(len(lp)):
+            neu_f.append(K.faces.new((ringe[-1][i], ringe[-1][(i + 1) % len(lp)], mv)))
+    bmesh.ops.recalc_face_normals(K, faces=neu_f)
+    innen_s = set(innen); fest = {v for lp in loops for v in lp}
+    for _ in range(2):
+        fest |= {e.other_vert(v) for v in list(fest) for e in v.link_edges}
+    fest -= innen_s
+    alle = list(innen) + list(fest); ix = {v: i for i, v in enumerate(alle)}; ni = len(innen)
+    rows, cols, vals = [], [], []
+    for v in alle:
+        i = ix[v]; nbs = [e.other_vert(v) for e in v.link_edges]; rows.append(i); cols.append(i); vals.append(-1.0)
+        for u in nbs:
+            if u in ix:
+                rows.append(i); cols.append(ix[u]); vals.append(1.0 / len(nbs))
+    Lm = sparse.csr_matrix((vals, (rows, cols)), shape=(len(alle), len(alle))); L2 = (Lm @ Lm)[:ni]
+    X = np.array([v.co[:] for v in alle])
+    Xi = np.column_stack([spsolve(L2[:, :ni].tocsc(), -(L2[:, ni:] @ X[ni:, k])) for k in range(3)])
+    for v, x in zip(innen, Xi):
+        v.co = Vector(x)
+    kern = [v for v in innen if v.index < 0 or True][len(innen) // 3:]      # innere zwei Drittel (Ringe zur Mitte)
+    for _ in range(15):
+        pos = {v: v.co * 0.5 + 0.5 * sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in kern}
         for v, p_ in pos.items():
             v.co = p_
-    print(name, "alte Augenstelle zu, Naht geglättet:", len(band))
+    bmesh.ops.beautify_fill(K, faces=neu_f, edges=list({e for f in neu_f for e in f.edges if all(g in set(neu_f) for g in e.link_faces)}))
+    print(name, "geschlossen: neue Flächen", len(neu_f), "Randkanten", sum(1 for e in K.edges if len(e.link_faces) == 1),
+          "nm", sum(1 for e in K.edges if not e.is_manifold))
+if os.environ.get("DUMP"):
+    blib.save_stl(K, os.environ["DUMP"]); sys.exit(0)
 bvh = BVHTree.FromBMesh(K)
 
 info = {}
@@ -328,6 +362,28 @@ for name, b, P, ax, e1, e2, t0 in kopf_schnitte:
         for v, p_ in pos.items():
             v.co = p_
     print(name, "Muldenrand geglättet: Punkte", len(band))
+# (alt) Glätten der Füllfläche, mit Netz-Füllung nicht mehr nötig
+if False:
+  pass
+# alte Augenstellen: Fächer-/Sternstruktur der Füllfläche glätten (außerhalb der neuen Taschen/Mulden)
+for name_alt, (Pa, axa) in (alt.items() if os.environ.get("STERN") else []):
+    zone = []
+    for v in K.verts:
+        d_ = np.array(v.co[:]) - Pa; t = d_ @ axa
+        if not (-4 < t < 5) or np.linalg.norm(d_ - axa * t) > RF + 0.8:
+            continue
+        frei_ = True
+        for name, b, P, ax, e1, e2, t0 in kopf_schnitte:
+            dn = np.array(v.co[:]) - P; tn = dn @ ax
+            if ell_abstand(dn @ e1, dn @ e2, AW, BW) < float(os.environ.get("STERN_ABST", "4.5")) and tn > info[name]["t_rueck"] - 1:
+                frei_ = False; break
+        if frei_ and not v.is_boundary:
+            zone.append(v)
+    for _ in range(int(os.environ.get("STERN_IT", "25"))):
+        pos = {v: v.co * 0.4 + 0.6 * sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in zone}
+        for v, p_ in pos.items():
+            v.co = p_
+    print(name_alt, "alte Stelle geglättet: Punkte", len(zone))
 # Reste der alten Auffüllung im Taschenraum (innere Flächen) entfernen
 rest = []
 for f in K.faces:
