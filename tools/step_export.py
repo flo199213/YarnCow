@@ -11,6 +11,8 @@ cad/koerper.py (Platten, Beine, Hufe, Hinterteil als exakte CAD-Körper).
 Dichte Netze werden im STEP ausgedünnt (GitHub-Grenze 100 MB); die 3MF-Dateien bleiben in voller Auflösung.
 Aufruf: python3 tools/step_export.py [--kopf kopf.stl] [--maul maul.stl]
 """
+import os as _os, time as _time
+_os.environ["TZ"] = "Europe/Berlin"; _time.tzset()   # Zeitstempel in deutscher Ortszeit (Container läuft auf UTC)
 import argparse, os, sys, time, zipfile, re, math
 import numpy as np
 import trimesh

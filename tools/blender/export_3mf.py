@@ -2,6 +2,8 @@
 Grundfläche mittig.
 Aufruf: blender -b -P export_3mf.py -- <ein.stl|bin-Präfix> <aus.3mf> <Name> <Farbe #RRGGBB> <ux,uy,uz> [...]
 (mehrere Teile als Fünfergruppen hintereinander)"""
+import os as _os, time as _time
+_os.environ["TZ"] = "Europe/Berlin"; _time.tzset()   # Zeitstempel in deutscher Ortszeit (Container läuft auf UTC)
 import bpy, bmesh, sys, os, zipfile
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
