@@ -14,7 +14,7 @@ import blib
 
 a = sys.argv[sys.argv.index("--") + 1:]
 SRC, DST = a[0], a[1]
-P = dict(kn_rep=80, kn_fak=1.0, kn_b=3.0, band_it=12, band_lam=0.6, re_it=80, re_lam=1.0, li_str=1.2, li_sk=1.2, li_turb=1.0, li_b=4.0, li_it=40, li_lam=1.0)
+P = dict(uk_it=150, st_it=200, lg_it=400, kn_rep=80, kn_fak=1.0, kn_b=3.0, band_it=12, band_lam=0.6, re_it=80, re_lam=1.0, li_str=0.7, li_sk=1.2, li_turb=1.0, li_b=7.0, li_it=80, li_lam=1.0)
 for kv in a[2:]:
     k, v = kv.split("="); P[k] = type(P[k])(v)
 Z_TOP = 147.5
@@ -44,9 +44,14 @@ def fest_f(f):
         (abs(n.z + 1) < 1e-3 and abs(c.z - Z_DECKE) < 0.02 and abs(c.y) < Y_WAND)
 
 
+def decke_f(f):
+    c = f.calc_center_median()
+    return abs(f.normal.z + 1) < 1e-3 and abs(c.z - Z_DECKE) < 0.02
+
+
 def bereich_f(f):
     c = f.calc_center_median()
-    return c.z < 151.0 and c.x < -0.02 and not fest_f(f)
+    return c.z < 151.0 and c.x < -0.02 and (not fest_f(f) or decke_f(f))
 
 
 for _ in range(10):
@@ -56,8 +61,41 @@ for _ in range(10):
     bmesh.ops.subdivide_edges(bm, edges=list(lang), cuts=1, use_grid_fill=True, use_single_edge=True)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
 print("Netz:", len(bm.faces))
+# Unterkante des Bandes (Kante Decke z = 142 / Rückseite): nur entlang der Kante waagrecht glätten (Taubin, schrumpft nicht)
+def ssts(e0, e1, x):
+    t = min(max((x - e0) / (e1 - e0), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+ukante = [e for e in bm.edges if len(e.link_faces) == 2 and (decke_f(e.link_faces[0]) != decke_f(e.link_faces[1]))
+          and abs(e.verts[0].co.z - Z_DECKE) < 1e-3 and abs(e.verts[1].co.z - Z_DECKE) < 1e-3]
+nb = {}
+for e in ukante:
+    a_, b_ = e.verts
+    nb.setdefault(a_, []).append(b_); nb.setdefault(b_, []).append(a_)
+# Deckendreiecke, die nur aus Kantenpunkten bestehen, bekommen einen Mittelpunkt (sonst klappen sie beim Glätten um)
+spitz = [f for f in bm.faces if decke_f(f) and all(v in nb for v in f.verts)]
+bmesh.ops.poke(bm, faces=spitz)
+print("Deckendreiecke nur aus Kantenpunkten:", len(spitz))
+uk_w = {v: ssts(0.3, 2.5, abs(abs(v.co.y) - Y_WAND)) * ssts(0.15, 2.5, -v.co.x) for v in nb}
+for it in range(2 * P["uk_it"]):
+    lam = 0.5 if it % 2 == 0 else -0.53
+    neu = {}
+    for v, ns in nb.items():
+        if len(ns) != 2 or uk_w[v] <= 0:
+            continue
+        mx = sum(n.co.x for n in ns) / 2; my = sum(n.co.y for n in ns) / 2
+        neu[v] = (v.co.x + lam * uk_w[v] * (mx - v.co.x), v.co.y + lam * uk_w[v] * (my - v.co.y))
+    for v, (nx, ny) in neu.items():
+        v.co.x, v.co.y = nx, ny
+uk_idx = None
 bm.verts.index_update()
 fest_idx = {v.index for f in bm.faces if fest_f(f) for v in f.verts}
+# Decke (z = 142) ohne Ränder an x = 0 und an den Wänden: darf in der Ebene gleiten (nur waagrecht), damit die Riefen bis unten verschwinden
+kante_idx = {v.index for f in bm.faces if fest_f(f) and abs(f.normal.z + 1) < 1e-3 for v in f.verts
+             if abs(abs(v.co.y) - Y_WAND) > 0.05 and v.co.x < -0.02}
+fest_idx -= kante_idx
+bm.verts.index_update()
+uk_idx = {v.index for v in nb}
+kante_idx -= uk_idx
 bm.to_mesh(ob.data); bm.free()
 me = ob.data
 
@@ -71,6 +109,8 @@ g_band = ob.vertex_groups.new(name="band")
 g_re = ob.vertex_groups.new(name="rechts")
 g_li = ob.vertex_groups.new(name="links")
 g_kn = ob.vertex_groups.new(name="knick")
+g_st = ob.vertex_groups.new(name="riefen")
+g_de = ob.vertex_groups.new(name="decke")
 for v in me.vertices:
     if v.index in fest_idx:
         continue
@@ -78,10 +118,20 @@ for v in me.vertices:
     if x > -0.02:
         continue
     w0 = sst(0.15, 2.5, -x)
-    if z < Z_DECKE + 0.5 and abs(y) < Y_WAND + 1.2:
-        w0 *= sst(0.1, 1.2, abs(abs(y) - Y_WAND)) if abs(y) > Y_WAND - 0.1 else sst(0.1, 1.2, Z_DECKE - z)
+    if z < Z_DECKE + 0.5 and abs(abs(y) - Y_WAND) < 1.2:             # Wände des Ausschnitts
+        w0 *= sst(0.1, 1.2, abs(abs(y) - Y_WAND))
     for by, bz in BOHR:
         w0 *= sst(5.0, 7.0, math.hypot(y - by, z - bz))
+    if w0 <= 0:
+        continue
+    # waagrechtes Glätten (nur x/y): senkrechte Extrusions-Riefen entfernen, Höhe und Deckenebene bleiben
+    ws = w0 * (1 - sst(Z_TOP, Z_TOP + 3.0, z)) * (0.0 if v.index in uk_idx else 1.0)
+    if ws > 0:
+        g_st.add([v.index], ws, "REPLACE")
+    if v.index in kante_idx:
+        g_de.add([v.index], w0, "REPLACE")
+        continue
+    w0 *= sst(0.0, 1.0, z - Z_DECKE) if abs(y) < Y_WAND else 1.0   # allseitiges Glätten nicht an der Deckenkante
     if w0 <= 0:
         continue
     wb = w0 * (1 - sst(Z_TOP + 1.0, Z_TOP + 3.5, z))
@@ -117,6 +167,17 @@ laplace("band", P["band_it"], P["band_lam"], "l1")
 # rechter Auslauf: Absatz/Überhang am Übergang Band -> kurzer Auslauf ausglätten (Smooth-Modifier, kräftig)
 m = ob.modifiers.new("r", "SMOOTH"); m.vertex_group = "rechts"; m.factor = 1.0; m.iterations = P["re_it"]
 bpy.ops.object.modifier_apply(modifier="r")
+# Riefen der Extrusion: Smooth-Modifier nur waagrecht (z aus)
+m = ob.modifiers.new("s", "SMOOTH"); m.vertex_group = "riefen"; m.factor = 0.5; m.iterations = P["st_it"]
+m.use_x = m.use_y = True; m.use_z = False
+bpy.ops.object.modifier_apply(modifier="s")
+# Deckenfläche in ihrer Ebene entspannen (Unterkante fest), damit keine Dreiecke umklappen
+m = ob.modifiers.new("de", "SMOOTH"); m.vertex_group = "decke"; m.factor = 0.5; m.iterations = 60
+m.use_x = m.use_y = True; m.use_z = False
+bpy.ops.object.modifier_apply(modifier="de")
+# linker Auslauf: erst sauber glätten (Facetten, Kanten weg), dann breite flache Strähnen
+m = ob.modifiers.new("lg", "SMOOTH"); m.vertex_group = "links"; m.factor = 0.5; m.iterations = P["lg_it"]
+bpy.ops.object.modifier_apply(modifier="lg")
 if P["li_str"] > 0:
     # senkrechte Streifen (Marble, Sinus, leicht verwirbelt) = grobe Strähnen; nur nach außen (mid_level 0)
     tex = bpy.data.textures.new("straehnen", "MARBLE"); tex.marble_type = "SOFT"; tex.noise_basis_2 = "SIN"

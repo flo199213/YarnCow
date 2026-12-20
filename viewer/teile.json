@@ -96,15 +96,15 @@
    "datei": "modelle/hinterkopf.glb",
    "farbe": "Holzbraun",
    "hex": "#C4823F",
-   "beschreibung": "Hinterkopf (Vorlage des Auftraggebers) hinter dem Kopf, mit 2 Schrauben M3 (Senkung hinten) an der Kopfrückseite; in Blender (Smooth-/Laplacian-Smooth- und Displace-Modifier mit Gewichtsgruppen) die von oben ankommende Fellform weich über die geraden Extrusionen nach unten auslaufen lassen, Überhang am rechten Auslauf ausgeglättet, flache Ebenen am linken langen Auslauf zu groben, weich auslaufenden Strähnen; Ebene x = 0 samt Umriss, Ausschnitt und Bohrungen unverändert; flach auf der Ebene x = 0 drucken, ohne Stützen",
+   "beschreibung": "Hinterkopf (Vorlage des Auftraggebers) hinter dem Kopf, mit 2 Schrauben M3 (Senkung hinten) an der Kopfrückseite; in Blender (Smooth-/Laplacian-Smooth-/Displace-Modifier mit Gewichtsgruppen) die ankommende Fellform weich über die geraden Extrusionen nach unten auslaufen lassen, Extrusions-Riefen waagrecht ausgeglättet, Überhang am rechten Auslauf ausgeglättet, linker langer Auslauf sauber geglättet mit breiten, weich auslaufenden Strähnen; Ebene x = 0 samt Umriss, Ausschnitt und Bohrungen unverändert; flach auf der Ebene x = 0 drucken, ohne Stützen",
    "druckmass_mm": [
-    66.4,
-    87.4,
+    65.4,
+    87.2,
     23.9
    ],
-   "volumen_cm3": 35.8,
+   "volumen_cm3": 35.6,
    "eltern": "kopf",
-   "dreiecke": 70000
+   "dreiecke": 80000
   },
   {
    "name": "ring_1_links",

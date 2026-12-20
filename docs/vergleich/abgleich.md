@@ -432,25 +432,29 @@ keine Rillen, nichts nach innen einfallen lassen; rechts (von hinten gesehen, �
 langer Auslauf) die kleinen flachen Ebenen in grobe, weich auslaufende Strähnen verwandeln.
 (Zwei frühere Versuche – Strähnenspitzen/Einrollen, danach flache Rillen – wurden vom Auftraggeber verworfen.)
 
-Umsetzung in Blender (`tools/blender/hinterkopf_fell.py`), nur mit Blender-Modifiern auf Gewichtsgruppen:
-Netz im Arbeitsbereich verfeinert; Smooth-Modifier auf der Knickzone z = 147,5 ± 3 mm (Übergang ankommende Form →
-Extrusion); Laplacian Smooth leicht auf dem Band; Smooth-Modifier kräftig am rechten Absatz; links Displace-Modifier
-mit senkrecht gestreckter Marmor-Textur (Streifenbreite ≈ 5 mm, nur nach außen, max. 1,2 mm) und anschließend
-Laplacian Smooth → grobe, weich auslaufende Strähnen.
+Umsetzung in Blender (`tools/blender/hinterkopf_fell.py`), mit Blender-Modifiern auf Gewichtsgruppen:
+Netz im Arbeitsbereich und in der Decke verfeinert; Smooth-Modifier auf der Knickzone z = 147,5 ± 3 mm; Smooth-Modifier
+**nur waagrecht (z aus)** über das Band → senkrechte Extrusions-Riefen weg, Höhe bleibt; die Unterkante des Bandes wird
+nur entlang ihres eigenen Verlaufs geglättet (Taubin, schrumpft nicht) und gleitet dabei in der Deckenebene z = 142;
+kräftiger Smooth am rechten Absatz; linker Auslauf erst gründlich geglättet (Smooth 400×), dann Displace mit breiter
+senkrechter Marmor-Textur (≈ 7 mm, nur außen, max. 0,7 mm) und Laplacian Smooth → breite, weich auslaufende Strähnen.
 
-Prüfung (`pruef`-Skript, Flächenabstand zur Vorlage):
+Rückmeldung 2 (Screenshots): Riefen im Band noch sichtbar, linker Auslauf unsauber geglättet → wie oben überarbeitet.
+
+Prüfung (Flächenabstand zur Vorlage):
 
 | Merkmal | Ergebnis |
 |---|---|
-| Ebene x = 0 (Fläche / Umriss) | 3102,29 → 3102,28 mm² · Umriss 0,000 mm Abweichung (nur Null-Volumen-Splitter der STEP entfernt) |
-| Ausschnitt: Decke z = 142 (innen) / Wände y = ±32,3 | 1149,56 / 261,02 / 91,72 mm² – unverändert |
+| Ebene x = 0 (Fläche / Umriss) | 3102,29 → 3102,28 mm² · Umriss 0,000 mm (nur Null-Volumen-Splitter der STEP entfernt) |
+| Wände y = ±32,3 | 261,02 / 91,72 mm², Punkte 0,000 mm Abweichung |
+| Decke z = 142 (innen) | bleibt exakt eben (0,00002 mm), Fläche 1149,56 → 1150,24 mm² (nur Hinterkante geglättet) |
 | Bohrungen (r < 4,5 mm um die Achsen) | 0,000 mm Abweichung |
-| Bereich oberhalb z = 151 | max. 0,012 mm |
-| Absatz rechts (waagrechte Unterseite außerhalb des Ausschnitts) | 3,6 mm² → 0 (ausgeglättet) |
-| Überhang > 45° (Druck auf x = 0) | 4,1 → 7,5 mm² (kleine Einzelflecken) |
-| Netz | geschlossen, 1 Teil, 35,8 cm³, Druckmaß 66,4 × 87,4 × 23,9 mm |
+| Absatz rechts (Unterseite außerhalb des Ausschnitts) | ausgeglättet |
+| Überhang > 45° (Druck auf x = 0) | 4,1 → 3,9 mm² |
+| Netz | geschlossen, 1 Teil, 35,6 cm³, Druckmaß 65,4 × 87,2 × 23,9 mm |
 
-Bilder: `hinterkopf/vorher_nachher.png` (oben Vorlage, unten neu), `hinterkopf/nah.png` (Bandmitte | rechter Auslauf | linker Auslauf).
+Bilder: `hinterkopf/vorher_nachher.png` (oben Vorlage, unten neu; von hinten-unten | linker Auslauf),
+`hinterkopf/nah.png` (Bandmitte | rechter Auslauf | linker Auslauf, oben Vorlage, unten neu).
 
 ## Offen für Schritt 2 (erst nach Freigabe)
 
