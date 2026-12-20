@@ -14,7 +14,7 @@ import blib
 
 a = sys.argv[sys.argv.index("--") + 1:]
 SRC, DST = a[0], a[1]
-P = dict(gs_hub=12.0, gs_y0=34.5, gs_y1=38.5, uk_it=150, st_it=200, lg_it=400, kn_rep=80, kn_fak=1.0, kn_b=3.0, band_it=12, band_lam=0.6, re_it=80, re_lam=1.0, li_str=0.7, li_sk=1.2, li_turb=1.0, li_b=7.0, li_it=80, li_lam=1.0)
+P = dict(gs_y0=32.6, gs_y1=33.8, gs_r=1.5, gs_rep=25, uk_it=150, st_it=200, lg_it=400, kn_rep=80, kn_fak=1.0, kn_b=3.0, band_it=12, band_lam=0.6, re_it=80, re_lam=1.0, li_str=0.7, li_sk=1.2, li_turb=1.0, li_b=7.0, li_it=80, li_lam=1.0)
 for kv in a[2:]:
     k, v = kv.split("="); P[k] = type(P[k])(v)
 Z_TOP = 147.5
@@ -190,18 +190,97 @@ if P["li_str"] > 0:
     bpy.ops.object.modifier_apply(modifier="d")
 laplace("links", P["li_it"], P["li_lam"], "l3")
 
-# Langer Auslauf (+y): unterhalb der Kopf-Rückfläche (deren Unterkante dort bei z ≈ 128,4 liegt) läge die Ebene
-# x = 0 frei (sichtbar im Zusammenbau). Der äußere Teil des Auslaufs wird weich nach oben gestaucht (stetige,
-# monotone Verschiebung Δz = HUB · (1 − smoothstep(117, 146, z)), quer über y weich eingeblendet) → die Strähne endet
-# innen spitz schräg, außen hinter dem Kopfrand. Alle x gleich verschoben: Ebene x = 0 bleibt flach auf dem Bett.
-HUB = P["gs_hub"]
+# Langer Auslauf (+y): die Unterkante der Ebene x = 0 soll bündig auf dem Rand der Kopf-Rückfläche enden – weder darf
+# vom Hinterkopf noch vom Kopf eine flache Fläche sichtbar sein. Je Spalte y wird der Auslauf weich gestaucht bzw.
+# gestreckt: Δz = (z_kopf(y) − z_unten(y)) · (1 − smoothstep(z_unten, 146, z)), quer über y weich eingeblendet.
+# Gleiche Verschiebung für alle x: die Ebene bleibt flach auf dem Bett (wie Proportional Editing, stetig, ohne Schnitt).
+import json
+POLY = [[tuple(p) for p in pg] for pg in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+        "..", "..", "cad", "assets", "blender", "kopf_rueckflaeche.json")))["polygone"]]
+
+
+def z_kopf_roh(y):
+    """Unterkante der Kopf-Rückfläche in der Spalte y (unterster Schnitt im Bereich z 112…146)."""
+    zs = [z1 + (y - y1) * (z2 - z1) / (y2 - y1) for pg in POLY for (y1, z1), (y2, z2) in zip(pg, pg[1:])
+          if (y1 > y) != (y2 > y)]
+    zs = [z for z in zs if 112.0 < z < 146.0]
+    return min(zs) if zs else None
+
+
+_zk = {}
+
+
+def z_kopf(y):
+    """über ±gs_r gemittelt (Stufen im Kopfrand weich), auf 0,05 mm gerastert."""
+    k = round(y / 0.05)
+    if k not in _zk:
+        w = [z_kopf_roh(k * 0.05 + d * 0.1) for d in range(-int(P["gs_r"] / 0.1), int(P["gs_r"] / 0.1) + 1)]
+        w = [z for z in w if z is not None]
+        _zk[k] = sum(w) / len(w) if w else None
+    return _zk[k]
+
+
+Y0 = P["gs_y0"]
+# Unterkante der eigenen Ebene x = 0 exakt aus ihren Randkanten (Schnitt mit der Senkrechten y)
+_bm = bmesh.new(); _bm.from_mesh(me)
+def _eben(f):
+    return f.calc_center_median().x > -0.005 and f.normal.x > 0.999
+RAND = [((e.verts[0].co.y, e.verts[0].co.z), (e.verts[1].co.y, e.verts[1].co.z)) for e in _bm.edges
+        if len(e.link_faces) == 2 and _eben(e.link_faces[0]) != _eben(e.link_faces[1])
+        and max(e.verts[0].co.y, e.verts[1].co.y) > Y0 - 1 and min(e.verts[0].co.z, e.verts[1].co.z) < 146.0]
+_bm.free()
+_zu = {}
+
+
+def z_unten(y):
+    k = round(y / 0.05)
+    if k not in _zu:
+        yy = k * 0.05
+        zs = [z1 + (yy - y1) * (z2 - z1) / (y2 - y1) for (y1, z1), (y2, z2) in RAND if (y1 > yy) != (y2 > yy)]
+        zs = [z for z in zs if z < 146.0]
+        _zu[k] = min(zs) if zs else None
+    return _zu[k]
+
+
+_zug = {}
+
+
+def z_unten_glatt(y):
+    k = round(y / 0.05)
+    if k not in _zug:
+        w = [z_unten(k * 0.05 + d * 0.1) for d in range(-int(P["gs_r"] / 0.1), int(P["gs_r"] / 0.1) + 1)]
+        w = [z for z in w if z is not None]
+        _zug[k] = sum(w) / len(w) if w else None
+    return _zug[k]
+
+
+def _dummy():
+    k = 0
+    return _zu[k]
+
+
 n_gs = 0
+dz_max = 0.0
 for v in me.vertices:
     x, y, z = v.co
-    t = sst(P["gs_y0"], P["gs_y1"], y)
-    if t > 0 and z < 146.0:
-        v.co.z = z + t * HUB * (1 - sst(117.0, 146.0, z)); n_gs += 1
-print("Auslauf gestaucht: %d Punkte" % n_gs)
+    t = sst(Y0, P["gs_y1"], y)
+    if t <= 0 or z >= 146.0:
+        continue
+    zu, zk = z_unten_glatt(y), z_kopf(y)
+    if zu is None or zk is None:
+        continue
+    dz = t * (zk - zu)
+    v.co.z = z + dz * (1 - sst(zu, 146.0, z)); n_gs += 1
+    dz_max = max(dz_max, abs(dz))
+print("Auslauf an Kopfrand angepasst: %d Punkte, max. Hub %.2f mm" % (n_gs, dz_max))
+g_gs = ob.vertex_groups.new(name="anpassen")
+for v in me.vertices:
+    if v.co.y > Y0 and v.co.z < 146.0 and v.co.x < -0.01:
+        g_gs.add([v.index], sst(Y0, P["gs_y1"], v.co.y) * (1 - sst(136.0, 146.0, v.co.z)), "REPLACE")
+if P["gs_rep"] > 0:
+    m = ob.modifiers.new("gs", "SMOOTH"); m.vertex_group = "anpassen"; m.factor = 0.5; m.iterations = P["gs_rep"]
+    m.use_x = m.use_y = m.use_z = True                            # Ebene x = 0 hat Gewicht 0 und bleibt
+    bpy.ops.object.modifier_apply(modifier="gs")
 
 bm = bmesh.new(); bm.from_mesh(me)
 print("nicht-manifold:", sum(1 for e in bm.edges if not e.is_manifold), "| Volumen %.2f cm³" % (bm.calc_volume() / 1000))
