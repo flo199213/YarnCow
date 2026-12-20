@@ -441,20 +441,30 @@ senkrechter Marmor-Textur (≈ 7 mm, nur außen, max. 0,7 mm) und Laplacian Smoo
 
 Rückmeldung 2 (Screenshots): Riefen im Band noch sichtbar, linker Auslauf unsauber geglättet → wie oben überarbeitet.
 
+Rückmeldung 3 (Screenshot mit Kopf): Im Zusammenbau lag am langen Auslauf ein Teil der Ebene x = 0 sichtbar frei
+(92 mm², y 34–47, z 117–128,5 – der Auslauf reicht dort unter die Unterkante der Kopf-Rückfläche bei z ≈ 128,4).
+Lösung in Blender ohne Schnitt: der äußere Teil des Auslaufs wird weich nach oben gestaucht (stetige Verschiebung
+Δz = 12 mm · (1 − smoothstep(117, 146, z)), über y = 34,5…38,5 eingeblendet; gleiche Verschiebung für alle x, die Ebene
+bleibt flach auf dem Bett). Die Strähne endet jetzt innen spitz schräg und liegt außen hinter dem Kopfrand.
+Ein vorher getestetes Wegbiegen nach hinten (Klotz hinter dem Kopf) und ein Stauchen zum nächsten Kopfrand-Punkt
+(zerknittert) wurden verworfen. Umriss der Kopf-Rückfläche: `cad/assets/blender/kopf_rueckflaeche.json`.
+
 Prüfung (Flächenabstand zur Vorlage):
 
 | Merkmal | Ergebnis |
 |---|---|
-| Ebene x = 0 (Fläche / Umriss) | 3102,29 → 3102,28 mm² · Umriss 0,000 mm (nur Null-Volumen-Splitter der STEP entfernt) |
+| Ebene x = 0 (Fläche / Umriss) | 3102,29 → 2979,3 mm²; Umriss außerhalb des langen Auslaufs 0,000 mm, am Auslauf bewusst dem Kopfrand angepasst |
 | Wände y = ±32,3 | 261,02 / 91,72 mm², Punkte 0,000 mm Abweichung |
 | Decke z = 142 (innen) | bleibt exakt eben (0,00002 mm), Fläche 1149,56 → 1150,24 mm² (nur Hinterkante geglättet) |
 | Bohrungen (r < 4,5 mm um die Achsen) | 0,000 mm Abweichung |
 | Absatz rechts (Unterseite außerhalb des Ausschnitts) | ausgeglättet |
-| Überhang > 45° (Druck auf x = 0) | 4,1 → 3,9 mm² |
-| Netz | geschlossen, 1 Teil, 35,6 cm³, Druckmaß 65,4 × 87,2 × 23,9 mm |
+| Überhang > 45° (Druck auf x = 0, ohne 1. Schicht) | 0,59 → 0,44 mm² |
+| Ebene x = 0 im Zusammenbau frei (Auslauf) | 92 → 7 mm² (Rest: schmale Kerbe im Kopfrand bei y 34–36) |
+| Netz | geschlossen, 1 Teil, 34,8 cm³, Druckmaß 65,3 × 87,2 × 23,9 mm |
 
 Bilder: `hinterkopf/vorher_nachher.png` (oben Vorlage, unten neu; von hinten-unten | linker Auslauf),
-`hinterkopf/nah.png` (Bandmitte | rechter Auslauf | linker Auslauf, oben Vorlage, unten neu).
+`hinterkopf/nah.png` (Bandmitte | rechter Auslauf | linker Auslauf, oben Vorlage, unten neu),
+`hinterkopf/mit_kopf.png` (Zusammenbau mit Kopf, oben vorher, unten neu).
 
 ## Offen für Schritt 2 (erst nach Freigabe)
 

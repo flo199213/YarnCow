@@ -14,7 +14,7 @@ import blib
 
 a = sys.argv[sys.argv.index("--") + 1:]
 SRC, DST = a[0], a[1]
-P = dict(uk_it=150, st_it=200, lg_it=400, kn_rep=80, kn_fak=1.0, kn_b=3.0, band_it=12, band_lam=0.6, re_it=80, re_lam=1.0, li_str=0.7, li_sk=1.2, li_turb=1.0, li_b=7.0, li_it=80, li_lam=1.0)
+P = dict(gs_hub=12.0, gs_y0=34.5, gs_y1=38.5, uk_it=150, st_it=200, lg_it=400, kn_rep=80, kn_fak=1.0, kn_b=3.0, band_it=12, band_lam=0.6, re_it=80, re_lam=1.0, li_str=0.7, li_sk=1.2, li_turb=1.0, li_b=7.0, li_it=80, li_lam=1.0)
 for kv in a[2:]:
     k, v = kv.split("="); P[k] = type(P[k])(v)
 Z_TOP = 147.5
@@ -51,7 +51,8 @@ def decke_f(f):
 
 def bereich_f(f):
     c = f.calc_center_median()
-    return c.z < 151.0 and c.x < -0.02 and (not fest_f(f) or decke_f(f))
+    return (c.z < 151.0 and c.x < -0.02 and (not fest_f(f) or decke_f(f))) or \
+        (c.x > -0.02 and f.normal.x > 0.999 and c.y > Y_WAND and c.z < 140.0)      # Ebene am langen Auslauf (siehe unten)
 
 
 for _ in range(10):
@@ -188,6 +189,19 @@ if P["li_str"] > 0:
     d.vertex_group = "links"; d.strength = P["li_str"]; d.mid_level = 0.0; d.direction = "NORMAL"
     bpy.ops.object.modifier_apply(modifier="d")
 laplace("links", P["li_it"], P["li_lam"], "l3")
+
+# Langer Auslauf (+y): unterhalb der Kopf-Rückfläche (deren Unterkante dort bei z ≈ 128,4 liegt) läge die Ebene
+# x = 0 frei (sichtbar im Zusammenbau). Der äußere Teil des Auslaufs wird weich nach oben gestaucht (stetige,
+# monotone Verschiebung Δz = HUB · (1 − smoothstep(117, 146, z)), quer über y weich eingeblendet) → die Strähne endet
+# innen spitz schräg, außen hinter dem Kopfrand. Alle x gleich verschoben: Ebene x = 0 bleibt flach auf dem Bett.
+HUB = P["gs_hub"]
+n_gs = 0
+for v in me.vertices:
+    x, y, z = v.co
+    t = sst(P["gs_y0"], P["gs_y1"], y)
+    if t > 0 and z < 146.0:
+        v.co.z = z + t * HUB * (1 - sst(117.0, 146.0, z)); n_gs += 1
+print("Auslauf gestaucht: %d Punkte" % n_gs)
 
 bm = bmesh.new(); bm.from_mesh(me)
 print("nicht-manifold:", sum(1 for e in bm.edges if not e.is_manifold), "| Volumen %.2f cm³" % (bm.calc_volume() / 1000))
