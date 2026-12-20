@@ -424,6 +424,38 @@ Vorgabe aus dem markierten Bild: Das rechte Auge saß zu tief unter der Strähne
   - Einsetzweg frei (0/216).
   - Kopf: Rand- und Mehrfachkanten wie im Ausgangsnetz.
 
+## Hinterkopf: ankommende Fellform weich nach unten auslaufen lassen (19.12.2026)
+
+Vorlage: `cad/assets/hinterkopf_vorlage.step` (Auftraggeber). Die Fellform kommt von oben an und war bis z = 147,5
+gerade nach unten extrudiert. Vorgabe: diese ankommende Form weich nach unten ausbessern, ohne die Kanten zu zerstören,
+keine Rillen, nichts nach innen einfallen lassen; rechts (von hinten gesehen, −y) den Überhang ausglätten, links (+y,
+langer Auslauf) die kleinen flachen Ebenen in grobe, weich auslaufende Strähnen verwandeln.
+(Zwei frühere Versuche – Strähnenspitzen/Einrollen, danach flache Rillen – wurden vom Auftraggeber verworfen.)
+
+Umsetzung in Blender (`tools/blender/hinterkopf_fell.py`), mit Blender-Modifiern auf Gewichtsgruppen:
+Netz im Arbeitsbereich und in der Decke verfeinert; Smooth-Modifier auf der Knickzone z = 147,5 ± 3 mm; Smooth-Modifier
+**nur waagrecht (z aus)** über das Band → senkrechte Extrusions-Riefen weg, Höhe bleibt; die Unterkante des Bandes wird
+nur entlang ihres eigenen Verlaufs geglättet (Taubin, schrumpft nicht) und gleitet dabei in der Deckenebene z = 142;
+kräftiger Smooth am rechten Absatz; linker Auslauf erst gründlich geglättet (Smooth 400×), dann Displace mit breiter
+senkrechter Marmor-Textur (≈ 7 mm, nur außen, max. 0,7 mm) und Laplacian Smooth → breite, weich auslaufende Strähnen.
+
+Rückmeldung 2 (Screenshots): Riefen im Band noch sichtbar, linker Auslauf unsauber geglättet → wie oben überarbeitet.
+
+Prüfung (Flächenabstand zur Vorlage):
+
+| Merkmal | Ergebnis |
+|---|---|
+| Ebene x = 0 (Fläche / Umriss) | 3102,29 → 3102,28 mm² · Umriss 0,000 mm (nur Null-Volumen-Splitter der STEP entfernt) |
+| Wände y = ±32,3 | 261,02 / 91,72 mm², Punkte 0,000 mm Abweichung |
+| Decke z = 142 (innen) | bleibt exakt eben (0,00002 mm), Fläche 1149,56 → 1150,24 mm² (nur Hinterkante geglättet) |
+| Bohrungen (r < 4,5 mm um die Achsen) | 0,000 mm Abweichung |
+| Absatz rechts (Unterseite außerhalb des Ausschnitts) | ausgeglättet |
+| Überhang > 45° (Druck auf x = 0) | 4,1 → 3,9 mm² |
+| Netz | geschlossen, 1 Teil, 35,6 cm³, Druckmaß 65,4 × 87,2 × 23,9 mm |
+
+Bilder: `hinterkopf/vorher_nachher.png` (oben Vorlage, unten neu; von hinten-unten | linker Auslauf),
+`hinterkopf/nah.png` (Bandmitte | rechter Auslauf | linker Auslauf, oben Vorlage, unten neu).
+
 ## Offen für Schritt 2 (erst nach Freigabe)
 
 - Körper, Beine, Schwanz an diesen Kopf anpassen. Der alte Entwurf liegt noch in `cad/body.py` und

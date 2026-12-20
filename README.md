@@ -18,6 +18,7 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 | Teil | Farbe | Druckmaß (mm) | Drucklage | Verbindung |
 |---|---|---|---|---|
 | kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm) |
+| hinterkopf | Holzbraun | 65 × 87 × 24 | Ebene x = 0 aufs Bett, ohne Stützen | Vorlage des Auftraggebers; 2 × M3 von hinten (Senkung) in die Kopfrückseite; ankommende Fellform in Blender weich über die geraden Extrusionen nach unten auslaufen lassen, Extrusions-Riefen ausgeglättet, Überhang rechts ausgeglättet, linker Auslauf mit breiten weichen Strähnen (`tools/blender/hinterkopf_fell.py`) |
 | maul | Hellbeige | 46 × 64 × 38 | Zapfenende aufs Bett, ohne Stützen | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 8 mm in der Mundmitte mit gerundetem Rand; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt |
 | nasenloch_links / nasenloch_rechts | Holzbraun | 11 × 6 × 10 | Rückseite aufs Bett (stehend) | Vorderseite = Original-Nasenloch; von hinten ins Maul einpressen (0,15 mm) und mit dem Schraubendreher bündig nach vorn drücken, dann Maul in den Kopf |
 | horn_links / horn_rechts | Hellbeige | 26 × 35 × 57 / 34 × 38 × 63 | Zapfenende aufs Bett, **Brim** | Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm), seitlich in die Kopftasche gesteckt (0,2 mm Spiel) |
@@ -86,7 +87,7 @@ die Seite funktioniert also auch ohne Internet.
 | `cad/koerper.py` | Ringe, Platten, Hinterteil, Beine, Hufe (Schritt 2) |
 | `export/3mf/*.3mf` | Jedes Teil einzeln in Druckausrichtung, mit Farbe, volle Auflösung |
 | `export/step/yarncow.step` | Baugruppe mit Farben (Netze als AP242-Tessellation; Kopf auf 350 000 Dreiecke ausgedünnt wegen der GitHub-Dateigrenze) |
-| `export/step/yarncow_kopf.step` | Teilbaugruppe Kopf mit Farben in Montagelage: kopf, maul, horn_links/rechts, auge_links/rechts, pupille_links/rechts, nasenloch_links/rechts |
+| `export/step/yarncow_kopf.step` | Teilbaugruppe Kopf mit Farben in Montagelage: kopf, hinterkopf, maul, horn_links/rechts, auge_links/rechts, pupille_links/rechts, nasenloch_links/rechts |
 | `export/step/teile/<teil>.step` | jedes Teil einzeln in Druckausrichtung wie die 3MF (Platten, Beine, Hufe, Hinterteil exakt; Netzteile als Tessellation, Kopf auf 600 000 Dreiecke ausgedünnt) — erzeugt mit `python3 tools/step_export.py` (Kopf, Maul, Hörner aus der Blender-Bearbeitung) |
 | `export/pruefbericht.json` | Automatische Prüfung je Teil |
 | `viewer/` | 3D-Ansicht im Browser mit Explosionsmodus |
