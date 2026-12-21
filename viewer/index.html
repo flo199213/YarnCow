@@ -70,12 +70,20 @@
   #tip { position: fixed; pointer-events: none; background: rgba(43,36,29,.88); color: #fff; font-size: 12px;
     padding: 3px 8px; border-radius: 6px; display: none; white-space: nowrap; }
 
-  #menuBtn { position: fixed; top: 12px; left: 12px; z-index: 10; width: 34px; height: 34px; border-radius: 50%;
-    border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); cursor: pointer;
-    color: var(--accent); font-size: 18px; line-height: 1; padding: 0; }
-  #menuBtn:hover { background: #fbf6ef; }
-  #side header { padding-left: 54px; }
-  body.zu #side, body.zu #ctrl, body.zu #info, body.zu #hint { display: none !important; }
+  #side header { display: flex; align-items: flex-start; gap: 8px; }
+  #side header .tt { flex: 1; min-width: 0; }
+  #menuBtn { flex: none; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+    cursor: pointer; padding: 0; display: grid; place-content: center; gap: 4px; }
+  #menuBtn i { display: block; width: 16px; height: 2px; border-radius: 1px; background: var(--accent); transition: transform .2s, opacity .2s; }
+  #menuBtn:hover { background: #fbf6ef; border-color: #d3c4b0; }
+  body:not(.zu) #menuBtn i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  body:not(.zu) #menuBtn i:nth-child(2) { opacity: 0; }
+  body:not(.zu) #menuBtn i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  /* eingeklappt: Menüleiste als Einzeiler, übrige Felder aus */
+  body.zu #side { bottom: auto; width: auto; }
+  body.zu #side header { border-bottom: 0; padding-bottom: 12px; align-items: center; }
+  body.zu #side h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.zu #side .sub, body.zu #list, body.zu #side footer, body.zu #ctrl, body.zu #info, body.zu #hint { display: none !important; }
 
   @media (max-width: 760px) {
     #side { width: auto; right: 12px; bottom: auto; max-height: 38vh; }
@@ -91,11 +99,13 @@
 <body>
 <div id="view"></div>
 
-<button id="menuBtn" title="Menü ein-/ausklappen (Taste M)" aria-label="Menü ein- oder ausklappen">●</button>
 <aside id="side" class="panel">
   <header>
+    <div class="tt">
     <h1>YarnCow · Hochlandrind</h1>
     <div class="sub" id="stand">Teile werden geladen …</div>
+    </div>
+    <button id="menuBtn" title="Menü ein-/ausklappen (Taste M)" aria-label="Menü ein- oder ausklappen"><i></i><i></i><i></i></button>
   </header>
   <div id="list"></div>
   <footer>
