@@ -483,7 +483,7 @@ Schwerpunkt x −57,5 mm, 96,7 mm über dem Boden. Kippkante = Vorderkante der f
 Alternative nur für `bein_1/2` und `huf_1/2` (`00_FinalExportPrint/*_alternative.3mf`, Skript `tools/vorderbeine_alternativ.py`):
 Oberseite des Beins (Schnittstelle zur Bodenplatte: Fläche 882,788 mm², Lage, Einsatzlöcher) identisch, Gravur VL/VR 1:1
 aus den finalen Beinen übernommen (0,40 mm tief). Beinachse oben unverändert, nach unten weich nach vorn gekrümmt
-(dx = 16 mm · t^1,6); Huf mit Hufspitze 9 mm nach vorn (Front ≤ 45°), angedeutete Klaue vorn (Spalt an der Sohle 6,5 mm breit und 2,8 mm tief, nach oben schmal und gerundet auslaufend, 7,5 mm hoch),
+(dx = 16 mm · t^1,6); Huf mit Hufspitze 9 mm nach vorn (Front ≤ 45°), angedeutete Klaue vorn (Spalt an der Sohle 6,2 mm breit und 2,8 mm tief, bis zur Fuge auf 1,5 mm / 0,8 mm auslaufend, Spaltkanten R 0,6; in `cad/koerper.py`),
 Sohlenrundung R 4, Rundung R 0,5 oben außen und Fase 0,5 am Steckloch wie an den finalen Hinterhufen, Druck wie bisher
 Oberseite aufs Bett. STEP separat in `export/step/alternative/`. Keine Kollision; stützfrei (Überhang 0 mm²).
 

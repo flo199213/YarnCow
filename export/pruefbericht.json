@@ -309,15 +309,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   41.1,
+   41.0,
    38.8,
    10.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 118.7,
-  "volumen_cm3": 10.8,
-  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn angedeutet (Spalt unten breit offen, nach oben schmal und gerundet auslaufend)"
+  "bruecken_mm2": 118.8,
+  "volumen_cm3": 10.7,
+  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6)"
  },
  {
   "teil": "bein_2",
@@ -341,15 +341,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   41.1,
+   41.0,
    38.8,
    10.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 118.7,
-  "volumen_cm3": 10.8,
-  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn angedeutet (Spalt unten breit offen, nach oben schmal und gerundet auslaufend)"
+  "bruecken_mm2": 118.8,
+  "volumen_cm3": 10.7,
+  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6)"
  },
  {
   "teil": "bein_3",

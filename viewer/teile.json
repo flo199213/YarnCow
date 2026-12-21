@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 12:29",
+ "stand": "21.12.2026 12:36",
  "teile": [
   {
    "name": "auge_links",
@@ -362,15 +362,15 @@
    "datei": "modelle/huf_1.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn angedeutet (Spalt unten breit offen, nach oben schmal und gerundet auslaufend) (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6) (Alternative)",
    "druckmass_mm": [
-    41.1,
+    41.0,
     38.8,
     10.0
    ],
-   "volumen_cm3": 10.8,
+   "volumen_cm3": 10.7,
    "eltern": "bein_1",
-   "dreiecke": 13284,
+   "dreiecke": 17584,
    "richtung": [
     0.0,
     0.0,
@@ -406,15 +406,15 @@
    "datei": "modelle/huf_2.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn angedeutet (Spalt unten breit offen, nach oben schmal und gerundet auslaufend) (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6) (Alternative)",
    "druckmass_mm": [
-    41.1,
+    41.0,
     38.8,
     10.0
    ],
-   "volumen_cm3": 10.8,
+   "volumen_cm3": 10.7,
    "eltern": "bein_2",
-   "dreiecke": 12852,
+   "dreiecke": 16782,
    "richtung": [
     0.0,
     0.0,
