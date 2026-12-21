@@ -60,7 +60,7 @@ for name, p in parts.items():
         man = man - M(t["unten"]) - M(t["tasche"])
         for st in t["stifte_bein"]:
             man = man + M(st)
-        for r_ in t["ruthex"]:
+        for r_ in t["ruthex"] + t["fase_ruthex"]:
             man = man - M(r_)
         p["desc"] += "; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint)"
     elif name.startswith("bein"):

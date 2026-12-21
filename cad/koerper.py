@@ -800,6 +800,7 @@ MUT_Z0 = GROUND + 1.5                       # Taschenboden im Huf (1,5 mm Sohle,
 MUT_Z1 = MUT_Z0 + MUT_N * MUT_H + 0.3       # Taschendecke im Bein (1 mm unter den Ruthex-Bohrungen von oben)
 MUT_TH, MUT_OFF = 74.0, (-0.4, -0.1)      # Drehung der Wabe / Versatz zur Achse (größte Mindestwand)
 MUT_SCHRAUBEN = 2                           # Huf mit 2 x M3x25 durch zwei Mutternstapel (Verdrehsicherung)
+MUT_FASE, RUTHEX_FASE = 0.5, 0.2               # Fasen an Taschenöffnung / Ruthex-Bohrung (wie gedruckte Teile)
 MUT_STIFT_D = 4.6                           # Stift im Mutterloch (Kerndurchmesser M8 = 6,65; Schrägung 1,4 je Mutter)
 
 
@@ -843,14 +844,39 @@ def hinterbein_teile(xl, s):
     R = (MUT_SW + 2 * MUT_TOL) / math.sqrt(3)
     dl = 0.5 * (at(MUT_H / 2) - at(-MUT_H / 2))[:2]   # Versatz der Achse über eine halbe Mutterhöhe
 
-    def hexw(a):
+    def hexp(a, f=0.0):
         """Mutter liegt flach, die Tasche folgt der schrägen Achse: Schnitt = Hülle der Sechsecke um +-dl
-        (Hülle einmal lokal berechnet -> gleiche Eckenfolge in allen Schnitten, kein Verdrehen im Loft)."""
+        (Hülle einmal lokal berechnet -> gleiche Eckenfolge in allen Schnitten, kein Verdrehen im Loft).
+        f > 0: Kanten um f nach außen versetzt (für die Fase an der Öffnung), gleiche Eckenzahl."""
         from scipy.spatial import ConvexHull
         P = np.array([[sg * dl[0] + R * math.cos(a + math.pi + j * math.pi / 3),
                        sg * dl[1] + R * math.sin(a + math.pi + j * math.pi / 3)] for sg in (-1, 1) for j in range(6)])
-        P = P[ConvexHull(P).vertices]
+        P = P[ConvexHull(P).vertices]                  # gegen den Uhrzeigersinn
+        if f:
+            n = len(P); E = np.roll(P, -1, 0) - P
+            N = np.stack([E[:, 1], -E[:, 0]], 1) / np.linalg.norm(E, axis=1)[:, None]   # Außennormalen
+            Q = []
+            for i in range(n):          # Schnitt der versetzten Kanten i-1 und i
+                n0, n1 = N[i - 1], N[i]
+                A = np.array([n0, n1]); b = np.array([n0 @ P[i] + f, n1 @ P[i] + f])
+                Q.append(np.linalg.solve(A, b))
+            P = np.array(Q)
+        return P
+
+    def hexw(a, f=0.0):
+        P = hexp(a, f)
         return lambda c: cq.Wire.makePolygon([V(c[0] + x, c[1] + y, c[2]) for x, y in P], close=True)
+
+    def fase(a, off, z_open, tiefe):
+        """Fase an der Taschenöffnung bei z_open, tiefe > 0: Tasche geht nach oben (Bein), < 0: nach unten (Huf)."""
+        from .util import loft_sections
+        z1 = z_open + tiefe
+        # Huf: Öffnung liegt im Druck auf dem Bett -> Fase etwas schmaler als tief, damit sie trotz der schrägen
+        # Taschenwand (12°) nirgends flacher als 45° wird
+        f = abs(tiefe) + 0.05 if tiefe > 0 else abs(tiefe) - 0.2
+        w0 = hexw(a, f)(np.array([*(at(z_open)[:2] + off), z_open - np.sign(tiefe) * 0.05]))
+        w1 = hexw(a)(np.array([*(at(z1)[:2] + off), z1]))
+        return loft_sections([w0, w1], ruled=True)
 
     sae = mutter_saeulen(xl, s)
     stift = lambda off, z0, z1: _schraeg(at, off, z0, z1, lambda c: _hcircle(c, MUT_STIFT_D / 2))
@@ -865,6 +891,12 @@ def hinterbein_teile(xl, s):
     # je Schraube ein Ruthex kurz (M3x4) in der Taschendecke, ebener Grund (im Druck offen nach oben), Senkung in der Sohle
     t["ruthex"] = [cq.Solid.makeCylinder(INSERT_D / 2, INSERT_L_SHORT + 1.01, V(x, y, MUT_Z1 - 0.01), V(0, 0, 1)) for x, y in sp]
     t["senkkopf"] = [csk_hole((x, y, GROUND), UP_Z, MUT_Z0 - GROUND + 1.0) for x, y in sp]
+    # Fasen wie an den gedruckten Teilen: 0,5 an der Taschenöffnung im Huf (im Druck auf dem Bett, wie das Steckloch),
+    # 0,2 an den neuen Ruthex-Bohrungen (wie die Ruthex-Bohrungen von oben).  Bein-Öffnung ohne Fase: liegt im Druck
+    # oben (kein Elefantenfuß), und die Wand läuft dort in der Rundung R 2 an der Fuge ohnehin dünn aus.
+    t["fase_huf"] = [fase(a, off, JOINT_Z, -MUT_FASE) for a, off in sae]
+    t["fase_ruthex"] = [cq.Solid.makeCone(INSERT_D / 2 + RUTHEX_FASE + 0.05, INSERT_D / 2 - 0.01, RUTHEX_FASE + 0.06,
+                                          V(x, y, MUT_Z1 - 0.05), V(0, 0, 1)) for x, y in sp]
     # Ruthex-Bohrungen der Bodenplattenschrauben: ebener Grund 1 mm über der Taschendecke (Kegelspitze füllen)
     t["boden_ruthex"] = [cq.Solid.makeCylinder(INSERT_D / 2 + 0.3, BOT_Z0 - INSERT_L_STD - 1.0 - (MUT_Z1 - 0.5),
                                                V(px, py, MUT_Z1 - 0.5), V(0, 0, 1)) for px, py in leg_screw_pts(xl, s)]
@@ -877,8 +909,8 @@ def hinterbein_muttern(xl, s):
     leg = leg.cut(t["unten"]).clean().fuse(*t["boden_ruthex"]).clean().cut(t["tasche"]).clean()
     for st in t["stifte_bein"]:
         leg = leg.fuse(st).clean()
-    leg = cut_all(leg, t["ruthex"]).clean()
-    hoof = hoof.cut(t["tasche"]).clean()
+    leg = cut_all(leg, t["ruthex"] + t["fase_ruthex"]).clean()
+    hoof = cut_all(hoof.cut(t["tasche"]), t["fase_huf"]).clean()
     for st in t["stifte_huf"]:
         hoof = hoof.fuse(st).clean()
     hoof = cut_all(hoof, t["senkkopf"]).clean()

@@ -525,6 +525,13 @@ die Spitzen der Ruthex-Bohrungen sind auf ebenen Grund 1 mm über der Taschendec
   Kerndurchmesser M8 = 6,65 mm; Schraube Ø 3 senkrecht, Mutterlöcher je Lage 1,4 mm versetzt -> ≥ 0,4 mm Luft.
 - **Montage:** Ruthex einschmelzen, Bein kopfüber, 9 Muttern auf die Stifte/in die Wabe stapeln (ragen 8 mm über die Fuge), Huf
   aufsetzen, verschrauben, dann wie bisher von innen an die Bodenplatte.
+- **Fasen / Ecken** (wie an den gedruckten Teilen gemessen: Ruthex-Bohrungen oben 0,2 × 45°, Steckloch im Huf 0,5):
+  neue Ruthex-Bohrungen in der Taschendecke 0,2 × 45° (Ø 4,36 an der Kante, wie oben); Taschenöffnung im Huf (im Druck auf dem
+  Bett) 0,5 tief, 0,3 breit (nirgends flacher als 45° trotz 12° schräger Taschenwand). Taschenöffnung im Bein ohne Fase: liegt
+  im Druck oben, und die Wand läuft dort in der Rundung R 2 an der Fuge aus (eine 0,5er Fase würde durchbrechen).
+  Ecken der Wabe: Tasche SW 13,5 / Eckmaß 15,6 mm, Mutter DIN 934 SW 13 / Eckmaß min. 14,38 mm (Ecken gefast) -> 0,25 mm Luft an
+  den Flächen und 0,6 mm in den Ecken; eine Eckverrundung durch langsameres Fahren (r ≈ 0,4–0,5 mm) füllt eine 120°-Innenecke nur
+  um ≈ 0,1 mm auf.
 - **Montageprüfung** (`tools/montage_muttern.py`, Weg in 0,25-mm-Schritten): Muttern entlang der Beinachse (12° schräg) ins Bein
   und Huf entlang der Achse aufsetzen: Überschneidung 0 mm³. Streng senkrecht eingeschoben klemmt die oberste Mutter am Stift
   (16 mm³) – die Taschenwände sind 12° schräg, die Muttern rutschen beim Einwerfen an der Wand entlang in die Endlage; Bein dazu
