@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 11:56",
+ "stand": "21.12.2026 12:27",
  "teile": [
   {
    "name": "auge_links",
@@ -362,15 +362,15 @@
    "datei": "modelle/huf_1.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn unten angedeutet (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn angedeutet (Spalt oben offen, nach unten gerundet auslaufend) (Alternative)",
    "druckmass_mm": [
-    40.9,
+    41.1,
     38.8,
     10.0
    ],
-   "volumen_cm3": 10.5,
+   "volumen_cm3": 10.7,
    "eltern": "bein_1",
-   "dreiecke": 13410,
+   "dreiecke": 13064,
    "richtung": [
     0.0,
     0.0,
@@ -406,15 +406,15 @@
    "datei": "modelle/huf_2.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn unten angedeutet (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn angedeutet (Spalt oben offen, nach unten gerundet auslaufend) (Alternative)",
    "druckmass_mm": [
-    40.9,
+    41.1,
     38.8,
     10.0
    ],
-   "volumen_cm3": 10.5,
+   "volumen_cm3": 10.7,
    "eltern": "bein_2",
-   "dreiecke": 12998,
+   "dreiecke": 12622,
    "richtung": [
     0.0,
     0.0,
