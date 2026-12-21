@@ -299,9 +299,9 @@
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.3,
+  "bruecken_mm2": 24.5,
   "volumen_cm3": 19.1,
-  "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten"
+  "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten; Gravur der Oberseite übernommen (24.3 mm², 0.40 mm tief)"
  },
  {
   "teil": "huf_1",
@@ -309,15 +309,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   47.2,
-   40.2,
+   41.2,
+   38.9,
    10.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 11.8,
-  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, Sohle aufs Bett, auf den Zapfen gepresst"
+  "bruecken_mm2": 118.7,
+  "volumen_cm3": 10.8,
+  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst"
  },
  {
   "teil": "bein_2",
@@ -331,9 +331,9 @@
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.3,
+  "bruecken_mm2": 33.3,
   "volumen_cm3": 19.1,
-  "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten"
+  "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten; Gravur der Oberseite übernommen (33.1 mm², 0.40 mm tief)"
  },
  {
   "teil": "huf_2",
@@ -341,15 +341,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   47.2,
-   40.2,
+   41.2,
+   38.9,
    10.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 0.0,
-  "volumen_cm3": 11.8,
-  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, Sohle aufs Bett, auf den Zapfen gepresst"
+  "bruecken_mm2": 118.7,
+  "volumen_cm3": 10.8,
+  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst"
  },
  {
   "teil": "bein_3",

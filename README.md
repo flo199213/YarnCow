@@ -29,9 +29,9 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 | deckplatte | Braun | 181 × 64 × 28 | Oberseite aufs Bett | von unten gekerbt, halb über die Ringe gesetzt (0,3 mm Spiel); 10 × Ruthex M3 kurz für die Ringlaschen; 2 × M3 × 10 in den Kopf |
 | bodenplatte | Braun | 181 × 138 × 51 | Unterseite aufs Bett | von oben gekerbt (Ringe liegen halb versenkt), 4 Hüften ohne dünne Stege; 10 × Ruthex M3 kurz für die Ringlaschen; 2 × M3 × 10 in den Kopf, 8 × M3 × 16 in die Beine |
 | hinterteil | Braun | 130 × 116 × 10 | Rückseite aufs Bett | schlanke Kontur (gerade – S-Kurve – Rundung – S-Kurve – gerade); Schwalbenschwanz, einschieben + absenken |
-| bein_1, bein_2 (vorn) | Braun | 43 × 39 × 25 | Oberseite aufs Bett | Schnittstelle zur Bodenplatte unverändert; nach unten weich nach vorn gezogen (Kippsicherheit); je 2 × Ruthex M3 normal, Zapfen zum Huf |
+| bein_1, bein_2 (vorn, Alternative) | Braun | 43 × 39 × 25 | Oberseite aufs Bett | Schnittstelle zur Bodenplatte und Gravur VL/VR unverändert; nach unten weich nach vorn gezogen (Kippsicherheit); je 2 × Ruthex M3 normal, Zapfen zum Huf; `00_FinalExportPrint/leg_1/2_brown_alternative.3mf` |
 | bein_3, bein_4 (hinten) | Braun | 37 × 39 × 25 | Oberseite aufs Bett | je 2 × Ruthex M3 normal, Zapfen zum Huf |
-| huf_1, huf_2 (vorn) | Schwarz | 47 × 40 × 10 | **Sohle aufs Bett** | Hufspitze 10 mm nach vorn; auf den Beinzapfen pressen (0,15 mm) |
+| huf_1, huf_2 (vorn, Alternative) | Schwarz | 41 × 39 × 10 | Oberseite aufs Bett | Hufspitze 9 mm nach vorn, Sohlenrundung R 4 wie hinten; auf den Beinzapfen pressen (0,15 mm); `00_FinalExportPrint/hoof_1/2_black_alternative.3mf` |
 | huf_3, huf_4 (hinten) | Schwarz | 38 × 39 × 10 | Oberseite aufs Bett | auf den Beinzapfen pressen (0,15 mm) |
 
 ### Stückliste Verbindungselemente

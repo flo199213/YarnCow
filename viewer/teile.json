@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 11:17",
+ "stand": "21.12.2026 11:46",
  "teile": [
   {
    "name": "auge_links",
@@ -340,7 +340,7 @@
    "datei": "modelle/bein_1.glb",
    "farbe": "Braun",
    "hex": "#C4823F",
-   "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten",
+   "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten; Gravur der Oberseite übernommen (24.3 mm², 0.40 mm tief) (Alternative)",
    "druckmass_mm": [
     42.6,
     38.9,
@@ -348,43 +348,43 @@
    ],
    "volumen_cm3": 19.1,
    "eltern": "bodenplatte",
-   "dreiecke": 8232,
+   "dreiecke": 7780,
    "richtung": [
     0.0512,
     0.2076,
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/3mf/bein_1.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/leg_1_brown_alternative.3mf"
   },
   {
    "name": "huf_1",
    "datei": "modelle/huf_1.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, Sohle aufs Bett, auf den Zapfen gepresst",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst (Alternative)",
    "druckmass_mm": [
-    47.2,
-    40.2,
+    41.2,
+    38.9,
     10.0
    ],
-   "volumen_cm3": 11.8,
+   "volumen_cm3": 10.8,
    "eltern": "bein_1",
-   "dreiecke": 6478,
+   "dreiecke": 3004,
    "richtung": [
     0.0,
     0.0,
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/3mf/huf_1.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/hoof_1_black_alternative.3mf"
   },
   {
    "name": "bein_2",
    "datei": "modelle/bein_2.glb",
    "farbe": "Braun",
    "hex": "#C4823F",
-   "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten",
+   "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten; Gravur der Oberseite übernommen (33.1 mm², 0.40 mm tief) (Alternative)",
    "druckmass_mm": [
     42.6,
     39.0,
@@ -392,36 +392,36 @@
    ],
    "volumen_cm3": 19.1,
    "eltern": "bodenplatte",
-   "dreiecke": 7926,
+   "dreiecke": 7738,
    "richtung": [
     0.0512,
     -0.2076,
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/3mf/bein_2.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/leg_2_brown_alternative.3mf"
   },
   {
    "name": "huf_2",
    "datei": "modelle/huf_2.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, Sohle aufs Bett, auf den Zapfen gepresst",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst (Alternative)",
    "druckmass_mm": [
-    47.2,
-    40.2,
+    41.2,
+    38.9,
     10.0
    ],
-   "volumen_cm3": 11.8,
+   "volumen_cm3": 10.8,
    "eltern": "bein_2",
-   "dreiecke": 6592,
+   "dreiecke": 3112,
    "richtung": [
     0.0,
     0.0,
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/3mf/huf_2.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/hoof_2_black_alternative.3mf"
   },
   {
    "name": "bein_3",
