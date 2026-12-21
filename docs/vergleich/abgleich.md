@@ -525,6 +525,10 @@ die Spitzen der Ruthex-Bohrungen sind auf ebenen Grund 1 mm über der Taschendec
   Kerndurchmesser M8 = 6,65 mm; Schraube Ø 3 senkrecht, Mutterlöcher je Lage 1,4 mm versetzt -> ≥ 0,4 mm Luft.
 - **Montage:** Ruthex einschmelzen, Bein kopfüber, 9 Muttern auf die Stifte/in die Wabe stapeln (ragen 8 mm über die Fuge), Huf
   aufsetzen, verschrauben, dann wie bisher von innen an die Bodenplatte.
+- **Montageprüfung** (`tools/montage_muttern.py`, Weg in 0,25-mm-Schritten): Muttern entlang der Beinachse (12° schräg) ins Bein
+  und Huf entlang der Achse aufsetzen: Überschneidung 0 mm³. Streng senkrecht eingeschoben klemmt die oberste Mutter am Stift
+  (16 mm³) – die Taschenwände sind 12° schräg, die Muttern rutschen beim Einwerfen an der Wand entlang in die Endlage; Bein dazu
+  kopfüber mit der Oberseite flach auf den Tisch legen (Achse dann 12° schräg wie die Tasche).
 - **Prüfung:** Muttern ∩ Bein/Huf = 0, Bein ∩ Huf = 0; Wand ≥ 1,26 mm (nur an der Rundung R 2 unten an der Fuge auf 0,3 mm auslaufend),
   Huf ≥ 1,77 mm; stützfrei (Überhang 0 mm²), Brücken im Huf 483 mm² (Taschendecke zwischen den Säulen, längste Spannweite ≈ 13 mm).
 
