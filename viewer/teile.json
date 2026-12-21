@@ -14,7 +14,13 @@
    ],
    "volumen_cm3": 0.2,
    "eltern": "kopf",
-   "dreiecke": 2606
+   "dreiecke": 2606,
+   "richtung": [
+    0.7027,
+    0.7115,
+    0.0089
+   ],
+   "weg": 30
   },
   {
    "name": "auge_rechts",
@@ -29,7 +35,13 @@
    ],
    "volumen_cm3": 0.2,
    "eltern": "kopf",
-   "dreiecke": 2670
+   "dreiecke": 2670,
+   "richtung": [
+    0.8585,
+    -0.5128,
+    -0.0009
+   ],
+   "weg": 30
   },
   {
    "name": "horn_links",
@@ -44,7 +56,13 @@
    ],
    "volumen_cm3": 17.9,
    "eltern": "kopf",
-   "dreiecke": 60950
+   "dreiecke": 60950,
+   "richtung": [
+    0.0681,
+    0.9854,
+    0.1561
+   ],
+   "weg": 45
   },
   {
    "name": "horn_rechts",
@@ -59,7 +77,13 @@
    ],
    "volumen_cm3": 23.0,
    "eltern": "kopf",
-   "dreiecke": 74124
+   "dreiecke": 74124,
+   "richtung": [
+    0.0197,
+    -0.9943,
+    0.1048
+   ],
+   "weg": 45
   },
   {
    "name": "maul",
@@ -74,7 +98,13 @@
    ],
    "volumen_cm3": 60.2,
    "eltern": "kopf",
-   "dreiecke": 223492
+   "dreiecke": 223492,
+   "richtung": [
+    0.9726,
+    0.0109,
+    -0.2322
+   ],
+   "weg": 45
   },
   {
    "name": "kopf",
@@ -298,8 +328,14 @@
     25.0
    ],
    "volumen_cm3": 19.2,
-   "eltern": null,
-   "dreiecke": 6972
+   "eltern": "bodenplatte",
+   "dreiecke": 6972,
+   "richtung": [
+    0.0512,
+    0.2076,
+    -0.9769
+   ],
+   "weg": 60
   },
   {
    "name": "huf_1",
@@ -314,7 +350,13 @@
    ],
    "volumen_cm3": 10.1,
    "eltern": "bein_1",
-   "dreiecke": 3392
+   "dreiecke": 3392,
+   "richtung": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "weg": 35
   },
   {
    "name": "bein_2",
@@ -328,8 +370,14 @@
     25.0
    ],
    "volumen_cm3": 19.2,
-   "eltern": null,
-   "dreiecke": 6920
+   "eltern": "bodenplatte",
+   "dreiecke": 6920,
+   "richtung": [
+    0.0512,
+    -0.2076,
+    -0.9769
+   ],
+   "weg": 60
   },
   {
    "name": "huf_2",
@@ -344,7 +392,13 @@
    ],
    "volumen_cm3": 10.1,
    "eltern": "bein_2",
-   "dreiecke": 3376
+   "dreiecke": 3376,
+   "richtung": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "weg": 35
   },
   {
    "name": "bein_3",
@@ -358,8 +412,14 @@
     25.0
    ],
    "volumen_cm3": 19.2,
-   "eltern": null,
-   "dreiecke": 6832
+   "eltern": "bodenplatte",
+   "dreiecke": 6832,
+   "richtung": [
+    -0.0512,
+    0.2076,
+    -0.9769
+   ],
+   "weg": 60
   },
   {
    "name": "huf_3",
@@ -374,7 +434,13 @@
    ],
    "volumen_cm3": 10.1,
    "eltern": "bein_3",
-   "dreiecke": 3398
+   "dreiecke": 3398,
+   "richtung": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "weg": 35
   },
   {
    "name": "bein_4",
@@ -388,8 +454,14 @@
     25.0
    ],
    "volumen_cm3": 19.2,
-   "eltern": null,
-   "dreiecke": 6846
+   "eltern": "bodenplatte",
+   "dreiecke": 6846,
+   "richtung": [
+    -0.0512,
+    -0.2076,
+    -0.9769
+   ],
+   "weg": 60
   },
   {
    "name": "huf_4",
@@ -404,7 +476,13 @@
    ],
    "volumen_cm3": 10.1,
    "eltern": "bein_4",
-   "dreiecke": 3410
+   "dreiecke": 3410,
+   "richtung": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "weg": 35
   },
   {
    "name": "nasenloch_links",
@@ -419,7 +497,13 @@
    ],
    "volumen_cm3": 0.29,
    "eltern": "maul",
-   "dreiecke": 2756
+   "dreiecke": 2756,
+   "richtung": [
+    0.9726,
+    0.0109,
+    -0.2322
+   ],
+   "weg": 12
   },
   {
    "name": "nasenloch_rechts",
@@ -434,7 +518,13 @@
    ],
    "volumen_cm3": 0.24,
    "eltern": "maul",
-   "dreiecke": 2452
+   "dreiecke": 2452,
+   "richtung": [
+    0.9726,
+    0.0109,
+    -0.2322
+   ],
+   "weg": 12
   },
   {
    "name": "pupille_links",
@@ -448,8 +538,14 @@
     2.8
    ],
    "volumen_cm3": 0.3,
-   "eltern": "kopf",
-   "dreiecke": 18648
+   "eltern": "auge_links",
+   "dreiecke": 18648,
+   "richtung": [
+    0.7027,
+    0.7115,
+    0.0089
+   ],
+   "weg": 12
   },
   {
    "name": "pupille_rechts",
@@ -463,8 +559,14 @@
     2.8
    ],
    "volumen_cm3": 0.3,
-   "eltern": "kopf",
-   "dreiecke": 18648
+   "eltern": "auge_rechts",
+   "dreiecke": 18648,
+   "richtung": [
+    0.8585,
+    -0.5128,
+    -0.0009
+   ],
+   "weg": 12
   }
  ]
 }
