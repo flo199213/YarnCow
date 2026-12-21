@@ -1,5 +1,5 @@
 {
- "stand": "19.12.2026",
+ "stand": "21.12.2026 03:51",
  "teile": [
   {
    "name": "auge_links",
@@ -8,19 +8,20 @@
    "hex": "#F2F2EE",
    "beschreibung": "Weißes Auge nach Foto: oval 11,2 × 14,4 mm, Rückseite in der Kopftasche (Presspassung 0,15 mm), vorn ovale Mulde für die Pupille und Zapfen = Glanzpunkt; flach auf der Rückseite drucken",
    "druckmass_mm": [
-    11.2,
-    14.4,
+    13.3,
+    12.5,
     5.1
    ],
-   "volumen_cm3": 0.2,
+   "volumen_cm3": 0.4,
    "eltern": "kopf",
-   "dreiecke": 2606,
+   "dreiecke": 23752,
    "richtung": [
     0.7027,
     0.7115,
     0.0089
    ],
-   "weg": 30
+   "weg": 30,
+   "druckdatei": "../export/00_FinalExportPrint/eye_left_white.3mf"
   },
   {
    "name": "auge_rechts",
@@ -29,19 +30,20 @@
    "hex": "#F2F2EE",
    "beschreibung": "Weißes Auge nach Foto: oval 11,2 × 14,4 mm, Rückseite in der Kopftasche (Presspassung 0,15 mm), vorn ovale Mulde für die Pupille und Zapfen = Glanzpunkt; flach auf der Rückseite drucken",
    "druckmass_mm": [
-    11.2,
-    14.4,
+    13.3,
+    12.5,
     5.1
    ],
-   "volumen_cm3": 0.2,
+   "volumen_cm3": 0.4,
    "eltern": "kopf",
-   "dreiecke": 2670,
+   "dreiecke": 23752,
    "richtung": [
     0.8585,
     -0.5128,
     -0.0009
    ],
-   "weg": 30
+   "weg": 30,
+   "druckdatei": "../export/00_FinalExportPrint/eye_right_white.3mf"
   },
   {
    "name": "horn_links",
@@ -54,15 +56,16 @@
     34.9,
     57.0
    ],
-   "volumen_cm3": 17.9,
+   "volumen_cm3": 26.3,
    "eltern": "kopf",
-   "dreiecke": 60950,
+   "dreiecke": 54298,
    "richtung": [
     0.0681,
     0.9854,
     0.1561
    ],
-   "weg": 45
+   "weg": 45,
+   "druckdatei": "../export/00_FinalExportPrint/horn_left_beige.3mf"
   },
   {
    "name": "horn_rechts",
@@ -75,15 +78,16 @@
     38.4,
     62.7
    ],
-   "volumen_cm3": 23.0,
+   "volumen_cm3": 33.9,
    "eltern": "kopf",
-   "dreiecke": 74124,
+   "dreiecke": 61768,
    "richtung": [
     0.0197,
     -0.9943,
     0.1048
    ],
-   "weg": 45
+   "weg": 45,
+   "druckdatei": "../export/00_FinalExportPrint/horn_right_beige.3mf"
   },
   {
    "name": "maul",
@@ -98,13 +102,14 @@
    ],
    "volumen_cm3": 60.2,
    "eltern": "kopf",
-   "dreiecke": 223492,
+   "dreiecke": 223476,
    "richtung": [
     0.9726,
     0.0109,
     -0.2322
    ],
-   "weg": 45
+   "weg": 45,
+   "druckdatei": "../export/00_FinalExportPrint/muzzle_beige.3mf"
   },
   {
    "name": "kopf",
@@ -115,11 +120,12 @@
    "druckmass_mm": [
     180.6,
     178.0,
-    73.1
+    72.7
    ],
-   "volumen_cm3": 602.3,
+   "volumen_cm3": 578.8,
    "eltern": null,
-   "dreiecke": 300000
+   "dreiecke": 300000,
+   "druckdatei": "../export/00_FinalExportPrint/head_brown.3mf"
   },
   {
    "name": "hinterkopf",
@@ -129,12 +135,13 @@
    "beschreibung": "Hinterkopf (Vorlage des Auftraggebers) hinter dem Kopf, mit 2 Schrauben M3 (Senkung hinten) an der Kopfrückseite; in Blender (Smooth-/Laplacian-Smooth-/Displace-Modifier mit Gewichtsgruppen) die ankommende Fellform weich über die geraden Extrusionen nach unten auslaufen lassen, Extrusions-Riefen ausgeglättet, Überhang rechts ausgeglättet, linker langer Auslauf mit breiten weichen Strähnen und weich an den Rand der Kopf-Rückfläche angepasster Strähne (bündiger Übergang, keine sichtbare flache Fläche); Ausschnitt und Bohrungen unverändert; flach auf der Ebene x = 0 drucken, ohne Stützen",
    "druckmass_mm": [
     66.9,
-    87.2,
+    87.3,
     23.9
    ],
    "volumen_cm3": 34.9,
    "eltern": "kopf",
-   "dreiecke": 80000
+   "dreiecke": 119999,
+   "druckdatei": "../export/00_FinalExportPrint/rear_head_brown.3mf"
   },
   {
    "name": "ring_1_links",
@@ -147,9 +154,10 @@
     79.3,
     19.0
    ],
-   "volumen_cm3": 23.8,
+   "volumen_cm3": 22.7,
    "eltern": null,
-   "dreiecke": 53880
+   "dreiecke": 12864,
+   "druckdatei": "../export/00_FinalExportPrint/ring_1_left_brown.3mf"
   },
   {
    "name": "ring_1_rechts",
@@ -162,9 +170,10 @@
     79.3,
     19.0
    ],
-   "volumen_cm3": 23.8,
+   "volumen_cm3": 22.7,
    "eltern": null,
-   "dreiecke": 53944
+   "dreiecke": 13100,
+   "druckdatei": "../export/00_FinalExportPrint/ring_1_right_brown.3mf"
   },
   {
    "name": "ring_2_links",
@@ -177,9 +186,10 @@
     75.7,
     19.0
    ],
-   "volumen_cm3": 24.6,
+   "volumen_cm3": 23.6,
    "eltern": null,
-   "dreiecke": 50382
+   "dreiecke": 13246,
+   "druckdatei": "../export/00_FinalExportPrint/ring_2_left_brown.3mf"
   },
   {
    "name": "ring_2_rechts",
@@ -192,9 +202,10 @@
     75.7,
     19.0
    ],
-   "volumen_cm3": 24.6,
+   "volumen_cm3": 23.6,
    "eltern": null,
-   "dreiecke": 50368
+   "dreiecke": 13482,
+   "druckdatei": "../export/00_FinalExportPrint/ring_2_right_brown.3mf"
   },
   {
    "name": "ring_3",
@@ -207,9 +218,10 @@
     146.0,
     19.0
    ],
-   "volumen_cm3": 50.4,
+   "volumen_cm3": 49.0,
    "eltern": null,
-   "dreiecke": 94866
+   "dreiecke": 26064,
+   "druckdatei": "../export/00_FinalExportPrint/ring_3_brown.3mf"
   },
   {
    "name": "ring_4_links",
@@ -222,9 +234,10 @@
     75.7,
     19.0
    ],
-   "volumen_cm3": 24.6,
+   "volumen_cm3": 23.6,
    "eltern": null,
-   "dreiecke": 48870
+   "dreiecke": 13044,
+   "druckdatei": "../export/00_FinalExportPrint/ring_4_left_brown.3mf"
   },
   {
    "name": "ring_4_rechts",
@@ -237,9 +250,10 @@
     75.7,
     19.0
    ],
-   "volumen_cm3": 24.6,
+   "volumen_cm3": 23.6,
    "eltern": null,
-   "dreiecke": 48310
+   "dreiecke": 13290,
+   "druckdatei": "../export/00_FinalExportPrint/ring_4_right_brown.3mf"
   },
   {
    "name": "ring_5_links",
@@ -252,9 +266,10 @@
     79.3,
     19.0
    ],
-   "volumen_cm3": 24.0,
+   "volumen_cm3": 22.8,
    "eltern": null,
-   "dreiecke": 53726
+   "dreiecke": 13040,
+   "druckdatei": "../export/00_FinalExportPrint/ring_5_left_brown.3mf"
   },
   {
    "name": "ring_5_rechts",
@@ -267,9 +282,10 @@
     79.3,
     19.0
    ],
-   "volumen_cm3": 23.9,
+   "volumen_cm3": 22.8,
    "eltern": null,
-   "dreiecke": 53518
+   "dreiecke": 13238,
+   "druckdatei": "../export/00_FinalExportPrint/ring_5_right_brown.3mf"
   },
   {
    "name": "deckplatte",
@@ -279,12 +295,13 @@
    "beschreibung": "Deckplatte, halb in den Ringen versenkt; Lasche an den Kopf, Schwalbenschwanz hinten",
    "druckmass_mm": [
     180.8,
-    82.0,
-    28.5
+    82.1,
+    25.3
    ],
-   "volumen_cm3": 84.8,
+   "volumen_cm3": 111.6,
    "eltern": null,
-   "dreiecke": 13156
+   "dreiecke": 10298,
+   "druckdatei": "../export/00_FinalExportPrint/top_plate_brown.3mf"
   },
   {
    "name": "bodenplatte",
@@ -295,26 +312,28 @@
    "druckmass_mm": [
     180.8,
     138.0,
-    51.0
+    32.6
    ],
-   "volumen_cm3": 164.9,
+   "volumen_cm3": 154.6,
    "eltern": null,
-   "dreiecke": 25514
+   "dreiecke": 27116,
+   "druckdatei": "../export/00_FinalExportPrint/base_plate_brown.3mf"
   },
   {
    "name": "hinterteil",
    "datei": "modelle/hinterteil.glb",
    "farbe": "Braun",
    "hex": "#C4823F",
-   "beschreibung": "Hinterteil, auf die Schwalbenschwänze gesteckt (Wolle einlegen)",
+   "beschreibung": "Hinterteil (finaler Export), plane Seite bündig an Ring 5, Schwalbenschwanz",
    "druckmass_mm": [
-    104.0,
     116.0,
-    10.5
+    105.1,
+    57.7
    ],
-   "volumen_cm3": 89.7,
+   "volumen_cm3": 234.9,
    "eltern": null,
-   "dreiecke": 1374
+   "dreiecke": 49796,
+   "druckdatei": "../export/00_FinalExportPrint/rear_brown.3mf"
   },
   {
    "name": "bein_1",
@@ -327,15 +346,16 @@
     39.0,
     25.0
    ],
-   "volumen_cm3": 19.2,
+   "volumen_cm3": 19.3,
    "eltern": "bodenplatte",
-   "dreiecke": 6972,
+   "dreiecke": 7432,
    "richtung": [
     0.0512,
     0.2076,
     -0.9769
    ],
-   "weg": 60
+   "weg": 60,
+   "druckdatei": "../export/00_FinalExportPrint/leg_1_brown.3mf"
   },
   {
    "name": "huf_1",
@@ -348,15 +368,16 @@
     38.9,
     10.0
    ],
-   "volumen_cm3": 10.1,
+   "volumen_cm3": 10.2,
    "eltern": "bein_1",
-   "dreiecke": 3392,
+   "dreiecke": 11454,
    "richtung": [
     0.0,
     0.0,
     -1.0
    ],
-   "weg": 35
+   "weg": 35,
+   "druckdatei": "../export/00_FinalExportPrint/hoof_1_black.3mf"
   },
   {
    "name": "bein_2",
@@ -369,15 +390,16 @@
     38.9,
     25.0
    ],
-   "volumen_cm3": 19.2,
+   "volumen_cm3": 19.3,
    "eltern": "bodenplatte",
-   "dreiecke": 6920,
+   "dreiecke": 7472,
    "richtung": [
     0.0512,
     -0.2076,
     -0.9769
    ],
-   "weg": 60
+   "weg": 60,
+   "druckdatei": "../export/00_FinalExportPrint/leg_2_brown.3mf"
   },
   {
    "name": "huf_2",
@@ -390,15 +412,16 @@
     38.9,
     10.0
    ],
-   "volumen_cm3": 10.1,
+   "volumen_cm3": 10.2,
    "eltern": "bein_2",
-   "dreiecke": 3376,
+   "dreiecke": 9594,
    "richtung": [
     0.0,
     0.0,
     -1.0
    ],
-   "weg": 35
+   "weg": 35,
+   "druckdatei": "../export/00_FinalExportPrint/hoof_2_black.3mf"
   },
   {
    "name": "bein_3",
@@ -411,15 +434,16 @@
     39.0,
     25.0
    ],
-   "volumen_cm3": 19.2,
+   "volumen_cm3": 19.3,
    "eltern": "bodenplatte",
-   "dreiecke": 6832,
+   "dreiecke": 7544,
    "richtung": [
     -0.0512,
     0.2076,
     -0.9769
    ],
-   "weg": 60
+   "weg": 60,
+   "druckdatei": "../export/00_FinalExportPrint/leg_3_brown.3mf"
   },
   {
    "name": "huf_3",
@@ -432,15 +456,16 @@
     38.9,
     10.0
    ],
-   "volumen_cm3": 10.1,
+   "volumen_cm3": 10.2,
    "eltern": "bein_3",
-   "dreiecke": 3398,
+   "dreiecke": 9658,
    "richtung": [
     0.0,
     0.0,
     -1.0
    ],
-   "weg": 35
+   "weg": 35,
+   "druckdatei": "../export/00_FinalExportPrint/hoof_3_black.3mf"
   },
   {
    "name": "bein_4",
@@ -453,15 +478,16 @@
     38.9,
     25.0
    ],
-   "volumen_cm3": 19.2,
+   "volumen_cm3": 19.3,
    "eltern": "bodenplatte",
-   "dreiecke": 6846,
+   "dreiecke": 7614,
    "richtung": [
     -0.0512,
     -0.2076,
     -0.9769
    ],
-   "weg": 60
+   "weg": 60,
+   "druckdatei": "../export/00_FinalExportPrint/leg_4_brown.3mf"
   },
   {
    "name": "huf_4",
@@ -474,15 +500,16 @@
     38.9,
     10.0
    ],
-   "volumen_cm3": 10.1,
+   "volumen_cm3": 10.2,
    "eltern": "bein_4",
-   "dreiecke": 3410,
+   "dreiecke": 8230,
    "richtung": [
     0.0,
     0.0,
     -1.0
    ],
-   "weg": 35
+   "weg": 35,
+   "druckdatei": "../export/00_FinalExportPrint/hoof_4_black.3mf"
   },
   {
    "name": "nasenloch_links",
@@ -495,15 +522,16 @@
     6.1,
     9.5
    ],
-   "volumen_cm3": 0.29,
+   "volumen_cm3": 0.3,
    "eltern": "maul",
-   "dreiecke": 2756,
+   "dreiecke": 3548,
    "richtung": [
     0.9726,
     0.0109,
     -0.2322
    ],
-   "weg": 12
+   "weg": 12,
+   "druckdatei": "../export/00_FinalExportPrint/nostril_left_brown.3mf"
   },
   {
    "name": "nasenloch_rechts",
@@ -514,17 +542,18 @@
    "druckmass_mm": [
     10.0,
     5.3,
-    10.1
+    10.0
    ],
-   "volumen_cm3": 0.24,
+   "volumen_cm3": 0.2,
    "eltern": "maul",
-   "dreiecke": 2452,
+   "dreiecke": 3230,
    "richtung": [
     0.9726,
     0.0109,
     -0.2322
    ],
-   "weg": 12
+   "weg": 12,
+   "druckdatei": "../export/00_FinalExportPrint/nostril_right_brown.3mf"
   },
   {
    "name": "pupille_links",
@@ -533,19 +562,20 @@
    "hex": "#141414",
    "beschreibung": "Schwarze Pupille nach Foto: oval 8,0 × 12,4 mm, zur Nase versetzt, in die Mulde des weißen Auges gepresst, Loch oben für den weißen Glanzpunkt; flach drucken",
    "druckmass_mm": [
-    8.0,
-    12.4,
+    10.9,
+    9.9,
     2.8
    ],
-   "volumen_cm3": 0.3,
+   "volumen_cm3": 0.2,
    "eltern": "auge_links",
-   "dreiecke": 18648,
+   "dreiecke": 15286,
    "richtung": [
     0.7027,
     0.7115,
     0.0089
    ],
-   "weg": 12
+   "weg": 12,
+   "druckdatei": "../export/00_FinalExportPrint/pupil_left_black.3mf"
   },
   {
    "name": "pupille_rechts",
@@ -554,19 +584,20 @@
    "hex": "#141414",
    "beschreibung": "Schwarze Pupille nach Foto: oval 8,0 × 12,4 mm, zur Nase versetzt, in die Mulde des weißen Auges gepresst, Loch oben für den weißen Glanzpunkt; flach drucken",
    "druckmass_mm": [
-    8.0,
-    12.4,
+    10.9,
+    9.9,
     2.8
    ],
-   "volumen_cm3": 0.3,
+   "volumen_cm3": 0.2,
    "eltern": "auge_rechts",
-   "dreiecke": 18648,
+   "dreiecke": 15286,
    "richtung": [
     0.8585,
     -0.5128,
     -0.0009
    ],
-   "weg": 12
+   "weg": 12,
+   "druckdatei": "../export/00_FinalExportPrint/pupil_right_black.3mf"
   }
  ]
 }

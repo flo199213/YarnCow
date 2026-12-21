@@ -321,7 +321,7 @@ function select(n) {
   $('iFarbe').textContent = t.farbe;
   $('iMass').textContent = t.druckmass_mm ? t.druckmass_mm.map((v) => v.toFixed(0)).join(' × ') + ' mm' : '–';
   $('iVol').textContent = t.volumen_cm3 != null ? `${t.volumen_cm3.toFixed(1)} cm³` : '–';
-  $('dl3mf').href = `../export/3mf/${n}.3mf`;
+  $('dl3mf').href = t.druckdatei || `../export/3mf/${n}.3mf`;
   $('hideBtn').textContent = p.visible ? 'Ausblenden' : 'Einblenden';
   $('soloBtn').textContent = solo === n ? 'Alle Teile' : 'Nur dieses Teil';
   $('info').style.display = 'block';
