@@ -17,9 +17,9 @@ from cad.koerper import build_koerper, BOT_Z0, GROUND, JOINT_Z
 from cad.mesh import mesh_to_tess_solid, enable_step_tessellation
 import cadquery as cq
 
-# Klaue: Spalt mittig vorn, oben an der Fuge offen und am breitesten (KL_BO), nach unten gerundet auslaufend
-# (Ende bei JOINT_Z - KL_L, Radius KL_RU), Sohle bleibt geschlossen
-KL_L, KL_BO, KL_TO, KL_RU = 8.0, 6.5, 2.6, 2.0
+# Klaue: Spalt mittig vorn, unten an der Sohle am breitesten (KL_BU, KL_TU tief), nach oben schmal und gerundet
+# auslaufend (Ende KL_H über der Sohle, Radius KL_RO, KL_TO tief)
+KL_H, KL_BU, KL_TU, KL_RO, KL_TO = 7.5, 6.5, 2.8, 0.8, 0.9
 from cad.mesh import to_trimesh, write_3mf
 from cad.params import COLORS
 
@@ -45,8 +45,8 @@ def gravur(k):
 
 
 def klaue(man):
-    """Spalt vorn mittig: Hülle zweier Kugeln - oben groß (Spalt offen zur Fuge), unten klein an der Oberfläche
-    (läuft gerundet aus)."""
+    """Spalt vorn mittig: Hülle aus Kugeln - unten groß (Spalt an der Sohle offen, trennt die Zehen),
+    oben klein knapp unter der Oberfläche (läuft schmal und gerundet aus)."""
     tm = to_trimesh(man)
     yc = 0.5 * (tm.bounds[0][1] + tm.bounds[1][1])
 
@@ -55,12 +55,13 @@ def klaue(man):
         v = sec.vertices
         return v[np.abs(v[:, 1] - yc) < 1.0][:, 0].max()
 
-    ro = KL_BO / 2
-    zo = JOINT_Z + 0.5
-    A = m3.Manifold.sphere(ro, 64).translate((front_x(JOINT_Z - 0.6) + ro - KL_TO, yc, zo))
-    zu = JOINT_Z - KL_L + KL_RU
-    B = m3.Manifold.sphere(KL_RU, 48).translate((front_x(zu) + 1.2, yc, zu))
-    return man - m3.Manifold.batch_hull([A, B]), None
+    ru = KL_BU / 2
+    zu = GROUND + 1.0
+    A = m3.Manifold.sphere(ru, 64).translate((front_x(GROUND + 2.5) + ru - KL_TU, yc, zu))
+    A2 = m3.Manifold.sphere(ru, 64).translate((front_x(GROUND + 2.5) + ru - KL_TU, yc, GROUND - 3.0))
+    zo = GROUND + KL_H - KL_RO
+    B = m3.Manifold.sphere(KL_RO, 48).translate((front_x(zo) + KL_RO - KL_TO, yc, zo))
+    return man - m3.Manifold.batch_hull([A, A2, B]), None
 
 
 parts = {k: v for k, v in build_koerper().items() if k in ("bein_1", "bein_2", "huf_1", "huf_2")}
@@ -75,7 +76,7 @@ for name, p in parts.items():
         p["desc"] += f"; Gravur der Oberseite übernommen ({a:.1f} mm², {t:.2f} mm tief)"
     else:
         man, kl = klaue(man)
-        p["desc"] += "; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn angedeutet (Spalt oben offen, nach unten gerundet auslaufend)"
+        p["desc"] += "; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn angedeutet (Spalt unten breit offen, nach oben schmal und gerundet auslaufend)"
     pm = B.print_pose(man, p); tp = to_trimesh(pm)
     bad, area, barea = B.overhang_check(tp); cmax = B.max_cluster(tp, bad)
     ok = man.status().name == "NoError" and len(man.decompose()) == 1 and area < p.get("overhang_ok", 1.0) and cmax < 5.0
