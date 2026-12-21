@@ -133,5 +133,5 @@ def build_tail(parts):
         rcuts.append(csk_hole((X_REAR, y, z), (-1, 0, 0), PLATE_T + 1))
     parts["rueckplatte"]["shape"] = cut_all(rp, rcuts).clean()
 
-    return {"schwanz": dict(mesh=tail, shape=None, color="holz", up=(0, 0, 1), qty=1, layer_check=True,
+    return {"schwanz": dict(mesh=tail, shape=None, color="braun", up=(0, 0, 1), qty=1, layer_check=True,
                             desc="Schwanz mit Büschel, 2x M3 von innen durch die Rückplatte")}

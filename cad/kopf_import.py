@@ -1177,7 +1177,7 @@ def build_parts(report=True):
         head = head + m3.Manifold.batch_boolean(adds, m3.OpType.Add)
     head = head - m3.Manifold.batch_boolean(sweeps, m3.OpType.Add)
     head, hc = largest(head)
-    parts["kopf"] = dict(man=head, up=np.array([1.0, 0, 0]), color="holz",
+    parts["kopf"] = dict(man=head, up=np.array([1.0, 0, 0]), color="braun",
                          desc="Kopf mit Fell und Ohren, Rückseite eben (x = 0)")
     if report:
         print(f"   kopf: {head.volume() / 1000:.0f} cm³, {hc - 1} Splitter entfernt (Druck mit Stützen)")

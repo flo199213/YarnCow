@@ -595,7 +595,7 @@ def build_head(body_parts):
     head = largest_component(head)
     print(f"   Kopf fertig ({time.time()-t0:.1f}s, {_mem()})")
 
-    parts["kopf"] = dict(mesh=head, shape=None, color="holz", up=(0, 0, 1), qty=1, layer_check=True,
+    parts["kopf"] = dict(mesh=head, shape=None, color="braun", up=(0, 0, 1), qty=1, layer_check=True,
                          desc="Kopf mit Fell, wird senkrecht von oben auf die Schwalbenschwänze der Frontplatte geschoben")
     parts["maul"] = dict(mesh=tf_man(muzzle_man), shape=None, color="beige", up=tuple(tf_dir((1, 0, 0))), qty=1,
                          desc="Maul (abnehmbar): Nasenlöcher, Lächeln, Fadenloch, verdeckte Spirale")
@@ -606,6 +606,6 @@ def build_head(body_parts):
         parts[nm] = dict(shape=tf_shape(e), color="schwarz", up=tuple(tf_dir(d)), qty=1,
                          desc="Auge, eingepresst")
     for nm, (e, w, u) in ears.items():
-        parts[nm] = dict(mesh=tf_man(e), shape=None, color="holz", up=tuple(tf_dir(w)), qty=1, layer_check=True,
+        parts[nm] = dict(mesh=tf_man(e), shape=None, color="braun", up=tuple(tf_dir(w)), qty=1, layer_check=True,
                          insert=tuple(tf_dir(u)), desc="Ohr, flach gedruckt, von außen eingesteckt")
     return parts

@@ -95,10 +95,9 @@ RAIL_SEGS = [(62.0, 82.0, 9.0, 8.0),   # unter und über der Einlegeöffnung); z
 RAIL_Z0, RAIL_Z1 = RAIL_SEGS[0][0], RAIL_SEGS[-1][1]
 
 # --- Farben (Filament) ---
-COLORS = {
-    "holz":    ("Holzbraun", "#C4823F"),
-    "beige":   ("Hellbeige", "#EBCFA6"),
-    "dunkel":  ("Dunkelbraun", "#4E3020"),
+COLORS = {   # Farbschema: Hufe schwarz, Hörner und Maul beige, Augen weiß, Pupillen schwarz, alles andere braun
+    "braun":   ("Braun", "#C4823F"),
+    "beige":   ("Beige", "#EBCFA6"),
     "schwarz": ("Schwarz", "#141414"),
     "weiss":   ("Weiß", "#F2F2EE"),
 }

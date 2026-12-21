@@ -33,7 +33,7 @@
  },
  {
   "teil": "horn_links",
-  "farbe": "Hellbeige",
+  "farbe": "Beige",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -49,7 +49,7 @@
  },
  {
   "teil": "horn_rechts",
-  "farbe": "Hellbeige",
+  "farbe": "Beige",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -65,7 +65,7 @@
  },
  {
   "teil": "maul",
-  "farbe": "Hellbeige",
+  "farbe": "Beige",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -81,7 +81,7 @@
  },
  {
   "teil": "kopf",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -97,7 +97,7 @@
  },
  {
   "teil": "ring_1_links",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -113,7 +113,7 @@
  },
  {
   "teil": "ring_1_rechts",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -129,7 +129,7 @@
  },
  {
   "teil": "ring_2_links",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -145,7 +145,7 @@
  },
  {
   "teil": "ring_2_rechts",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -161,7 +161,7 @@
  },
  {
   "teil": "ring_3",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -177,7 +177,7 @@
  },
  {
   "teil": "ring_4_links",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -193,7 +193,7 @@
  },
  {
   "teil": "ring_4_rechts",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -209,7 +209,7 @@
  },
  {
   "teil": "ring_5_links",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -225,7 +225,7 @@
  },
  {
   "teil": "ring_5_rechts",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -241,7 +241,7 @@
  },
  {
   "teil": "deckplatte",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -257,7 +257,7 @@
  },
  {
   "teil": "bodenplatte",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -273,7 +273,7 @@
  },
  {
   "teil": "hinterteil",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -289,7 +289,7 @@
  },
  {
   "teil": "bein_1",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -305,7 +305,7 @@
  },
  {
   "teil": "huf_1",
-  "farbe": "Dunkelbraun",
+  "farbe": "Schwarz",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -321,7 +321,7 @@
  },
  {
   "teil": "bein_2",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -337,7 +337,7 @@
  },
  {
   "teil": "huf_2",
-  "farbe": "Dunkelbraun",
+  "farbe": "Schwarz",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -353,7 +353,7 @@
  },
  {
   "teil": "bein_3",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -369,7 +369,7 @@
  },
  {
   "teil": "huf_3",
-  "farbe": "Dunkelbraun",
+  "farbe": "Schwarz",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -385,7 +385,7 @@
  },
  {
   "teil": "bein_4",
-  "farbe": "Holzbraun",
+  "farbe": "Braun",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
@@ -401,7 +401,7 @@
  },
  {
   "teil": "huf_4",
-  "farbe": "Dunkelbraun",
+  "farbe": "Schwarz",
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [

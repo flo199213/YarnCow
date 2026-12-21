@@ -17,20 +17,20 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 
 | Teil | Farbe | Druckmaß (mm) | Drucklage | Verbindung |
 |---|---|---|---|---|
-| kopf | Holzbraun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm) |
-| hinterkopf | Holzbraun | 67 × 87 × 24 | Ebene x = 0 aufs Bett, ohne Stützen | Vorlage des Auftraggebers; 2 × M3 von hinten (Senkung) in die Kopfrückseite; ankommende Fellform in Blender weich über die geraden Extrusionen nach unten auslaufen lassen, Extrusions-Riefen ausgeglättet, Überhang rechts ausgeglättet, linker Auslauf mit breiten weichen Strähnen, Unterkante weich bündig an den Rand der Kopf-Rückfläche angepasst (`tools/blender/hinterkopf_fell.py`) |
-| maul | Hellbeige | 46 × 64 × 38 | Zapfenende aufs Bett, ohne Stützen | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 8 mm in der Mundmitte mit gerundetem Rand; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt |
-| nasenloch_links / nasenloch_rechts | Holzbraun | 11 × 6 × 10 | Rückseite aufs Bett (stehend) | Vorderseite = Original-Nasenloch; von hinten ins Maul einpressen (0,15 mm) und mit dem Schraubendreher bündig nach vorn drücken, dann Maul in den Kopf |
-| horn_links / horn_rechts | Hellbeige | 26 × 35 × 57 / 34 × 38 × 63 | Zapfenende aufs Bett, **Brim** | Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm), seitlich in die Kopftasche gesteckt (0,2 mm Spiel) |
+| kopf | Braun | 181 × 178 × 73 | ebene Rückseite aufs Bett, **mit Stützen** | 4 × Ruthex M3 normal in der Rückseite; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm) |
+| hinterkopf | Braun | 67 × 87 × 24 | Ebene x = 0 aufs Bett, ohne Stützen | Vorlage des Auftraggebers; 2 × M3 von hinten (Senkung) in die Kopfrückseite; ankommende Fellform in Blender weich über die geraden Extrusionen nach unten auslaufen lassen, Extrusions-Riefen ausgeglättet, Überhang rechts ausgeglättet, linker Auslauf mit breiten weichen Strähnen, Unterkante weich bündig an den Rand der Kopf-Rückfläche angepasst (`tools/blender/hinterkopf_fell.py`) |
+| maul | Beige | 46 × 64 × 38 | Zapfenende aufs Bett, ohne Stützen | an der Farbkante der Vorlage getrennt; Zapfen (8 mm) in die Kopftasche eingepresst (0,15 mm); Fadenöffnung Ø 8 mm in der Mundmitte mit gerundetem Rand; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt |
+| nasenloch_links / nasenloch_rechts | Braun | 11 × 6 × 10 | Rückseite aufs Bett (stehend) | Vorderseite = Original-Nasenloch; von hinten ins Maul einpressen (0,15 mm) und mit dem Schraubendreher bündig nach vorn drücken, dann Maul in den Kopf |
+| horn_links / horn_rechts | Beige | 26 × 35 × 57 / 34 × 38 × 63 | Zapfenende aufs Bett, **Brim** | Zapfen = Hornquerschnitt (1,6 mm schlanker, 8 mm), seitlich in die Kopftasche gesteckt (0,2 mm Spiel) |
 | auge_links / auge_rechts | Weiß | 11,2 × 14,4 × 5,1 | Rückseite aufs Bett | weißes ovales Auge (nach Foto), in die Kopftasche gepresst (0,15 mm); vorn Mulde für die Pupille und Zapfen = Glanzpunkt |
 | pupille_links / pupille_rechts | Schwarz | 8,0 × 12,4 × 2,8 | Rückseite aufs Bett | ovale Pupille, zur Nase versetzt, in die Mulde des weißen Auges gepresst (0,15 mm); Zapfen kommt bündig durch |
-| ring_3 | Holzbraun | 124 × 146 × 19 | Vorderseite aufs Bett (Laschen oben) | außen leichtes Fell, oben/unten bündig mit den Platten; Überblattung mit den Platten; 4 Laschen innen, je M3 × 8 Senkkopf in die Platte |
-| ring_1/2/4/5_links/rechts | Holzbraun | 121 × 79 × 19 / 123 × 76 × 19 | Vorderseite aufs Bett (Laschen oben) | Ringhälften, 15° bzw. 7,5° schräg; außen Fell, bündig mit den Platten; je 2 Laschen innen (oben/unten), M3 × 8 Senkkopf in die Platte |
-| deckplatte | Holzbraun | 181 × 64 × 28 | Oberseite aufs Bett | von unten gekerbt, halb über die Ringe gesetzt (0,3 mm Spiel); 10 × Ruthex M3 kurz für die Ringlaschen; 2 × M3 × 10 in den Kopf |
-| bodenplatte | Holzbraun | 181 × 138 × 51 | Unterseite aufs Bett | von oben gekerbt (Ringe liegen halb versenkt), 4 Hüften ohne dünne Stege; 10 × Ruthex M3 kurz für die Ringlaschen; 2 × M3 × 10 in den Kopf, 8 × M3 × 16 in die Beine |
-| hinterteil | Holzbraun | 130 × 116 × 10 | Rückseite aufs Bett | schlanke Kontur (gerade – S-Kurve – Rundung – S-Kurve – gerade); Schwalbenschwanz, einschieben + absenken |
-| bein_1 … bein_4 | Holzbraun | 37 × 39 × 25 | Oberseite aufs Bett | je 2 × Ruthex M3 normal, Zapfen zum Huf |
-| huf_1 … huf_4 | Dunkelbraun | 38 × 39 × 10 | Oberseite aufs Bett | auf den Beinzapfen pressen (0,15 mm) |
+| ring_3 | Braun | 124 × 146 × 19 | Vorderseite aufs Bett (Laschen oben) | außen leichtes Fell, oben/unten bündig mit den Platten; Überblattung mit den Platten; 4 Laschen innen, je M3 × 8 Senkkopf in die Platte |
+| ring_1/2/4/5_links/rechts | Braun | 121 × 79 × 19 / 123 × 76 × 19 | Vorderseite aufs Bett (Laschen oben) | Ringhälften, 15° bzw. 7,5° schräg; außen Fell, bündig mit den Platten; je 2 Laschen innen (oben/unten), M3 × 8 Senkkopf in die Platte |
+| deckplatte | Braun | 181 × 64 × 28 | Oberseite aufs Bett | von unten gekerbt, halb über die Ringe gesetzt (0,3 mm Spiel); 10 × Ruthex M3 kurz für die Ringlaschen; 2 × M3 × 10 in den Kopf |
+| bodenplatte | Braun | 181 × 138 × 51 | Unterseite aufs Bett | von oben gekerbt (Ringe liegen halb versenkt), 4 Hüften ohne dünne Stege; 10 × Ruthex M3 kurz für die Ringlaschen; 2 × M3 × 10 in den Kopf, 8 × M3 × 16 in die Beine |
+| hinterteil | Braun | 130 × 116 × 10 | Rückseite aufs Bett | schlanke Kontur (gerade – S-Kurve – Rundung – S-Kurve – gerade); Schwalbenschwanz, einschieben + absenken |
+| bein_1 … bein_4 | Braun | 37 × 39 × 25 | Oberseite aufs Bett | je 2 × Ruthex M3 normal, Zapfen zum Huf |
+| huf_1 … huf_4 | Schwarz | 38 × 39 × 10 | Oberseite aufs Bett | auf den Beinzapfen pressen (0,15 mm) |
 
 ### Stückliste Verbindungselemente
 

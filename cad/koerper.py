@@ -763,24 +763,24 @@ def build_koerper():
     for i in range(5):
         if i in TILT:
             for s, nm in ((1, "links"), (-1, "rechts")):
-                parts[f"ring_{i + 1}_{nm}"] = dict(mesh=ring_mesh(i, s), color="holz", step_tri=12000,
+                parts[f"ring_{i + 1}_{nm}"] = dict(mesh=ring_mesh(i, s), color="braun", step_tri=12000,
                                                    up=ring_half_up(i, s),
                                                    desc=f"Ring {i + 1} {nm}e Hälfte, Ø{2 * RING_R[i]:.0f}, "
                                                         f"{abs(TILT[i]):g}° schräg, außen Fell, flach gedruckt")
         else:
-            parts[f"ring_{i + 1}"] = dict(mesh=ring_mesh(i), color="holz", up=DN_X, step_tri=24000,
+            parts[f"ring_{i + 1}"] = dict(mesh=ring_mesh(i), color="braun", up=DN_X, step_tri=24000,
                                           desc=f"Ring {i + 1}, Ø{2 * RING_R[i]:.0f}, außen Fell, flach gedruckt")
-    parts["deckplatte"] = dict(shape=deckplatte(), color="holz", up=DN_Z,
+    parts["deckplatte"] = dict(shape=deckplatte(), color="braun", up=DN_Z,
                                desc="Deckplatte, halb in den Ringen versenkt; Lasche an den Kopf, Schwalbenschwanz hinten")
-    parts["bodenplatte"] = dict(shape=bodenplatte(), color="holz", up=UP_Z,
+    parts["bodenplatte"] = dict(shape=bodenplatte(), color="braun", up=UP_Z,
                                 desc="Bodenplatte, halb in den Ringen versenkt, mit 4 Hüften für die Beine, Lasche an den Kopf, Schwalbenschwanz hinten")
-    parts["hinterteil"] = dict(shape=hinterteil(), color="holz", up=UP_X,
+    parts["hinterteil"] = dict(shape=hinterteil(), color="braun", up=UP_X,
                                desc="Hinterteil, auf die Schwalbenschwänze gesteckt (Wolle einlegen)")
     k = 0
     for xl in LEG_X:
         for s in (1, -1):
             k += 1
             leg, hoof = bein_huf(xl, s)
-            parts[f"bein_{k}"] = dict(shape=leg, color="holz", up=DN_Z, desc="Bein (Oberteil), Zapfen unten")
-            parts[f"huf_{k}"] = dict(shape=hoof, color="dunkel", up=DN_Z, desc="Huf, auf den Zapfen gepresst")
+            parts[f"bein_{k}"] = dict(shape=leg, color="braun", up=DN_Z, desc="Bein (Oberteil), Zapfen unten")
+            parts[f"huf_{k}"] = dict(shape=hoof, color="schwarz", up=DN_Z, desc="Huf, auf den Zapfen gepresst")
     return parts

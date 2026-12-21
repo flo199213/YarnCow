@@ -76,16 +76,16 @@ def main():
     t0 = time.time()
     parts = build_koerper()
     print(f"Körperteile: {len(parts)} ({time.time() - t0:.0f}s)")
-    blender = {"kopf": (args.kopf, "holz"), "maul": (args.maul, "beige"),
+    blender = {"kopf": (args.kopf, "braun"), "maul": (args.maul, "beige"),
                "horn_links": (os.path.join(BL, "horn_links_zapfen.stl"), "beige"),
                "horn_rechts": (os.path.join(BL, "horn_rechts_zapfen.stl"), "beige"),
                "auge_links": (os.path.join(TMP, "augen", "auge_links_weiss.stl"), "weiss"),
                "auge_rechts": (os.path.join(TMP, "augen", "auge_rechts_weiss.stl"), "weiss"),
                "pupille_links": (os.path.join(TMP, "augen", "auge_links_schwarz.stl"), "schwarz"),
                "pupille_rechts": (os.path.join(TMP, "augen", "auge_rechts_schwarz.stl"), "schwarz"),
-               "nasenloch_links": (os.path.join(TMP, "blender", "nasenloch_links.stl"), "holz"),
-               "nasenloch_rechts": (os.path.join(TMP, "blender", "nasenloch_rechts.stl"), "holz"),
-               "hinterkopf": (os.path.join(BL, "hinterkopf.stl"), "holz")}
+               "nasenloch_links": (os.path.join(TMP, "blender", "nasenloch_links.stl"), "braun"),
+               "nasenloch_rechts": (os.path.join(TMP, "blender", "nasenloch_rechts.stl"), "braun"),
+               "hinterkopf": (os.path.join(BL, "hinterkopf.stl"), "braun")}
     os.makedirs(os.path.join(EXP, "step", "teile"), exist_ok=True)
     assy = cq.Assembly(name="YarnCow")
     kopf_assy = cq.Assembly(name="YarnCow_Kopf")          # alle zum Kopf gehörenden Teile

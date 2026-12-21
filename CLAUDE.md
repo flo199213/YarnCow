@@ -29,7 +29,7 @@ Vor jeder Rückmeldung an den Auftraggeber: Bildabgleich nach `docs/VORGABE.md` 
 - **Bauraum je Teil:** 300 × 300 mm Grundfläche; Höhe ebenfalls ≤ 300 mm (Annahme)
 - **Wandstärken:** Vielfache der Linienbreite (0,45 mm), mindestens 1,2 mm, tragend ≥ 2,0 mm
 - **Toleranzen (pro Seite):** Presspassung 0,15 mm · Schiebe-/Steckpassung 0,25 mm · lose Passung 0,3 mm
-- **Farben:** werden pro Projekt festgelegt; jede Farbe ist ein eigenes Teil
+- **Farben (YarnCow, überall verbindlich):** Hufe schwarz, Hörner und Maul beige, Augen weiß, Pupillen schwarz, alles andere braun (`cad/params.py` COLORS); jede Farbe ist ein eigenes Teil
 
 ## Verbindungselemente
 

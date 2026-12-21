@@ -182,7 +182,7 @@ def build_body():
             for px, py in leg_screw_points(lx, s * LEG_Y):
                 cuts.append(csk_hole((px, py, BASE_ZT), (0, 0, -1), 11.0, recess=BASE_ZT - (BASE_Z0 + 10.0)))
     base = cut_all(base, cuts).clean()
-    parts["boden"] = dict(shape=base, color="holz", up=UP_Z, qty=1,
+    parts["boden"] = dict(shape=base, color="braun", up=UP_Z, qty=1,
                           desc="Bodenbrett mit Nuten für Ringe und Platten")
 
     # ---------------- Frontplatte
@@ -191,7 +191,7 @@ def build_body():
     fcuts = [insert_hole((xp, s * 28, BASE_ZT - EMB), (0, 0, 1), INSERT_L_SHORT, tip_up=UP_X) for s in (-1, 1)]
     fcuts.append(csk_hole((X_FRONT + PLATE_T, 0, PLATE_SCREW_Z), (-1, 0, 0), PLATE_T + 1))
     fp = cut_all(fp, fcuts).clean()
-    parts["frontplatte"] = dict(shape=fp, color="holz", up=UP_X, qty=1,
+    parts["frontplatte"] = dict(shape=fp, color="braun", up=UP_X, qty=1,
                                 desc="Frontplatte mit konischer Schwalbenschwanzführung für den Kopf")
 
     # ---------------- Rückplatte
@@ -200,7 +200,7 @@ def build_body():
     rcuts = [insert_hole((xp, s * 28, BASE_ZT - EMB), (0, 0, 1), INSERT_L_SHORT, tip_up=DN_X) for s in (-1, 1)]
     rcuts.append(csk_hole((X_REAR - PLATE_T, 0, PLATE_SCREW_Z), (1, 0, 0), PLATE_T + 1))
     parts["_rueckplatte_cuts"] = rcuts
-    parts["rueckplatte"] = dict(shape=rp, color="holz", up=DN_X, qty=1,
+    parts["rueckplatte"] = dict(shape=rp, color="braun", up=DN_X, qty=1,
                                 desc="Rückplatte, Halter für den Schwanz")
 
     # ---------------- Deckbrett
@@ -236,12 +236,12 @@ def build_body():
                  .slot2D(SCISSOR_L, SCISSOR_W, 90).workplane(offset=1.21)
                  .slot2D(SCISSOR_L + 2.4, SCISSOR_W + 2.4, 90).loft().val())
     plank = cut_all(plank, pcuts).clean()
-    parts["deckbrett"] = dict(shape=plank, color="holz", up=DN_Z, qty=1,
+    parts["deckbrett"] = dict(shape=plank, color="braun", up=DN_Z, qty=1,
                               desc="Deckbrett mit Köchern für Häkelnadeln und Schere")
 
     # ---------------- Ringe
     for i, x in enumerate(RING_X):
-        parts[f"ring_{i+1}"] = dict(shape=ring_solid(x), color="holz", up=ring_up(x), qty=1,
+        parts[f"ring_{i+1}"] = dict(shape=ring_solid(x), color="braun", up=ring_up(x), qty=1,
                                     desc=f"Ring {i+1} (Fassform, flach gedruckt)")
 
     # ---------------- Beine + Hufe
@@ -256,6 +256,6 @@ def build_body():
             lc += [ring_solid(x, TOL_SLIDE, slot=True) for x in RING_X if abs(x - lx) < 30]
             lc += [plate_solid(lx > XM, TOL_SLIDE)]
             leg = cut_all(leg, lc).clean()
-            parts[f"bein_{k}"] = dict(shape=leg, color="holz", up=UP_Z, qty=1, desc="Bein (gespreizt) mit Hüfte")
-            parts[f"huf_{k}"] = dict(shape=hoof, color="dunkel", up=UP_Z, qty=1, desc="Huf mit Zapfen (eingepresst)")
+            parts[f"bein_{k}"] = dict(shape=leg, color="braun", up=UP_Z, qty=1, desc="Bein (gespreizt) mit Hüfte")
+            parts[f"huf_{k}"] = dict(shape=hoof, color="schwarz", up=UP_Z, qty=1, desc="Huf mit Zapfen (eingepresst)")
     return parts

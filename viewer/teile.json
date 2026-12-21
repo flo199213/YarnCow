@@ -46,7 +46,7 @@
   {
    "name": "horn_links",
    "datei": "modelle/horn_links.glb",
-   "farbe": "Hellbeige",
+   "farbe": "Beige",
    "hex": "#EBCFA6",
    "beschreibung": "Horn mit sauber auslaufender Wurzel, seitlich in den Kopf gesteckt",
    "druckmass_mm": [
@@ -67,7 +67,7 @@
   {
    "name": "horn_rechts",
    "datei": "modelle/horn_rechts.glb",
-   "farbe": "Hellbeige",
+   "farbe": "Beige",
    "hex": "#EBCFA6",
    "beschreibung": "Horn mit sauber auslaufender Wurzel, seitlich in den Kopf gesteckt",
    "druckmass_mm": [
@@ -88,7 +88,7 @@
   {
    "name": "maul",
    "datei": "modelle/maul.glb",
-   "farbe": "Hellbeige",
+   "farbe": "Beige",
    "hex": "#EBCFA6",
    "beschreibung": "Maul exakt an der Farbgrenze der Vorlage getrennt (glatte Naht, unten in der Kante), konische Wand 45°, Zapfen 8 mm in den Kopf eingepresst (0,15 mm); Fadenöffnung Ø 8 mm in der Mundmitte mit gerundetem Rand, Fadenkanal läuft im Kopf weiter; Grübchen an beiden Mundwinkeln; Nasenlöcher von hinten durchgebohrt für die braunen Einsätze",
    "druckmass_mm": [
@@ -109,7 +109,7 @@
   {
    "name": "kopf",
    "datei": "modelle/kopf.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Kopf mit Fell und Ohren, Rückseite eben (x = 0); 4 Ruthex M3 an der Rückseite; mit Stützen drucken; Fadenkanal Ø 8 mm von der Maultasche bis durch die Rückseite (Fase 1 mm); Augentaschen Ø11,5 mit weicher Lidmulde (alte Augen komplett entfernt); Augen: links y +30,35, rechts y −13,85 / z 125 (nach Vorgabe höher und zur Mitte, Strähne darüber zurückgenommen, Einsetzweg frei), alte Augenstellen glatt geschlossen, Lidmulde 3 mm (kein Hinterschnitt)",
    "druckmass_mm": [
@@ -124,7 +124,7 @@
   {
    "name": "hinterkopf",
    "datei": "modelle/hinterkopf.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Hinterkopf (Vorlage des Auftraggebers) hinter dem Kopf, mit 2 Schrauben M3 (Senkung hinten) an der Kopfrückseite; in Blender (Smooth-/Laplacian-Smooth-/Displace-Modifier mit Gewichtsgruppen) die ankommende Fellform weich über die geraden Extrusionen nach unten auslaufen lassen, Extrusions-Riefen ausgeglättet, Überhang rechts ausgeglättet, linker langer Auslauf mit breiten weichen Strähnen und weich an den Rand der Kopf-Rückfläche angepasster Strähne (bündiger Übergang, keine sichtbare flache Fläche); Ausschnitt und Bohrungen unverändert; flach auf der Ebene x = 0 drucken, ohne Stützen",
    "druckmass_mm": [
@@ -139,7 +139,7 @@
   {
    "name": "ring_1_links",
    "datei": "modelle/ring_1_links.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Ring 1 linkse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
@@ -154,7 +154,7 @@
   {
    "name": "ring_1_rechts",
    "datei": "modelle/ring_1_rechts.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Ring 1 rechtse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
@@ -169,7 +169,7 @@
   {
    "name": "ring_2_links",
    "datei": "modelle/ring_2_links.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Ring 2 linkse Hälfte, Ø142, 7.5° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
@@ -184,7 +184,7 @@
   {
    "name": "ring_2_rechts",
    "datei": "modelle/ring_2_rechts.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Ring 2 rechtse Hälfte, Ø142, 7.5° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
@@ -199,7 +199,7 @@
   {
    "name": "ring_3",
    "datei": "modelle/ring_3.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Ring 3, Ø146, außen Fell, flach gedruckt",
    "druckmass_mm": [
@@ -214,7 +214,7 @@
   {
    "name": "ring_4_links",
    "datei": "modelle/ring_4_links.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Ring 4 linkse Hälfte, Ø142, 7.5° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
@@ -229,7 +229,7 @@
   {
    "name": "ring_4_rechts",
    "datei": "modelle/ring_4_rechts.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Ring 4 rechtse Hälfte, Ø142, 7.5° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
@@ -244,7 +244,7 @@
   {
    "name": "ring_5_links",
    "datei": "modelle/ring_5_links.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Ring 5 linkse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
@@ -259,7 +259,7 @@
   {
    "name": "ring_5_rechts",
    "datei": "modelle/ring_5_rechts.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Ring 5 rechtse Hälfte, Ø134, 15° schräg, außen Fell, flach gedruckt",
    "druckmass_mm": [
@@ -274,7 +274,7 @@
   {
    "name": "deckplatte",
    "datei": "modelle/deckplatte.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Deckplatte, halb in den Ringen versenkt; Lasche an den Kopf, Schwalbenschwanz hinten",
    "druckmass_mm": [
@@ -289,7 +289,7 @@
   {
    "name": "bodenplatte",
    "datei": "modelle/bodenplatte.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Bodenplatte, halb in den Ringen versenkt, mit 4 Hüften für die Beine, Lasche an den Kopf, Schwalbenschwanz hinten",
    "druckmass_mm": [
@@ -304,7 +304,7 @@
   {
    "name": "hinterteil",
    "datei": "modelle/hinterteil.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Hinterteil, auf die Schwalbenschwänze gesteckt (Wolle einlegen)",
    "druckmass_mm": [
@@ -319,7 +319,7 @@
   {
    "name": "bein_1",
    "datei": "modelle/bein_1.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Bein (Oberteil), Zapfen unten",
    "druckmass_mm": [
@@ -340,8 +340,8 @@
   {
    "name": "huf_1",
    "datei": "modelle/huf_1.glb",
-   "farbe": "Dunkelbraun",
-   "hex": "#4E3020",
+   "farbe": "Schwarz",
+   "hex": "#141414",
    "beschreibung": "Huf, auf den Zapfen gepresst",
    "druckmass_mm": [
     38.3,
@@ -361,7 +361,7 @@
   {
    "name": "bein_2",
    "datei": "modelle/bein_2.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Bein (Oberteil), Zapfen unten",
    "druckmass_mm": [
@@ -382,8 +382,8 @@
   {
    "name": "huf_2",
    "datei": "modelle/huf_2.glb",
-   "farbe": "Dunkelbraun",
-   "hex": "#4E3020",
+   "farbe": "Schwarz",
+   "hex": "#141414",
    "beschreibung": "Huf, auf den Zapfen gepresst",
    "druckmass_mm": [
     38.3,
@@ -403,7 +403,7 @@
   {
    "name": "bein_3",
    "datei": "modelle/bein_3.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Bein (Oberteil), Zapfen unten",
    "druckmass_mm": [
@@ -424,8 +424,8 @@
   {
    "name": "huf_3",
    "datei": "modelle/huf_3.glb",
-   "farbe": "Dunkelbraun",
-   "hex": "#4E3020",
+   "farbe": "Schwarz",
+   "hex": "#141414",
    "beschreibung": "Huf, auf den Zapfen gepresst",
    "druckmass_mm": [
     38.3,
@@ -445,7 +445,7 @@
   {
    "name": "bein_4",
    "datei": "modelle/bein_4.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Bein (Oberteil), Zapfen unten",
    "druckmass_mm": [
@@ -466,8 +466,8 @@
   {
    "name": "huf_4",
    "datei": "modelle/huf_4.glb",
-   "farbe": "Dunkelbraun",
-   "hex": "#4E3020",
+   "farbe": "Schwarz",
+   "hex": "#141414",
    "beschreibung": "Huf, auf den Zapfen gepresst",
    "druckmass_mm": [
     38.3,
@@ -487,7 +487,7 @@
   {
    "name": "nasenloch_links",
    "datei": "modelle/nasenloch_links.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Nasenloch-Einsatz: Vorderseite = Original-Nasenloch, Umriss 0,15 mm kleiner (Presspassung); von hinten ins Maul einpressen und mit Schraubendreher bündig nach vorne drücken; stehend auf der Rückseite drucken",
    "druckmass_mm": [
@@ -508,7 +508,7 @@
   {
    "name": "nasenloch_rechts",
    "datei": "modelle/nasenloch_rechts.glb",
-   "farbe": "Holzbraun",
+   "farbe": "Braun",
    "hex": "#C4823F",
    "beschreibung": "Nasenloch-Einsatz: Vorderseite = Original-Nasenloch, Umriss 0,15 mm kleiner (Presspassung); von hinten ins Maul einpressen und mit Schraubendreher bündig nach vorne drücken; stehend auf der Rückseite drucken",
    "druckmass_mm": [

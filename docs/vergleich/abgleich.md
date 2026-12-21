@@ -177,7 +177,7 @@ Vom Körper der Vorlage-3MF wird nichts übernommen.
 | Platten von oben bzw. unten mit den Ringen verschraubt | je Ring 2 × M3-Senkkopf pro Platte, Ruthex kurz im Ring |
 | Hinterteil steckbar, Schwalbenschwanz gefast, Aussparung | Deck- und Bodenplatte enden hinten in einem Schwalbenschwanz (Hals 9, Kopf 13, Länge 7, Fase 1). Das Hinterteil hat passende Nuten mit 0,25 mm Spiel, Einlauffasen und eine Tasche unter der oberen Nut |
 | Hinterteil höher ansetzen, waagrecht einschieben, nach unten drücken | 9,5 mm höher ansetzen, nach vorn schieben, absenken. Danach ist das Teil formschlüssig verriegelt (Prüfung: 3 mm nach hinten ohne Anheben → 113 mm³ Überdeckung) |
-| Beine zweiteilig, gepresst, nach außen gespreizt, unten dicker | Bein + Huf (dunkel), Pressfitzapfen Ø 12 (0,15 mm). Spreizung 6° seitlich / 3° längs, r 17 → 18,6 → 19,6 |
+| Beine zweiteilig, gepresst, nach außen gespreizt, unten dicker | Bein + Huf (schwarz), Pressfitzapfen Ø 12 (0,15 mm). Spreizung 6° seitlich / 3° längs, r 17 → 18,6 → 19,6 |
 | Rundung unten, kleine Rundung an der Teilung | Sohle R 4, Kante am Bein unten R 2 |
 | Bodenplatte flach gedruckt, dicke Erhebungen in den Ecken zwischen den Ringen, ihrer Form folgend | 4 Hüftsockel (runder Beinansatz mit Kuppel plus Steg in der Lücke zwischen Ring 1/2 bzw. 4/5, der Ringkrümmung folgend, 45°-Fase zur Platte) |
 | Beine von innen angeschraubt | je Bein 2 × M3-Senkkopf von innen durch den Sockel (Auflage z = 22), Ruthex normal im Bein |
