@@ -494,3 +494,15 @@ Oberseite aufs Bett. Hinterhufe (`hoof_3/4_black_alternative.3mf`) ebenfalls mit
 | bisher | −15,2 mm | 42,3 mm | 23,7° | 2,8 N |
 | Alternative Vorderbeine | −3,8 mm | 53,4 mm | 29,0° | 3,5 N |
 | Alternative + 100 g Wolle im Bauch | −3,8 mm | 57,6 mm | 31,1° | 4,3 N |
+
+### Kipppunkt mit Druckeinstellungen (PLA, 20 % Füllung, 3 Wandlinien à 0,45 mm, 5 Boden-/5 Decklagen à 0,2 mm)
+
+Schalendicke je Fläche nach Druckausrichtung (seitlich 1,35 mm, oben/unten 1,0 mm), Rest 20 % Füllung, PLA 1,24 g/cm³.
+Masse ≈ 885 g (Kopf 247 g, Bodenplatte 106 g, Hinterteil 104 g, Deckplatte 71 g); Schwerpunkt x −56,4, y +0,7, 97,5 mm über dem Boden.
+
+| | Kippkante x | Kippwinkel vorn | Kippwinkel hinten | Fadenzug bis Kippen (Maul, waagrecht) |
+|---|---|---|---|---|
+| Final (Original-Beine/-Hufe) | −15,2 mm | 22,9° | 47,1° | 3,5 N (≈ 360 g) |
+| Final + 100 g Wolle | −15,2 mm | 24,8° | 46,4° | 4,2 N (≈ 430 g) |
+| mit Alternativ-Beinen/-Hufen | −4,1 mm | 28,1° | 47,1° | 4,4 N (≈ 450 g) |
+| mit Alternativen + 100 g Wolle | −4,1 mm | 29,8° | 46,3° | 5,3 N (≈ 540 g) |
