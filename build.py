@@ -30,7 +30,28 @@ VIEWER = os.path.join(ROOT, "viewer")
 # Explosionsansicht: Teile, die mit einem anderen Teil mitwandern (relativ dazu auseinander)
 WEB_PARENT = {"maul": "kopf", "auge_links": "kopf", "auge_rechts": "kopf",
               "horn_links": "kopf", "horn_rechts": "kopf", "huf_1": "bein_1", "huf_2": "bein_2",
-              "huf_3": "bein_3", "huf_4": "bein_4"}
+              "huf_3": "bein_3", "huf_4": "bein_4", "pupille_links": "auge_links", "pupille_rechts": "auge_rechts",
+              "nasenloch_links": "maul", "nasenloch_rechts": "maul", "bein_1": "bodenplatte", "bein_2": "bodenplatte",
+              "bein_3": "bodenplatte", "bein_4": "bodenplatte"}
+WEB_MONTAGE = {   # Explosionsansicht: Montagerichtung (Einheitsvektor, aus dem CAD) und Weg in mm
+    'auge_links': ((0.7027, 0.7115, 0.0089), 30),
+    'pupille_links': ((0.7027, 0.7115, 0.0089), 12),
+    'auge_rechts': ((0.8585, -0.5128, -0.0009), 30),
+    'pupille_rechts': ((0.8585, -0.5128, -0.0009), 12),
+    'horn_links': ((0.0681, 0.9854, 0.1561), 45),
+    'horn_rechts': ((0.0197, -0.9943, 0.1048), 45),
+    'maul': ((0.9726, 0.0109, -0.2322), 45),
+    'nasenloch_links': ((0.9726, 0.0109, -0.2322), 12),
+    'nasenloch_rechts': ((0.9726, 0.0109, -0.2322), 12),
+    'bein_1': ((0.0512, 0.2076, -0.9769), 60),
+    'huf_1': ((0.0, 0.0, -1.0), 35),
+    'bein_2': ((0.0512, -0.2076, -0.9769), 60),
+    'huf_2': ((0.0, 0.0, -1.0), 35),
+    'bein_3': ((-0.0512, 0.2076, -0.9769), 60),
+    'huf_3': ((0.0, 0.0, -1.0), 35),
+    'bein_4': ((-0.0512, -0.2076, -0.9769), 60),
+    'huf_4': ((0.0, 0.0, -1.0), 35),
+}
 
 
 def export_web(parts, report):
@@ -53,6 +74,8 @@ def export_web(parts, report):
                           hex=COLORS[p["color"]][1], beschreibung=p.get("desc", ""),
                           druckmass_mm=r.get("druckmass_mm"), volumen_cm3=r.get("volumen_cm3"),
                           eltern=WEB_PARENT.get(name), dreiecke=int(len(tm.faces))))
+        if name in WEB_MONTAGE:
+            items[-1].update(richtung=list(WEB_MONTAGE[name][0]), weg=WEB_MONTAGE[name][1])
     for f in os.listdir(mdir):                       # Teile, die es nicht mehr gibt
         if f.endswith(".glb") and f[:-4] not in parts:
             os.remove(os.path.join(mdir, f))

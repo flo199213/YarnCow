@@ -64,7 +64,7 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 `viewer/index.html` zeigt die ganze Baugruppe oder einzelne Teile:
 - Teileliste mit Farbe; Klick wählt ein Teil (Infos, 3MF-Download), Doppelklick zeigt nur dieses Teil;
 - Augensymbol blendet ein/aus, „nur diese“ zeigt eine Gruppe (Kopf, Körper, Beine);
-- Explosionsansicht (Schieberegler oder Knopf „Auseinander“, Taste E), Teile schweben leicht;
+- Explosionsansicht (Schieberegler oder Knopf „Auseinander“, Taste E): Hörner, Augen, Maul, Beine und Hufe fahren entlang ihrer Montagerichtung heraus; Menü über den runden Punkt oben links (oder Taste M) einklappbar;
 - Ansichten Schräg/Vorne/Seite/Hinten/Oben/Unten, automatisches Drehen.
 
 Öffnen (Browser laden keine Dateien über `file://`):
