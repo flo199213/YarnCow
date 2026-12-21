@@ -32,7 +32,7 @@ Details und Montageprüfung: `docs/vergleich/abgleich.md`.
 | bein_1, bein_2 (vorn, Alternative) | Braun | 43 × 39 × 25 | Oberseite aufs Bett | Schnittstelle zur Bodenplatte und Gravur VL/VR unverändert; nach unten weich nach vorn gezogen (Kippsicherheit); je 2 × Ruthex M3 normal, Zapfen zum Huf; `00_FinalExportPrint/leg_1/2_brown_alternative.3mf`, STEP in `export/step/alternative/` |
 | bein_3, bein_4 (hinten) | Braun | 37 × 39 × 25 | Oberseite aufs Bett | je 2 × Ruthex M3 normal, Zapfen zum Huf |
 | huf_1, huf_2 (vorn, Alternative) | Schwarz | 41 × 39 × 10 | Oberseite aufs Bett | Hufspitze 9 mm nach vorn, angedeutete Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6); Sohlenrundung R 4, Rundung R 0,5 oben, Fase 0,5 am Steckloch wie hinten; auf den Beinzapfen pressen (0,15 mm); `00_FinalExportPrint/hoof_1/2_black_alternative.3mf`, STEP in `export/step/alternative/` |
-| huf_3, huf_4 (hinten) | Schwarz | 38 × 39 × 10 | Oberseite aufs Bett | auf den Beinzapfen pressen (0,15 mm) |
+| huf_3, huf_4 (hinten) | Schwarz | 38 × 39 × 10 | Oberseite aufs Bett | auf den Beinzapfen pressen (0,15 mm); Alternative mit etwas schwächerer Klaue (Kanten R 0,6): `00_FinalExportPrint/hoof_3/4_black_alternative.3mf`, STEP in `export/step/alternative/` |
 
 ### Stückliste Verbindungselemente
 

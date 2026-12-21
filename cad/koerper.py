@@ -90,7 +90,9 @@ LEG_R_TOP, LEG_R_JOINT, LEG_R_SOLE = 17.0, 18.6, 19.6
 LEG_VOR_A, LEG_VOR_P = 16.0, 1.6
 # Klaue (Vorderhuf): Spalt vorn mittig von der Sohle (breit) bis zur Fuge (schmal), Kanten gerundet
 KLAUE_B, KLAUE_T = (6.5, 1.2), (2.8, 0.8)       # Breite / Tiefe an Sohle und Fuge
-KLAUE_R = 0.6                                # Rundung der Spaltkanten
+KLAUE_R = 0.6                                # Rundung der Spaltkanten (Vorderhufe)
+KLAUE_B_H, KLAUE_T_H = (4.5, 1.0), (1.8, 0.5)   # Hinterhufe: Klaue etwas schwächer
+KLAUE_R_HINTEN = 0.6                         # Hinterhufe: Rundung der Spaltkanten
 HUF_VOR_E = 9.0                              # Vorderhuf: Sohle zusätzlich nach vorn (Hufspitze), Front ≤ 45° (Druck Oberseite aufs Bett)
 JOINT_Z = GROUND + 10.0                     # Trennung Bein / Huf (Huf ≈ 1/3 der Beinhöhe)
 PEG_R, PEG_L = 6.0, 6.0                     # Pressfit-Zapfen am Bein
@@ -769,18 +771,21 @@ def bein_huf(xl, s, vor=None):
     # Sackloch mit ebenem Grund (im Druck kurze Brücke Ø12)
     sock = cq.Solid.makeCylinder(PEG_R + TOL_PRESS, PEG_L + 0.5 + 0.01, V(cj[0], cj[1], JOINT_Z - PEG_L - 0.5), V(0, 0, 1))
     hoof = hoof.cut(sock).clean()
-    if vor:     # wie die finalen Hinterhufe: Rundung R 0,5 oben außen, Fase 0,5 am Steckloch
+    if True:    # alle Hufe wie die finalen Hufe: Rundung R 0,5 oben außen, Fase 0,5 am Steckloch; dazu die Klaue
         tf = [f for f in hoof.Faces() if f.Center().z > JOINT_Z - 0.01 and f.normalAt().z > 0.99][0]
         ed = sorted(tf.Edges(), key=lambda e: e.Length())
         hoof = cq.Workplane().add(hoof).newObject([ed[-1]]).fillet(0.5).val()
         tf = [f for f in hoof.Faces() if f.Center().z > JOINT_Z - 0.01 and f.normalAt().z > 0.99][0]
         ed = sorted(tf.Edges(), key=lambda e: e.Length())
         hoof = cq.Workplane().add(hoof).newObject([ed[0]]).chamfer(0.5).val()
-        hoof = klaue(hoof, c0, at(GROUND)[1])
+        if vor:
+            hoof = klaue(hoof, at(JOINT_Z), at(GROUND)[1])
+        else:
+            hoof = klaue(hoof, at(JOINT_Z), at(GROUND)[1], KLAUE_R_HINTEN, KLAUE_B_H, KLAUE_T_H)
     return leg, hoof
 
 
-def klaue(hoof, c0, yc):
+def klaue(hoof, c0, yc, rad=KLAUE_R, breite=KLAUE_B, tiefe=KLAUE_T):
     """Spalt vorn mittig: waagrechte Kreise entlang der tatsächlichen Hufvorderkante (inkl. Sohlenrundung), unten
     breit/tief, zur Fuge schmal; Kanten gerundet."""
     from .util import loft_sections
@@ -800,8 +805,8 @@ def klaue(hoof, c0, yc):
     secs = []
     for z in zs:
         u = np.clip((JOINT_Z - z) / (JOINT_Z - GROUND), 0.0, 1.0)
-        w = np.interp(u, [0, 1], [KLAUE_B[1], KLAUE_B[0]])
-        t = np.interp(u, [0, 1], [KLAUE_T[1], KLAUE_T[0]])
+        w = np.interp(u, [0, 1], [breite[1], breite[0]])
+        t = np.interp(u, [0, 1], [tiefe[1], tiefe[0]])
         secs.append(_hcircle((front(z) + w / 2 - t, yc, z), w / 2))
     cut = loft_sections(secs)
     h = hoof.cut(cut).clean()
@@ -816,9 +821,9 @@ def klaue(hoof, c0, yc):
         if vx.distance(cut) < 0.02 and vx.distance(hoof.Shells()[0]) < 0.02 if hoof.Shells() else False:
             eds.append(e)
     try:
-        h = cq.Workplane().add(h).newObject(eds).fillet(KLAUE_R).val()
+        return cq.Workplane().add(h).newObject(eds).fillet(rad).val()
     except Exception as ex:
-        print("   Klaue: Rundung nicht möglich:", ex)
+        print(f"   Klaue: Rundung R {rad} nicht möglich:", ex)
     return h
 
 
@@ -861,5 +866,5 @@ def build_koerper():
                                          desc="Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst")
                 parts[f"bein_{k}"]["desc"] = "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten"
             else:
-                parts[f"huf_{k}"] = dict(shape=hoof, color="schwarz", up=DN_Z, desc="Huf, auf den Zapfen gepresst")
+                parts[f"huf_{k}"] = dict(shape=hoof, color="schwarz", up=DN_Z, desc="Hinterhuf, auf den Zapfen gepresst")
     return parts

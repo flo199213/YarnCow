@@ -485,7 +485,9 @@ Oberseite des Beins (Schnittstelle zur Bodenplatte: Fläche 882,788 mm², Lage, 
 aus den finalen Beinen übernommen (0,40 mm tief). Beinachse oben unverändert, nach unten weich nach vorn gekrümmt
 (dx = 16 mm · t^1,6); Huf mit Hufspitze 9 mm nach vorn (Front ≤ 45°), angedeutete Klaue vorn (Spalt an der Sohle 6,2 mm breit und 2,8 mm tief, bis zur Fuge auf 1,5 mm / 0,8 mm auslaufend, Spaltkanten R 0,6; in `cad/koerper.py`),
 Sohlenrundung R 4, Rundung R 0,5 oben außen und Fase 0,5 am Steckloch wie an den finalen Hinterhufen, Druck wie bisher
-Oberseite aufs Bett. STEP separat in `export/step/alternative/`. Keine Kollision; stützfrei (Überhang 0 mm²).
+Oberseite aufs Bett. Hinterhufe (`hoof_3/4_black_alternative.3mf`) ebenfalls mit Klaue, etwas schwächer (Sohle 4,5 mm breit /
+1,8 mm tief, Fuge 1,0 / 0,5 mm, Kanten R 0,6), sonst identisch mit den finalen Hinterhufen. STEP separat in
+`export/step/alternative/` (Einzelteile + Baugruppe `beine_hufe_alternative.step`). Keine Kollision; stützfrei (Überhang 0 mm²).
 
 | | Kippkante x | Abstand SP–Kante | Kippwinkel vorn | Fadenzug bis Kippen (Maul, waagrecht) |
 |---|---|---|---|---|

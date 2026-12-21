@@ -317,7 +317,7 @@
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 118.8,
   "volumen_cm3": 10.7,
-  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6)"
+  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6)"
  },
  {
   "teil": "bein_2",
@@ -349,7 +349,7 @@
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 118.8,
   "volumen_cm3": 10.7,
-  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6)"
+  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6)"
  },
  {
   "teil": "bein_3",
@@ -374,14 +374,14 @@
   "koerper": 1,
   "druckmass_mm": [
    38.3,
-   38.9,
+   38.8,
    10.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 118.7,
+  "bruecken_mm2": 118.8,
   "volumen_cm3": 10.1,
-  "beschreibung": "Huf, auf den Zapfen gepresst"
+  "beschreibung": "Hinterhuf, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6)"
  },
  {
   "teil": "bein_4",
@@ -406,13 +406,13 @@
   "koerper": 1,
   "druckmass_mm": [
    38.3,
-   38.9,
+   38.8,
    10.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 118.7,
+  "bruecken_mm2": 118.8,
   "volumen_cm3": 10.1,
-  "beschreibung": "Huf, auf den Zapfen gepresst"
+  "beschreibung": "Hinterhuf, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6)"
  }
 ]

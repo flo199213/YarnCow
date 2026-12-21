@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 12:36",
+ "stand": "21.12.2026 13:38",
  "teile": [
   {
    "name": "auge_links",
@@ -362,7 +362,7 @@
    "datei": "modelle/huf_1.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6) (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6) (Alternative)",
    "druckmass_mm": [
     41.0,
     38.8,
@@ -406,7 +406,7 @@
    "datei": "modelle/huf_2.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6) (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6) (Alternative)",
    "druckmass_mm": [
     41.0,
     38.8,
@@ -450,22 +450,22 @@
    "datei": "modelle/huf_3.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Huf, auf den Zapfen gepresst",
+   "beschreibung": "Hinterhuf, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6) (Alternative)",
    "druckmass_mm": [
     38.3,
-    38.9,
+    38.8,
     10.0
    ],
-   "volumen_cm3": 10.2,
+   "volumen_cm3": 10.1,
    "eltern": "bein_3",
-   "dreiecke": 9658,
+   "dreiecke": 18494,
    "richtung": [
     0.0,
     0.0,
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_3_black.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/hoof_3_black_alternative.3mf"
   },
   {
    "name": "bein_4",
@@ -494,22 +494,22 @@
    "datei": "modelle/huf_4.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Huf, auf den Zapfen gepresst",
+   "beschreibung": "Hinterhuf, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6) (Alternative)",
    "druckmass_mm": [
     38.3,
-    38.9,
+    38.8,
     10.0
    ],
-   "volumen_cm3": 10.2,
+   "volumen_cm3": 10.1,
    "eltern": "bein_4",
-   "dreiecke": 8230,
+   "dreiecke": 18462,
    "richtung": [
     0.0,
     0.0,
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_4_black.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/hoof_4_black_alternative.3mf"
   },
   {
    "name": "nasenloch_links",

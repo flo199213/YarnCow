@@ -1,11 +1,11 @@
-"""Alternative Vorderbeine/-hufe (Kippsicherheit) exportieren.
+"""Alternative Vorderbeine/-hufe (Kippsicherheit) und Hinterhufe (Klaue) exportieren.
 
 Baut bein_1/2 und huf_1/2 aus cad/koerper.py (Vorderbeine nach vorn gezogen), überträgt die Gravur (VL/VR) 1:1
 von der Oberseite der finalen Beine in export/00_FinalExportPrint (Gravurgrund -> Prisma bis über die Oberseite)
 (Klaue der Vorderhufe kommt aus cad/koerper.py).  Schreibt:
   export/3mf/<teil>.3mf, export/00_FinalExportPrint/<leg|hoof>_<k>_<farbe>_alternative.3mf,
   export/step/alternative/<leg|hoof>_<k>_<farbe>_alternative.step (Druckausrichtung) +
-  export/step/alternative/vorderbeine_alternative.step (Baugruppe der vier Teile in Montagelage), STL für Viewer
+  export/step/alternative/beine_hufe_alternative.step (Baugruppe aller Alternativteile in Montagelage), STL für Viewer
 """
 import sys, os, json, time
 os.environ["TZ"] = "Europe/Berlin"; time.tzset()
@@ -41,7 +41,7 @@ def gravur(k):
     return m3.Manifold.batch_boolean(prisms, m3.OpType.Add), m.area_faces[sel].sum(), tiefe
 
 
-parts = {k: v for k, v in build_koerper().items() if k in ("bein_1", "bein_2", "huf_1", "huf_2")}
+parts = {k: v for k, v in build_koerper().items() if k in ("bein_1", "bein_2", "huf_1", "huf_2", "huf_3", "huf_4")}
 rep = json.load(open("export/pruefbericht.json"))
 stp = []
 for name, p in parts.items():
@@ -52,7 +52,8 @@ for name, p in parts.items():
         man = man - g
         p["desc"] += f"; Gravur der Oberseite übernommen ({a:.1f} mm², {t:.2f} mm tief)"
     else:
-        p["desc"] += "; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6)"
+        p["desc"] += ("; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge "
+                      f"schmal auslaufend{'' if k in (1, 2) else ', etwas schwächer als vorn'}, Kanten R 0,6)")
     pm = B.print_pose(man, p); tp = to_trimesh(pm)
     bad, area, barea = B.overhang_check(tp); cmax = B.max_cluster(tp, bad)
     ok = man.status().name == "NoError" and len(man.decompose()) == 1 and area < p.get("overhang_ok", 1.0) and cmax < 5.0
@@ -74,9 +75,9 @@ json.dump(rep, open("export/pruefbericht.json", "w"), indent=1, ensure_ascii=Fal
 # STEP separat für die Alternative: Einzelteile in Druckausrichtung + Baugruppe in Montagelage
 enable_step_tessellation()
 SD = "export/step/alternative"; os.makedirs(SD, exist_ok=True)
-assy = cq.Assembly(name="YarnCow_Vorderbeine_Alternative")
+assy = cq.Assembly(name="YarnCow_Beine_Hufe_Alternative")
 for nm, tp, ta, col in stp:
     a = cq.Assembly(name=f"YarnCow_{nm}"); a.add(mesh_to_tess_solid(tp), name=nm, color=col); a.save(f"{SD}/{nm}.step")
     assy.add(mesh_to_tess_solid(ta), name=nm, color=col)
-assy.save(f"{SD}/vorderbeine_alternative.step")
+assy.save(f"{SD}/beine_hufe_alternative.step")
 print("STEP:", sorted(os.listdir(SD)))
