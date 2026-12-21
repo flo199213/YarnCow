@@ -1,6 +1,7 @@
-"""Alternative Vorderbeine/-hufe (Kippsicherheit) und Hinterhufe (Klaue) exportieren.
+"""Alternative Beine/Hufe exportieren: Vorderbeine/-hufe nach vorn gezogen (Kippsicherheit), Hinterbeine/-hufe mit
+Ballasttasche für 9 Muttern M8 je Bein (Huf von unten verschraubt); alle Hufe mit Klaue.
 
-Baut bein_1/2 und huf_1/2 aus cad/koerper.py (Vorderbeine nach vorn gezogen), überträgt die Gravur (VL/VR) 1:1
+Baut bein_1..4 und huf_1..4 aus cad/koerper.py, überträgt die Gravur (VL/VR/HL/HR) 1:1
 von der Oberseite der finalen Beine in export/00_FinalExportPrint (Gravurgrund -> Prisma bis über die Oberseite)
 (Klaue der Vorderhufe kommt aus cad/koerper.py).  Schreibt:
   export/3mf/<teil>.3mf, export/00_FinalExportPrint/<leg|hoof>_<k>_<farbe>_alternative.3mf,
@@ -13,14 +14,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT); os.chdir(ROOT)
 import numpy as np, trimesh, manifold3d as m3
 import build as B
-from cad.koerper import build_koerper, BOT_Z0, GROUND, JOINT_Z
+from cad.koerper import build_koerper, BOT_Z0, GROUND, JOINT_Z, LEG_X, mutter_positionen, mutter_m8, hinterbein_teile
+from cad.mesh import to_manifold
 from cad.mesh import mesh_to_tess_solid, enable_step_tessellation
 import cadquery as cq
 
 from cad.mesh import to_trimesh, write_3mf
 from cad.params import COLORS
 
-OUT_STL = sys.argv[1] if len(sys.argv) > 1 else "/tmp/yarncow_build/vorderbeine"
+OUT_STL = sys.argv[1] if len(sys.argv) > 1 else "/tmp/yarncow_build/beine_alternativ"
 os.makedirs(OUT_STL, exist_ok=True)
 FIN = "export/00_FinalExportPrint"
 
@@ -41,18 +43,33 @@ def gravur(k):
     return m3.Manifold.batch_boolean(prisms, m3.OpType.Add), m.area_faces[sel].sum(), tiefe
 
 
-parts = {k: v for k, v in build_koerper().items() if k in ("bein_1", "bein_2", "huf_1", "huf_2", "huf_3", "huf_4")}
+parts = {k: v for k, v in build_koerper().items() if k.startswith(("bein_", "huf_"))}
 rep = json.load(open("export/pruefbericht.json"))
 stp = []
 for name, p in parts.items():
     man = B.part_manifold(p, False)
     k = int(name[-1])
-    if name.startswith("bein"):
+    if name.startswith("bein") and k in (3, 4):
+        # Hinterbein: Original des Auftraggebers (Oberseite, Kanten, Gravur, Bohrungen unverändert) + Ballasttasche
+        t = hinterbein_teile(LEG_X[1], 1 if k == 3 else -1)
+        M = lambda sh: to_manifold(sh, 0.03, 0.15)
+        u = trimesh.util.concatenate(trimesh.load(f"{FIN}/leg_{k}_brown.3mf").dump())
+        man = m3.Manifold(m3.Mesh(np.asarray(u.vertices, np.float32), np.asarray(u.faces, np.uint32)))
+        for pl in t["boden_ruthex"]:
+            man = man + M(pl)
+        man = man - M(t["unten"]) - M(t["tasche"])
+        for st in t["stifte_bein"]:
+            man = man + M(st)
+        man = man - M(t["ruthex"])
+        p["desc"] += "; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint)"
+    elif name.startswith("bein"):
         g, a, t = gravur(k)
         man = man - g
+        man = max(man.decompose(), key=lambda q: q.volume())   # Splitter der Gravur (Volumen ~0) verwerfen
         p["desc"] += f"; Gravur der Oberseite übernommen ({a:.1f} mm², {t:.2f} mm tief)"
     else:
-        p["desc"] += ("; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge "
+        p["desc"] += ("; Rundung R 0,5 oben" + (", Fase 0,5 am Steckloch" if k in (1, 2) else "") +
+                      "; Klaue vorn (Spalt von der Sohle breit bis zur Fuge "
                       f"schmal auslaufend{'' if k in (1, 2) else ', etwas schwächer als vorn'}, Kanten R 0,6)")
     pm = B.print_pose(man, p); tp = to_trimesh(pm)
     bad, area, barea = B.overhang_check(tp); cmax = B.max_cluster(tp, bad)
@@ -79,5 +96,9 @@ assy = cq.Assembly(name="YarnCow_Beine_Hufe_Alternative")
 for nm, tp, ta, col in stp:
     a = cq.Assembly(name=f"YarnCow_{nm}"); a.add(mesh_to_tess_solid(tp), name=nm, color=col); a.save(f"{SD}/{nm}.step")
     assy.add(mesh_to_tess_solid(ta), name=nm, color=col)
+grau = cq.Color("#9AA4AD")
+for k, s_ in ((3, 1), (4, -1)):      # Ballast: Muttern M8 (Kaufteile) in Montagelage
+    for j, (pos, a) in enumerate(mutter_positionen(LEG_X[1], s_)):
+        assy.add(mutter_m8(pos, a), name=f"mutter_m8_bein{k}_{j + 1}", color=grau)
 assy.save(f"{SD}/beine_hufe_alternative.step")
 print("STEP:", sorted(os.listdir(SD)))

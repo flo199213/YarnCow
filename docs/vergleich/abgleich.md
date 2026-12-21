@@ -480,7 +480,7 @@ Bilder: `hinterkopf/vorher_nachher.png` (oben Vorlage, unten neu; von hinten-unt
 Schwerpunkt der finalen Baugruppe (`export/00_FinalExportPrint`, Annahme 1 mm Wand, 15 % Füllung, PLA): Masse ≈ 680 g,
 Schwerpunkt x −57,5 mm, 96,7 mm über dem Boden. Kippkante = Vorderkante der flachen Hufauflage (konservativ).
 
-Alternative nur für `bein_1/2` und `huf_1/2` (`00_FinalExportPrint/*_alternative.3mf`, Skript `tools/vorderbeine_alternativ.py`):
+Alternative nur für `bein_1/2` und `huf_1/2` (`00_FinalExportPrint/*_alternative.3mf`, Skript `tools/beine_alternativ.py`):
 Oberseite des Beins (Schnittstelle zur Bodenplatte: Fläche 882,788 mm², Lage, Einsatzlöcher) identisch, Gravur VL/VR 1:1
 aus den finalen Beinen übernommen (0,40 mm tief). Beinachse oben unverändert, nach unten weich nach vorn gekrümmt
 (dx = 16 mm · t^1,6); Huf mit Hufspitze 9 mm nach vorn (Front ≤ 45°), angedeutete Klaue vorn (Spalt an der Sohle 6,2 mm breit und 2,8 mm tief, bis zur Fuge auf 1,5 mm / 0,8 mm auslaufend, Spaltkanten R 0,6; in `cad/koerper.py`),
@@ -506,3 +506,31 @@ Masse ≈ 885 g (Kopf 247 g, Bodenplatte 106 g, Hinterteil 104 g, Deckplatte 71 
 | Final + 100 g Wolle | −15,2 mm | 24,8° | – | 4,2 N (≈ 430 g) |
 | mit Alternativ-Beinen/-Hufen | −4,1 mm | 28,1° | 47,1° | 4,4 N (≈ 450 g) |
 | mit Alternativen + 100 g Wolle | −4,1 mm | 29,8° | – | 5,3 N (≈ 540 g) |
+
+## Hinterbeine mit Ballast – 9 Muttern M8 je Bein (21.12.2026, Alternative)
+
+Ziel: Schwerpunkt nach hinten und nach unten, ohne die Schnittstelle zur Bodenplatte zu ändern.
+`leg_3/4_brown_alternative.3mf` entsteht aus dem gedruckten Bein (`leg_3/4_brown.3mf`): Oberseite, Kanten, Gravur HL/HR und
+Ruthex-Bohrungen bleiben 1:1 (oberhalb z 12,3 nur die neue Bohrung für den Ruthex der Hufschraube, von unten, 2,7 mm unter der Oberseite);
+die Spitzen der Ruthex-Bohrungen sind auf ebenen Grund 1 mm über der Taschendecke gefüllt.
+
+- **Tasche:** drei Sechsecke (Wabe, SW 13,5 = 13 + 2 × 0,25) in drei Lagen, waagrechte Schnitte gleich, Mittelpunkt folgt der
+  schrägen Beinachse (Muttern liegen flach und rutschen schräg hinein). Lage 1 im Huf, Lage 2 über der Fuge (halb in Huf und Bein:
+  verhindert Verdrehen), Lage 3 im Bein. Taschenboden 1,5 mm über der Sohle, Decke bei z 11,3 (Taschenhöhe 3 × 6,5 + 0,3).
+  Muttern **DIN 934** (6,5 mm hoch); ISO 4032 (6,8 mm) passen nur in 2 Lagen.
+- **Zapfenrest gegen Verdrehen:** in zwei Stapeln Stifte Ø 4,6 (Bein: Taschendecke bis 0,3 mm über der Fuge; Huf: vom Taschenboden
+  bis zur Fuge, im Druck Stützsäulen für die Decke). Kerndurchmesser M8 = 6,65 mm.
+- **Befestigung:** dritter (äußerer, vorderer) Stapel ohne Stift: M3 × 25 Senkkopf von unten durch die Sohle und alle drei Muttern
+  in einen Ruthex M3 × 4 in der Taschendecke (vor dem Einlegen der Muttern von unten einschmelzen). 15 mm Abstand zu den Ruthex der Bodenplatte.
+- **Montage:** Ruthex einschmelzen, Bein kopfüber, 9 Muttern auf die Stifte/in die Wabe stapeln (ragen 8 mm über die Fuge), Huf
+  aufsetzen, verschrauben, dann wie bisher von innen an die Bodenplatte.
+- **Prüfung:** Muttern ∩ Bein/Huf = 0, Bein ∩ Huf = 0; Wand ≥ 1,26 mm (nur an der Rundung R 2 unten an der Fuge auf 0,3 mm auslaufend),
+  Huf ≥ 1,77 mm; stützfrei (Überhang 0 mm²), Brücken im Huf 475 mm² (Taschendecke zwischen den Säulen, längste Spannweite ≈ 13 mm).
+
+| (PLA 20 %, 3 Wände, 5/5 Lagen; Muttern 5,2 g) | Masse | SP über Boden | Kippwinkel vorn | Kippwinkel hinten | Fadenzug bis Kippen |
+|---|---|---|---|---|---|
+| Original-Vorderbeine, ohne Ballast | 885 g | 97,5 mm | 22,9° | 47,1° | 3,5 N |
+| Original-Vorderbeine + 18 Muttern | 979 g | 89,2 mm | 29,2° | 47,1° | 4,7 N |
+| … + 100 g Wolle | 1079 g | 89,3 mm | 30,3° | 46,3° | 5,4 N |
+| Alternativ-Vorderbeine + 18 Muttern | 980 g | 89,1 mm | 34,2° | 47,2° | 5,7 N |
+| … + 100 g Wolle | 1080 g | 89,2 mm | 35,2° | 46,4° | 6,5 N |

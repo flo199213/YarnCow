@@ -733,7 +733,7 @@ def _hcircle(c, r):
     return cq.Wire.makeCircle(r, V(*c), V(0, 0, 1))
 
 
-def bein_huf(xl, s, vor=None):
+def bein_huf(xl, s, vor=None, flach=False):
     from .util import loft_sections
     top, d = leg_axis(xl, s)
     if vor is None:
@@ -750,7 +750,11 @@ def bein_huf(xl, s, vor=None):
     peg = cq.Solid.makeCylinder(PEG_R, PEG_L + 0.01, V(cj[0], cj[1], JOINT_Z - PEG_L), V(0, 0, 1))
     peg = cq.Workplane().add(peg).faces("<Z").edges().chamfer(0.8).val()
     leg = leg.fuse(peg).clean()
-    holes = [_blind_hole((px, py, BOT_Z0), DN_Z, INSERT_D, INSERT_L_STD + 1.0) for px, py in leg_screw_pts(xl, s)]
+    if flach:   # ebener Grund (Hinterbein mit Muttern: Kegelspitze würde in die Tasche ragen; im Druck Brücke Ø4)
+        holes = [cq.Solid.makeCylinder(INSERT_D / 2, INSERT_L_STD + 1.01, V(px, py, BOT_Z0 - INSERT_L_STD - 1.0), V(0, 0, 1))
+                 for px, py in leg_screw_pts(xl, s)]
+    else:
+        holes = [_blind_hole((px, py, BOT_Z0), DN_Z, INSERT_D, INSERT_L_STD + 1.0) for px, py in leg_screw_pts(xl, s)]
     leg = cut_all(leg, holes).clean()
     # Huf
     hz = np.linspace(JOINT_Z, GROUND, 5 if vor else 3)
@@ -782,6 +786,101 @@ def bein_huf(xl, s, vor=None):
             hoof = klaue(hoof, at(JOINT_Z), at(GROUND)[1])
         else:
             hoof = klaue(hoof, at(JOINT_Z), at(GROUND)[1], KLAUE_R_HINTEN, KLAUE_B_H, KLAUE_T_H)
+    return leg, hoof
+
+
+# Hinterbeine mit Ballast: 3 x 3 Muttern M8 (DIN 934, SW 13, 6,5 hoch) in einer Wabentasche, die der schrägen
+# Beinachse folgt (waagrechte Schnitte = gleiche Wabe, Muttern liegen flach).  Von unten eingesetzt; Lage 1 im Huf,
+# Lage 2 über der Fuge (in Huf und Bein = Verdrehsicherung), Lage 3 im Bein.  Huf von unten mit einer M3-Senkkopf-
+# schraube (M3x25) durch den äußeren Mutternstapel in einen Ruthex in der Taschendecke geschraubt; in den beiden
+# anderen Stapeln Stifte Ø4,6 (Bein: von oben bis knapp über die Fuge, Huf: vom Boden bis zur Fuge) als Zapfenrest.
+MUT_SW, MUT_H, MUT_N = 13.0, 6.5, 3
+MUT_TOL = TOL_SLIDE                         # Spiel seitlich pro Seite
+MUT_Z0 = GROUND + 1.5                       # Taschenboden im Huf (1,5 mm Sohle, Senkkopf darin)
+MUT_Z1 = MUT_Z0 + MUT_N * MUT_H + 0.3       # Taschendecke im Bein (1 mm unter den Ruthex-Bohrungen von oben)
+MUT_TH, MUT_OFF = 74.0, (-0.4, -0.1)      # Drehung der Wabe / Versatz zur Achse (größte Mindestwand)
+MUT_STIFT_D = 4.6                           # Stift im Mutterloch (Kerndurchmesser M8 = 6,65; Schrägung 1,4 je Mutter)
+
+
+def mutter_saeulen(xl, s):
+    """Mittelpunkte (relativ zur Beinachse) der drei Mutternstapel; [0] = Schraube (außen vorn, weg von den Ruthex der Bodenplatte), [1], [2] = Stifte."""
+    R = (MUT_SW + 2 * MUT_TOL) / math.sqrt(3)
+    off = np.array([MUT_OFF[0], s * MUT_OFF[1]])
+    return [(a, off + R * np.array([math.cos(a), math.sin(a)]))
+            for a in [s * math.radians(MUT_TH) + k * 2 * math.pi / 3 for k in range(3)]]
+
+
+def _schraeg(at, off, z0, z1, wire_fn):
+    """Prisma entlang der Beinachse: waagrechte Schnitte gleich, Mittelpunkt folgt at(z) + off."""
+    from .util import loft_sections
+    ws = [wire_fn(np.array([*(at(z)[:2] + off), z])) for z in (z0, z1)]
+    return loft_sections(ws, ruled=True)
+
+
+def mutter_positionen(xl, s):
+    """(Mittelpunkt unten xyz, Drehwinkel) jeder Mutter M8 im Hinterbein (Lage 1..3, je 3 Stapel)."""
+    top, d = leg_axis(xl, s)
+    out = []
+    for L in range(MUT_N):
+        z0 = MUT_Z0 + 0.1 * (L + 1) + L * MUT_H
+        for a, off in mutter_saeulen(xl, s):
+            c = _at(top, d, z0 + MUT_H / 2)[:2] + off
+            out.append(((c[0], c[1], z0), a))
+    return out
+
+
+def mutter_m8(pos, a):
+    hx = cq.Workplane().polygon(6, MUT_SW / math.cos(math.pi / 6)).extrude(MUT_H).val()
+    hx = hx.cut(cq.Solid.makeCylinder(8.0 / 2, MUT_H)).rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(a))
+    return hx.translate(V(*pos))
+
+
+def hinterbein_teile(xl, s):
+    """Werkzeugkörper für das Hinterbein mit Ballast (Montagelage)."""
+    top, d = leg_axis(xl, s)
+    at = lambda z: _at(top, d, z)
+    R = (MUT_SW + 2 * MUT_TOL) / math.sqrt(3)
+    dl = 0.5 * (at(MUT_H / 2) - at(-MUT_H / 2))[:2]   # Versatz der Achse über eine halbe Mutterhöhe
+
+    def hexw(a):
+        """Mutter liegt flach, die Tasche folgt der schrägen Achse: Schnitt = Hülle der Sechsecke um +-dl
+        (Hülle einmal lokal berechnet -> gleiche Eckenfolge in allen Schnitten, kein Verdrehen im Loft)."""
+        from scipy.spatial import ConvexHull
+        P = np.array([[sg * dl[0] + R * math.cos(a + math.pi + j * math.pi / 3),
+                       sg * dl[1] + R * math.sin(a + math.pi + j * math.pi / 3)] for sg in (-1, 1) for j in range(6)])
+        P = P[ConvexHull(P).vertices]
+        return lambda c: cq.Wire.makePolygon([V(c[0] + x, c[1] + y, c[2]) for x, y in P], close=True)
+
+    sae = mutter_saeulen(xl, s)
+    stift = lambda off, z0, z1: _schraeg(at, off, z0, z1, lambda c: _hcircle(c, MUT_STIFT_D / 2))
+    zm = MUT_Z0 + 1.5 * MUT_H                      # Hufschraube senkrecht durch die Mitte des Stapels in Lage 2
+    sx, sy = at(zm)[:2] + sae[0][1]
+    t = dict(sx=sx, sy=sy)
+    t["tasche"] = fuse_all([_schraeg(at, off, MUT_Z0, MUT_Z1, hexw(a)) for a, off in sae])
+    t["unten"] = cq.Solid.makeBox(200, 200, 50, V(sx - 100, sy - 100, JOINT_Z - 50))   # alles unter der Fuge (Zapfen)
+    t["stifte_bein"] = [cq.Workplane().add(stift(off, JOINT_Z + 0.3, MUT_Z1 + 0.5)).faces("<Z").edges().chamfer(0.6).val()
+                        for a, off in sae[1:]]
+    t["stifte_huf"] = [stift(off, MUT_Z0 - 0.5, JOINT_Z) for a, off in sae[1:]]
+    # Ruthex kurz (M3x4) in der Taschendecke, ebener Grund (im Druck offen nach oben)
+    t["ruthex"] = cq.Solid.makeCylinder(INSERT_D / 2, INSERT_L_SHORT + 1.01, V(sx, sy, MUT_Z1 - 0.01), V(0, 0, 1))
+    t["senkkopf"] = csk_hole((sx, sy, GROUND), UP_Z, MUT_Z0 - GROUND + 1.0)
+    # Ruthex-Bohrungen der Bodenplattenschrauben: ebener Grund 1 mm über der Taschendecke (Kegelspitze füllen)
+    t["boden_ruthex"] = [cq.Solid.makeCylinder(INSERT_D / 2 + 0.3, BOT_Z0 - INSERT_L_STD - 1.0 - (MUT_Z1 - 0.5),
+                                               V(px, py, MUT_Z1 - 0.5), V(0, 0, 1)) for px, py in leg_screw_pts(xl, s)]
+    return t
+
+
+def hinterbein_muttern(xl, s):
+    leg, hoof = bein_huf(xl, s, flach=True)
+    t = hinterbein_teile(xl, s)
+    leg = leg.cut(t["unten"]).clean().fuse(*t["boden_ruthex"]).clean().cut(t["tasche"]).clean()
+    for st in t["stifte_bein"]:
+        leg = leg.fuse(st).clean()
+    leg = leg.cut(t["ruthex"]).clean()
+    hoof = hoof.cut(t["tasche"]).clean()
+    for st in t["stifte_huf"]:
+        hoof = hoof.fuse(st).clean()
+    hoof = hoof.cut(t["senkkopf"]).clean()
     return leg, hoof
 
 
@@ -866,5 +965,12 @@ def build_koerper():
                                          desc="Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst")
                 parts[f"bein_{k}"]["desc"] = "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten"
             else:
-                parts[f"huf_{k}"] = dict(shape=hoof, color="schwarz", up=DN_Z, desc="Hinterhuf, auf den Zapfen gepresst")
+                leg, hoof = hinterbein_muttern(xl, s)
+                parts[f"bein_{k}"] = dict(shape=leg, color="braun", up=DN_Z,
+                                          desc="Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in "
+                                               "3 Lagen, der Beinachse folgend), 2 Stifte Ø4,6 im Mutterloch gegen Verdrehen, "
+                                               "Ruthex M3x4 in der Taschendecke für die Hufschraube")
+                parts[f"huf_{k}"] = dict(shape=hoof, color="schwarz", up=DN_Z,
+                                         desc="Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), 2 Stützstifte, "
+                                              "von unten mit M3x25 Senkkopf ans Bein geschraubt")
     return parts

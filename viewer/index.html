@@ -199,12 +199,13 @@ scene.add(root);
 const GROUPS = [
   { titel: 'Kopf', test: (n) => /^(kopf|maul|horn|auge|pupille|nasenloch)/.test(n) },
   { titel: 'Körper', test: (n) => /^(ring|deck|boden|hinter)/.test(n) },
-  { titel: 'Beine', test: (n) => /^(bein|huf)/.test(n) },
+  { titel: 'Beine', test: (n) => /^(bein|huf|muttern)/.test(n) },
 ];
 const LABEL = (n) => n
   .replace(/^ring_(\d)_(links|rechts)$/, 'Ring $1 $2')
   .replace(/^ring_(\d)$/, 'Ring $1')
   .replace(/^(bein|huf)_(\d)$/, (m, a, b) => `${a === 'bein' ? 'Bein' : 'Huf'} ${b} (${['', 'vorn links', 'vorn rechts', 'hinten links', 'hinten rechts'][+b]})`)
+  .replace(/^muttern_(\d)$/, (m, b) => `Muttern M8 (Ballast ${b === '3' ? 'hinten links' : 'hinten rechts'})`)
   .replace(/^horn_(links|rechts)$/, 'Horn $1').replace(/^auge_(links|rechts)$/, 'Auge $1')
   .replace(/^kopf$/, 'Kopf').replace(/^maul$/, 'Maul').replace(/^deckplatte$/, 'Deckplatte')
   .replace(/^bodenplatte$/, 'Bodenplatte').replace(/^hinterteil$/, 'Hinterteil');
@@ -322,6 +323,7 @@ function select(n) {
   $('iMass').textContent = t.druckmass_mm ? t.druckmass_mm.map((v) => v.toFixed(0)).join(' × ') + ' mm' : '–';
   $('iVol').textContent = t.volumen_cm3 != null ? `${t.volumen_cm3.toFixed(1)} cm³` : '–';
   $('dl3mf').href = t.druckdatei || `../export/3mf/${n}.3mf`;
+  $('dl3mf').style.display = t.kaufteil ? 'none' : '';
   $('hideBtn').textContent = p.visible ? 'Ausblenden' : 'Einblenden';
   $('soloBtn').textContent = solo === n ? 'Alle Teile' : 'Nur dieses Teil';
   $('info').style.display = 'block';
