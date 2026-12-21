@@ -503,6 +503,6 @@ Masse ≈ 885 g (Kopf 247 g, Bodenplatte 106 g, Hinterteil 104 g, Deckplatte 71 
 | | Kippkante x | Kippwinkel vorn | Kippwinkel hinten | Fadenzug bis Kippen (Maul, waagrecht) |
 |---|---|---|---|---|
 | Final (Original-Beine/-Hufe) | −15,2 mm | 22,9° | 47,1° | 3,5 N (≈ 360 g) |
-| Final + 100 g Wolle | −15,2 mm | 24,8° | 46,4° | 4,2 N (≈ 430 g) |
+| Final + 100 g Wolle | −15,2 mm | 24,8° | – | 4,2 N (≈ 430 g) |
 | mit Alternativ-Beinen/-Hufen | −4,1 mm | 28,1° | 47,1° | 4,4 N (≈ 450 g) |
-| mit Alternativen + 100 g Wolle | −4,1 mm | 29,8° | 46,3° | 5,3 N (≈ 540 g) |
+| mit Alternativen + 100 g Wolle | −4,1 mm | 29,8° | – | 5,3 N (≈ 540 g) |
