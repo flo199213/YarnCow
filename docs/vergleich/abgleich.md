@@ -474,3 +474,19 @@ Bilder: `hinterkopf/vorher_nachher.png` (oben Vorlage, unten neu; von hinten-unt
   `cad/tail.py` und ist derzeit nicht Teil der Baugruppe.
 - Kopfbefestigung an der ebenen Rückseite.
 - Strähne hinter dem rechten Ohr (Schulterfell).
+
+## Kippsicherheit nach vorn – Vorderbeine (21.12.2026)
+
+Schwerpunkt der finalen Baugruppe (`export/00_FinalExportPrint`, Annahme 1 mm Wand, 15 % Füllung, PLA): Masse ≈ 680 g,
+Schwerpunkt x −57,5 mm, 96,7 mm über dem Boden. Kippkante = Vorderkante der Vorderhufe.
+
+Änderung nur an `bein_1/2` und `huf_1/2`; die Oberseite des Beins (Schnittstelle zur Bodenplatte: Fläche 882,788 mm²,
+Lage, Einsatzlöcher) ist identisch. Beinachse oben unverändert, nach unten weich nach vorn gekrümmt
+(dx = 16 mm · t^1,6), Huf mit Hufspitze 10 mm nach vorn, Huf jetzt mit der Sohle aufs Bett (kein Überhang, Sackloch ohne Brücke).
+Keine Kollision mit Kopf, Ringen oder Bodenplatte; alle vier Teile stützfrei (Überhang 0 mm²).
+
+| | Kippkante x | Abstand SP–Kante | Kippwinkel vorn | Fadenzug bis Kippen (Maul, waagrecht) |
+|---|---|---|---|---|
+| bisher | −15,2 mm | 42,3 mm | 23,7° | 2,8 N |
+| neue Vorderbeine | +5,5 mm | 62,6 mm | 33,0° | 4,1 N |
+| neue Vorderbeine + 100 g Wolle im Bauch | +5,5 mm | 66,9 mm | 35,0° | 5,0 N |

@@ -293,15 +293,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   36.8,
-   39.0,
+   42.6,
+   38.9,
    25.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.3,
-  "volumen_cm3": 19.2,
-  "beschreibung": "Bein (Oberteil), Zapfen unten"
+  "volumen_cm3": 19.1,
+  "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten"
  },
  {
   "teil": "huf_1",
@@ -309,15 +309,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   38.3,
-   38.9,
+   47.2,
+   40.2,
    10.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 118.7,
-  "volumen_cm3": 10.1,
-  "beschreibung": "Huf, auf den Zapfen gepresst"
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 11.8,
+  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, Sohle aufs Bett, auf den Zapfen gepresst"
  },
  {
   "teil": "bein_2",
@@ -325,15 +325,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   36.8,
-   38.9,
+   42.6,
+   39.0,
    25.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 0.3,
-  "volumen_cm3": 19.2,
-  "beschreibung": "Bein (Oberteil), Zapfen unten"
+  "volumen_cm3": 19.1,
+  "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten"
  },
  {
   "teil": "huf_2",
@@ -341,15 +341,15 @@
   "ok": true,
   "koerper": 1,
   "druckmass_mm": [
-   38.3,
-   38.9,
+   47.2,
+   40.2,
    10.0
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 118.7,
-  "volumen_cm3": 10.1,
-  "beschreibung": "Huf, auf den Zapfen gepresst"
+  "bruecken_mm2": 0.0,
+  "volumen_cm3": 11.8,
+  "beschreibung": "Vorderhuf mit Hufspitze nach vorn, Sohle aufs Bett, auf den Zapfen gepresst"
  },
  {
   "teil": "bein_3",

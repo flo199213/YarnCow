@@ -84,6 +84,11 @@ GROUND = -10.0                               # Beinteil (Bein + Huf) 29 mm, sich
 LEG_Y = 52.0
 LEG_SPLAY_Y, LEG_SPLAY_X = 12.0, 3.0        # Grad nach außen / nach vorn bzw. hinten
 LEG_R_TOP, LEG_R_JOINT, LEG_R_SOLE = 17.0, 18.6, 19.6
+# Vorderbeine (Bein + Huf) nach vorn gezogen für mehr Kippsicherheit nach vorn: Achse oben unverändert
+# (Schnittstelle zur Bodenplatte identisch), nach unten weich nach vorn gekrümmt: dx = LEG_VOR_A * t^LEG_VOR_P,
+# t = 0 an der Bodenplatte, 1 am Boden
+LEG_VOR_A, LEG_VOR_P = 16.0, 1.6
+HUF_VOR_E = 10.0                             # Vorderhuf: Sohle zusätzlich nach vorn (Hufspitze), Druck Sohle aufs Bett
 JOINT_Z = GROUND + 10.0                     # Trennung Bein / Huf (Huf ≈ 1/3 der Beinhöhe)
 PEG_R, PEG_L = 6.0, 6.0                     # Pressfit-Zapfen am Bein
 LEG_SCREW_DY = (-12.0, -4.0)                # zwei Schrauben je Bein (y-Versatz zur Beinmitte, nach innen:
@@ -723,14 +728,19 @@ def _hcircle(c, r):
     return cq.Wire.makeCircle(r, V(*c), V(0, 0, 1))
 
 
-def bein_huf(xl, s):
+def bein_huf(xl, s, vor=None):
     from .util import loft_sections
     top, d = leg_axis(xl, s)
-    cj, cg = _at(top, d, JOINT_Z), _at(top, d, GROUND)
-    # Bein: waagrechte Kreisschnitte entlang der gespreizten Achse, nach unten dicker
-    zs = np.linspace(BOT_Z0, JOINT_Z, 5)
+    if vor is None:
+        vor = LEG_VOR_A if xl > -90 else 0.0          # nur die Vorderbeine nach vorn
+    def at(z):
+        t = (BOT_Z0 - z) / (BOT_Z0 - GROUND)
+        return _at(top, d, z) + np.array([vor * max(t, 0.0) ** LEG_VOR_P, 0.0, 0.0])
+    cj = at(JOINT_Z)
+    # Bein: waagrechte Kreisschnitte entlang der (vorn gekrümmten) Achse, nach unten dicker
+    zs = np.linspace(BOT_Z0, JOINT_Z, 9 if vor else 5)
     rs = np.interp(zs, [JOINT_Z, BOT_Z0], [LEG_R_JOINT, LEG_R_TOP])
-    leg = loft_sections([_hcircle(_at(top, d, z), r) for z, r in zip(zs, rs)])
+    leg = loft_sections([_hcircle(at(z), r) for z, r in zip(zs, rs)])
     leg = cq.Workplane().add(leg).faces("<Z").edges().fillet(2.0).val()           # Rundung am Übergang
     peg = cq.Solid.makeCylinder(PEG_R, PEG_L + 0.01, V(cj[0], cj[1], JOINT_Z - PEG_L), V(0, 0, 1))
     peg = cq.Workplane().add(peg).faces("<Z").edges().chamfer(0.8).val()
@@ -738,10 +748,21 @@ def bein_huf(xl, s):
     holes = [_blind_hole((px, py, BOT_Z0), DN_Z, INSERT_D, INSERT_L_STD + 1.0) for px, py in leg_screw_pts(xl, s)]
     leg = cut_all(leg, holes).clean()
     # Huf
-    hz = np.linspace(JOINT_Z, GROUND, 3)
+    hz = np.linspace(JOINT_Z, GROUND, 5 if vor else 3)
     hr = np.interp(hz, [GROUND, JOINT_Z], [LEG_R_SOLE, LEG_R_JOINT])
-    hoof = loft_sections([_hcircle(_at(top, d, z), r) for z, r in zip(hz, hr)])
-    hoof = cq.Workplane().add(hoof).faces("<Z").edges().fillet(4.0).val()         # Rundung am Boden
+    if vor:     # Vorderhuf: nach unten zusätzlich nach vorn (Hufspitze), Sohle aufs Bett -> kein Überhang
+        # Querschnitte: Ellipsen, Hinterkante senkrecht über der Fuge, Vorderkante nach unten um HUF_VOR_E nach vorn
+        c0 = at(JOINT_Z)
+        secs = []
+        for z, r, u in zip(hz, hr, np.linspace(0.0, 1.0, len(hz))):
+            xb, xf = c0[0] - LEG_R_JOINT, c0[0] + LEG_R_JOINT + HUF_VOR_E * u
+            cy = at(z)[1]
+            secs.append(cq.Wire.makeEllipse((xf - xb) / 2, r, V((xf + xb) / 2, cy, z), V(0, 0, 1), V(1, 0, 0)))
+        hoof = loft_sections(secs)
+        hoof = cq.Workplane().add(hoof).faces(">Z").edges().fillet(1.0).val()      # nur die Fuge oben leicht gerundet
+    else:
+        hoof = loft_sections([_hcircle(at(z), r) for z, r in zip(hz, hr)])
+        hoof = cq.Workplane().add(hoof).faces("<Z").edges().fillet(4.0).val()     # Rundung am Boden
     # Sackloch mit ebenem Grund (im Druck kurze Brücke Ø12)
     sock = cq.Solid.makeCylinder(PEG_R + TOL_PRESS, PEG_L + 0.5 + 0.01, V(cj[0], cj[1], JOINT_Z - PEG_L - 0.5), V(0, 0, 1))
     hoof = hoof.cut(sock).clean()
@@ -782,5 +803,10 @@ def build_koerper():
             k += 1
             leg, hoof = bein_huf(xl, s)
             parts[f"bein_{k}"] = dict(shape=leg, color="braun", up=DN_Z, desc="Bein (Oberteil), Zapfen unten")
-            parts[f"huf_{k}"] = dict(shape=hoof, color="schwarz", up=DN_Z, desc="Huf, auf den Zapfen gepresst")
+            if xl > -90:
+                parts[f"huf_{k}"] = dict(shape=hoof, color="schwarz", up=UP_Z,
+                                         desc="Vorderhuf mit Hufspitze nach vorn, Sohle aufs Bett, auf den Zapfen gepresst")
+                parts[f"bein_{k}"]["desc"] = "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten"
+            else:
+                parts[f"huf_{k}"] = dict(shape=hoof, color="schwarz", up=DN_Z, desc="Huf, auf den Zapfen gepresst")
     return parts
