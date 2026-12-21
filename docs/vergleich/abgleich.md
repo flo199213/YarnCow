@@ -483,11 +483,12 @@ Schwerpunkt x −57,5 mm, 96,7 mm über dem Boden. Kippkante = Vorderkante der f
 Alternative nur für `bein_1/2` und `huf_1/2` (`00_FinalExportPrint/*_alternative.3mf`, Skript `tools/vorderbeine_alternativ.py`):
 Oberseite des Beins (Schnittstelle zur Bodenplatte: Fläche 882,788 mm², Lage, Einsatzlöcher) identisch, Gravur VL/VR 1:1
 aus den finalen Beinen übernommen (0,40 mm tief). Beinachse oben unverändert, nach unten weich nach vorn gekrümmt
-(dx = 16 mm · t^1,6); Huf mit Hufspitze 9 mm nach vorn (Front ≤ 45°), Sohlenrundung R 4 wie hinten, Druck wie bisher
-Oberseite aufs Bett. Keine Kollision; stützfrei (Überhang 0 mm²).
+(dx = 16 mm · t^1,6); Huf mit Hufspitze 9 mm nach vorn (Front ≤ 45°), angedeutete Klaue vorn unten (gerundeter Spalt, 7 mm hoch, 13 mm tief),
+Sohlenrundung R 4, Rundung R 0,5 oben außen und Fase 0,5 am Steckloch wie an den finalen Hinterhufen, Druck wie bisher
+Oberseite aufs Bett. STEP separat in `export/step/alternative/`. Keine Kollision; stützfrei (Überhang 0 mm²).
 
 | | Kippkante x | Abstand SP–Kante | Kippwinkel vorn | Fadenzug bis Kippen (Maul, waagrecht) |
 |---|---|---|---|---|
 | bisher | −15,2 mm | 42,3 mm | 23,7° | 2,8 N |
-| Alternative Vorderbeine | −3,8 mm | 53,4 mm | 29,0° | 3,5 N |
-| Alternative + 100 g Wolle im Bauch | −3,8 mm | 57,6 mm | 31,1° | 4,3 N |
+| Alternative Vorderbeine | −4,4 mm | 53,1 mm | 28,8° | 3,5 N |
+| Alternative + 100 g Wolle im Bauch | −4,4 mm | 57,3 mm | 30,9° | 4,3 N |

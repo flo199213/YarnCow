@@ -766,6 +766,13 @@ def bein_huf(xl, s, vor=None):
     # Sackloch mit ebenem Grund (im Druck kurze Brücke Ø12)
     sock = cq.Solid.makeCylinder(PEG_R + TOL_PRESS, PEG_L + 0.5 + 0.01, V(cj[0], cj[1], JOINT_Z - PEG_L - 0.5), V(0, 0, 1))
     hoof = hoof.cut(sock).clean()
+    if vor:     # wie die finalen Hinterhufe: Rundung R 0,5 oben außen, Fase 0,5 am Steckloch
+        top = [f for f in hoof.Faces() if f.Center().z > JOINT_Z - 0.01 and f.normalAt().z > 0.99][0]
+        ed = sorted(top.Edges(), key=lambda e: e.Length())
+        hoof = cq.Workplane().add(hoof).newObject([ed[-1]]).fillet(0.5).val()
+        top = [f for f in hoof.Faces() if f.Center().z > JOINT_Z - 0.01 and f.normalAt().z > 0.99][0]
+        ed = sorted(top.Edges(), key=lambda e: e.Length())
+        hoof = cq.Workplane().add(hoof).newObject([ed[0]]).chamfer(0.5).val()
     return leg, hoof
 
 

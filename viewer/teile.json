@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 11:46",
+ "stand": "21.12.2026 11:56",
  "teile": [
   {
    "name": "auge_links",
@@ -362,15 +362,15 @@
    "datei": "modelle/huf_1.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn unten angedeutet (Alternative)",
    "druckmass_mm": [
-    41.2,
-    38.9,
+    40.9,
+    38.8,
     10.0
    ],
-   "volumen_cm3": 10.8,
+   "volumen_cm3": 10.5,
    "eltern": "bein_1",
-   "dreiecke": 3004,
+   "dreiecke": 13410,
    "richtung": [
     0.0,
     0.0,
@@ -406,15 +406,15 @@
    "datei": "modelle/huf_2.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch (wie hinten); Klaue vorn unten angedeutet (Alternative)",
    "druckmass_mm": [
-    41.2,
-    38.9,
+    40.9,
+    38.8,
     10.0
    ],
-   "volumen_cm3": 10.8,
+   "volumen_cm3": 10.5,
    "eltern": "bein_2",
-   "dreiecke": 3112,
+   "dreiecke": 12998,
    "richtung": [
     0.0,
     0.0,
