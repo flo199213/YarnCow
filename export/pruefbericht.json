@@ -364,8 +364,8 @@
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 52.2,
-  "volumen_cm3": 13.1,
-  "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), 2 Stifte Ø4,6 im Mutterloch gegen Verdrehen, Ruthex M3x4 in der Taschendecke für die Hufschraube; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint)"
+  "volumen_cm3": 12.8,
+  "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), Stift Ø4,6 im dritten Stapel als Montagehilfe, 2 Ruthex M3x4 in der Taschendecke für die Hufschrauben; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint)"
  },
  {
   "teil": "huf_3",
@@ -379,9 +379,9 @@
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 475.3,
-  "volumen_cm3": 6.7,
-  "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), 2 Stützstifte, von unten mit M3x25 Senkkopf ans Bein geschraubt; Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6)"
+  "bruecken_mm2": 482.8,
+  "volumen_cm3": 6.6,
+  "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), Stützstift, von unten mit 2 x M3x25 Senkkopf ans Bein geschraubt (verdrehsicher); Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6)"
  },
  {
   "teil": "bein_4",
@@ -396,8 +396,8 @@
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
   "bruecken_mm2": 61.0,
-  "volumen_cm3": 13.1,
-  "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), 2 Stifte Ø4,6 im Mutterloch gegen Verdrehen, Ruthex M3x4 in der Taschendecke für die Hufschraube; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint)"
+  "volumen_cm3": 12.8,
+  "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), Stift Ø4,6 im dritten Stapel als Montagehilfe, 2 Ruthex M3x4 in der Taschendecke für die Hufschrauben; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint)"
  },
  {
   "teil": "huf_4",
@@ -411,8 +411,8 @@
   ],
   "ueberhang_mm2": 0.0,
   "groesste_stelle_mm2": 0.0,
-  "bruecken_mm2": 475.3,
-  "volumen_cm3": 6.7,
-  "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), 2 Stützstifte, von unten mit M3x25 Senkkopf ans Bein geschraubt; Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6)"
+  "bruecken_mm2": 482.8,
+  "volumen_cm3": 6.6,
+  "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), Stützstift, von unten mit 2 x M3x25 Senkkopf ans Bein geschraubt (verdrehsicher); Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6)"
  }
 ]

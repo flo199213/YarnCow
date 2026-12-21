@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 14:36",
+ "stand": "21.12.2026 14:58",
  "teile": [
   {
    "name": "auge_links",
@@ -428,13 +428,13 @@
    "datei": "modelle/bein_3.glb",
    "farbe": "Braun",
    "hex": "#C4823F",
-   "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), 2 Stifte Ø4,6 im Mutterloch gegen Verdrehen, Ruthex M3x4 in der Taschendecke für die Hufschraube; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint) (Alternative)",
+   "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), Stift Ø4,6 im dritten Stapel als Montagehilfe, 2 Ruthex M3x4 in der Taschendecke für die Hufschrauben; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint) (Alternative)",
    "druckmass_mm": [
     36.8,
     38.9,
     19.0
    ],
-   "volumen_cm3": 13.1,
+   "volumen_cm3": 12.8,
    "eltern": "bodenplatte",
    "dreiecke": 7544,
    "richtung": [
@@ -450,13 +450,13 @@
    "datei": "modelle/huf_3.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), 2 Stützstifte, von unten mit M3x25 Senkkopf ans Bein geschraubt; Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6) (Alternative)",
+   "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), Stützstift, von unten mit 2 x M3x25 Senkkopf ans Bein geschraubt (verdrehsicher); Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6) (Alternative)",
    "druckmass_mm": [
     38.3,
     38.8,
     10.0
    ],
-   "volumen_cm3": 6.7,
+   "volumen_cm3": 6.6,
    "eltern": "bein_3",
    "dreiecke": 18494,
    "richtung": [
@@ -472,7 +472,7 @@
    "datei": "modelle/muttern_3.glb",
    "farbe": "Stahl (Kaufteil)",
    "hex": "#9AA4AD",
-   "beschreibung": "Ballast Hinterbein links: 9 Muttern M8 DIN 934 (SW 13, 6,5 mm hoch, je ca. 5,2 g), 3 Stapel x 3 Lagen, von unten eingesetzt; Huf mit M3x25 Senkkopf durch den äußeren Stapel verschraubt",
+   "beschreibung": "Ballast Hinterbein links: 9 Muttern M8 DIN 934 (SW 13, 6,5 mm hoch, je ca. 5,2 g), 3 Stapel x 3 Lagen, von unten eingesetzt; Huf mit 2 x M3x25 Senkkopf durch zwei Stapel verschraubt (verdrehsicher)",
    "druckmass_mm": null,
    "volumen_cm3": null,
    "eltern": "bein_3",
@@ -489,13 +489,13 @@
    "datei": "modelle/bein_4.glb",
    "farbe": "Braun",
    "hex": "#C4823F",
-   "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), 2 Stifte Ø4,6 im Mutterloch gegen Verdrehen, Ruthex M3x4 in der Taschendecke für die Hufschraube; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint) (Alternative)",
+   "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), Stift Ø4,6 im dritten Stapel als Montagehilfe, 2 Ruthex M3x4 in der Taschendecke für die Hufschrauben; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint) (Alternative)",
    "druckmass_mm": [
     36.8,
     38.9,
     19.0
    ],
-   "volumen_cm3": 13.1,
+   "volumen_cm3": 12.8,
    "eltern": "bodenplatte",
    "dreiecke": 7614,
    "richtung": [
@@ -511,13 +511,13 @@
    "datei": "modelle/huf_4.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), 2 Stützstifte, von unten mit M3x25 Senkkopf ans Bein geschraubt; Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6) (Alternative)",
+   "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), Stützstift, von unten mit 2 x M3x25 Senkkopf ans Bein geschraubt (verdrehsicher); Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6) (Alternative)",
    "druckmass_mm": [
     38.3,
     38.8,
     10.0
    ],
-   "volumen_cm3": 6.7,
+   "volumen_cm3": 6.6,
    "eltern": "bein_4",
    "dreiecke": 18462,
    "richtung": [
@@ -533,7 +533,7 @@
    "datei": "modelle/muttern_4.glb",
    "farbe": "Stahl (Kaufteil)",
    "hex": "#9AA4AD",
-   "beschreibung": "Ballast Hinterbein rechts: 9 Muttern M8 DIN 934 (SW 13, 6,5 mm hoch, je ca. 5,2 g), 3 Stapel x 3 Lagen, von unten eingesetzt; Huf mit M3x25 Senkkopf durch den äußeren Stapel verschraubt",
+   "beschreibung": "Ballast Hinterbein rechts: 9 Muttern M8 DIN 934 (SW 13, 6,5 mm hoch, je ca. 5,2 g), 3 Stapel x 3 Lagen, von unten eingesetzt; Huf mit 2 x M3x25 Senkkopf durch zwei Stapel verschraubt (verdrehsicher)",
    "druckmass_mm": null,
    "volumen_cm3": null,
    "eltern": "bein_4",

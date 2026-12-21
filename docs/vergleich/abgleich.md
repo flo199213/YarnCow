@@ -518,14 +518,15 @@ die Spitzen der Ruthex-Bohrungen sind auf ebenen Grund 1 mm über der Taschendec
   schrägen Beinachse (Muttern liegen flach und rutschen schräg hinein). Lage 1 im Huf, Lage 2 über der Fuge (halb in Huf und Bein:
   verhindert Verdrehen), Lage 3 im Bein. Taschenboden 1,5 mm über der Sohle, Decke bei z 11,3 (Taschenhöhe 3 × 6,5 + 0,3).
   Muttern **DIN 934** (6,5 mm hoch); ISO 4032 (6,8 mm) passen nur in 2 Lagen.
-- **Zapfenrest gegen Verdrehen:** in zwei Stapeln Stifte Ø 4,6 (Bein: Taschendecke bis 0,3 mm über der Fuge; Huf: vom Taschenboden
-  bis zur Fuge, im Druck Stützsäulen für die Decke). Kerndurchmesser M8 = 6,65 mm.
-- **Befestigung:** dritter (äußerer, vorderer) Stapel ohne Stift: M3 × 25 Senkkopf von unten durch die Sohle und alle drei Muttern
-  in einen Ruthex M3 × 4 in der Taschendecke (vor dem Einlegen der Muttern von unten einschmelzen). 15 mm Abstand zu den Ruthex der Bodenplatte.
+- **Verdrehsicherung / Befestigung:** zwei der drei Stapel (außen vorn und hinten) ohne Stift: je eine M3 × 25 Senkkopf von unten
+  durch die Sohle und alle drei Muttern in einen Ruthex M3 × 4 in der Taschendecke (vor dem Einlegen der Muttern von unten
+  einschmelzen); zwei Schrauben halten den Huf gegen Verdrehen (die Stifte allein wirken nicht durchgehend). Abstand zu den Ruthex
+  der Bodenplatte ≥ 10,6 mm. Im dritten Stapel ein Stift Ø 4,6 (Bein) bzw. eine Stützsäule (Huf) als Montagehilfe / Brückenstütze.
+  Kerndurchmesser M8 = 6,65 mm; Schraube Ø 3 senkrecht, Mutterlöcher je Lage 1,4 mm versetzt -> ≥ 0,4 mm Luft.
 - **Montage:** Ruthex einschmelzen, Bein kopfüber, 9 Muttern auf die Stifte/in die Wabe stapeln (ragen 8 mm über die Fuge), Huf
   aufsetzen, verschrauben, dann wie bisher von innen an die Bodenplatte.
 - **Prüfung:** Muttern ∩ Bein/Huf = 0, Bein ∩ Huf = 0; Wand ≥ 1,26 mm (nur an der Rundung R 2 unten an der Fuge auf 0,3 mm auslaufend),
-  Huf ≥ 1,77 mm; stützfrei (Überhang 0 mm²), Brücken im Huf 475 mm² (Taschendecke zwischen den Säulen, längste Spannweite ≈ 13 mm).
+  Huf ≥ 1,77 mm; stützfrei (Überhang 0 mm²), Brücken im Huf 483 mm² (Taschendecke zwischen den Säulen, längste Spannweite ≈ 13 mm).
 
 | (PLA 20 %, 3 Wände, 5/5 Lagen; Muttern 5,2 g) | Masse | SP über Boden | Kippwinkel vorn | Kippwinkel hinten | Fadenzug bis Kippen |
 |---|---|---|---|---|---|
