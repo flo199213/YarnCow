@@ -6,7 +6,7 @@ Das Repo enthält eine Baugruppe aus mehreren Teilen für den 3D-Druck:
 
 ## Aktuelles Projekt: Wollspender „Hochlandrind“
 
-**Zuerst lesen:** `docs/VORGABE.md` (Anforderungen des Auftraggebers, Merkmal-Checkliste, Pflicht-Ablauf)
+**Zuerst lesen:** `KI_KONTEXT.md` (Vereinbarungen, Detailstand, Werkzeuge), `docs/VORGABE.md` (Anforderungen des Auftraggebers, Merkmal-Checkliste, Pflicht-Ablauf)
 und das Referenzbild `docs/referenz/original.jpg` (maßgeblich ist nur die große Kuh in der Bildmitte).
 Optische Übereinstimmung mit dem Bild ist gleichrangig mit Druckbarkeit und Montierbarkeit.
 Vor jeder Rückmeldung an den Auftraggeber: Bildabgleich nach `docs/VORGABE.md` durchführen und dokumentieren.
