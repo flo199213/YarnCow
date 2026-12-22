@@ -21,7 +21,7 @@
     0.0089
    ],
    "weg": 30,
-   "druckdatei": "../export/00_FinalExportPrint/eye_left_white.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/eye_left_white.3mf"
   },
   {
    "name": "auge_rechts",
@@ -43,7 +43,7 @@
     -0.0009
    ],
    "weg": 30,
-   "druckdatei": "../export/00_FinalExportPrint/eye_right_white.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/eye_right_white.3mf"
   },
   {
    "name": "horn_links",
@@ -65,7 +65,7 @@
     0.1561
    ],
    "weg": 45,
-   "druckdatei": "../export/00_FinalExportPrint/horn_left_beige.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/horn_left_beige.3mf"
   },
   {
    "name": "horn_rechts",
@@ -87,7 +87,7 @@
     0.1048
    ],
    "weg": 45,
-   "druckdatei": "../export/00_FinalExportPrint/horn_right_beige.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/horn_right_beige.3mf"
   },
   {
    "name": "maul",
@@ -109,7 +109,7 @@
     -0.2322
    ],
    "weg": 45,
-   "druckdatei": "../export/00_FinalExportPrint/muzzle_beige.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/muzzle_beige.3mf"
   },
   {
    "name": "kopf",
@@ -125,7 +125,7 @@
    "volumen_cm3": 578.8,
    "eltern": null,
    "dreiecke": 300000,
-   "druckdatei": "../export/00_FinalExportPrint/head_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/head_brown.3mf"
   },
   {
    "name": "hinterkopf",
@@ -141,7 +141,7 @@
    "volumen_cm3": 34.9,
    "eltern": "kopf",
    "dreiecke": 119999,
-   "druckdatei": "../export/00_FinalExportPrint/rear_head_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/rear_head_brown.3mf"
   },
   {
    "name": "ring_1_links",
@@ -157,7 +157,7 @@
    "volumen_cm3": 22.7,
    "eltern": null,
    "dreiecke": 12864,
-   "druckdatei": "../export/00_FinalExportPrint/ring_1_left_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/ring_1_left_brown.3mf"
   },
   {
    "name": "ring_1_rechts",
@@ -173,7 +173,7 @@
    "volumen_cm3": 22.7,
    "eltern": null,
    "dreiecke": 13100,
-   "druckdatei": "../export/00_FinalExportPrint/ring_1_right_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/ring_1_right_brown.3mf"
   },
   {
    "name": "ring_2_links",
@@ -189,7 +189,7 @@
    "volumen_cm3": 23.6,
    "eltern": null,
    "dreiecke": 13246,
-   "druckdatei": "../export/00_FinalExportPrint/ring_2_left_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/ring_2_left_brown.3mf"
   },
   {
    "name": "ring_2_rechts",
@@ -205,7 +205,7 @@
    "volumen_cm3": 23.6,
    "eltern": null,
    "dreiecke": 13482,
-   "druckdatei": "../export/00_FinalExportPrint/ring_2_right_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/ring_2_right_brown.3mf"
   },
   {
    "name": "ring_3",
@@ -221,7 +221,7 @@
    "volumen_cm3": 49.0,
    "eltern": null,
    "dreiecke": 26064,
-   "druckdatei": "../export/00_FinalExportPrint/ring_3_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/ring_3_brown.3mf"
   },
   {
    "name": "ring_4_links",
@@ -237,7 +237,7 @@
    "volumen_cm3": 23.6,
    "eltern": null,
    "dreiecke": 13044,
-   "druckdatei": "../export/00_FinalExportPrint/ring_4_left_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/ring_4_left_brown.3mf"
   },
   {
    "name": "ring_4_rechts",
@@ -253,7 +253,7 @@
    "volumen_cm3": 23.6,
    "eltern": null,
    "dreiecke": 13290,
-   "druckdatei": "../export/00_FinalExportPrint/ring_4_right_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/ring_4_right_brown.3mf"
   },
   {
    "name": "ring_5_links",
@@ -269,7 +269,7 @@
    "volumen_cm3": 22.8,
    "eltern": null,
    "dreiecke": 13040,
-   "druckdatei": "../export/00_FinalExportPrint/ring_5_left_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/ring_5_left_brown.3mf"
   },
   {
    "name": "ring_5_rechts",
@@ -285,7 +285,7 @@
    "volumen_cm3": 22.8,
    "eltern": null,
    "dreiecke": 13238,
-   "druckdatei": "../export/00_FinalExportPrint/ring_5_right_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/ring_5_right_brown.3mf"
   },
   {
    "name": "deckplatte",
@@ -301,7 +301,7 @@
    "volumen_cm3": 111.6,
    "eltern": null,
    "dreiecke": 10298,
-   "druckdatei": "../export/00_FinalExportPrint/top_plate_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/top_plate_brown.3mf"
   },
   {
    "name": "bodenplatte",
@@ -317,7 +317,7 @@
    "volumen_cm3": 154.6,
    "eltern": null,
    "dreiecke": 27116,
-   "druckdatei": "../export/00_FinalExportPrint/base_plate_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/base_plate_brown.3mf"
   },
   {
    "name": "hinterteil",
@@ -333,7 +333,7 @@
    "volumen_cm3": 234.9,
    "eltern": null,
    "dreiecke": 49796,
-   "druckdatei": "../export/00_FinalExportPrint/rear_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/rear_brown.3mf"
   },
   {
    "name": "bein_1",
@@ -355,7 +355,7 @@
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/00_FinalExportPrint/leg_1_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/leg_1_brown.3mf"
   },
   {
    "name": "huf_1",
@@ -377,7 +377,7 @@
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_1_black.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/hoof_1_black.3mf"
   },
   {
    "name": "bein_2",
@@ -399,7 +399,7 @@
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/00_FinalExportPrint/leg_2_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/leg_2_brown.3mf"
   },
   {
    "name": "huf_2",
@@ -421,7 +421,7 @@
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_2_black.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/hoof_2_black.3mf"
   },
   {
    "name": "bein_3",
@@ -443,7 +443,7 @@
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/00_FinalExportPrint/leg_3_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/leg_3_brown.3mf"
   },
   {
    "name": "huf_3",
@@ -465,7 +465,7 @@
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_3_black.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/hoof_3_black.3mf"
   },
   {
    "name": "muttern_3",
@@ -504,7 +504,7 @@
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/00_FinalExportPrint/leg_4_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/leg_4_brown.3mf"
   },
   {
    "name": "huf_4",
@@ -526,7 +526,7 @@
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_4_black.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/hoof_4_black.3mf"
   },
   {
    "name": "muttern_4",
@@ -565,7 +565,7 @@
     -0.2322
    ],
    "weg": 12,
-   "druckdatei": "../export/00_FinalExportPrint/nostril_left_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/nostril_left_brown.3mf"
   },
   {
    "name": "nasenloch_rechts",
@@ -587,7 +587,7 @@
     -0.2322
    ],
    "weg": 12,
-   "druckdatei": "../export/00_FinalExportPrint/nostril_right_brown.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/nostril_right_brown.3mf"
   },
   {
    "name": "pupille_links",
@@ -609,7 +609,7 @@
     0.0089
    ],
    "weg": 12,
-   "druckdatei": "../export/00_FinalExportPrint/pupil_left_black.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/pupil_left_black.3mf"
   },
   {
    "name": "pupille_rechts",
@@ -631,7 +631,7 @@
     -0.0009
    ],
    "weg": 12,
-   "druckdatei": "../export/00_FinalExportPrint/pupil_right_black.3mf"
+   "druckdatei": "../../export/00_FinalExportPrint/pupil_right_black.3mf"
   }
  ]
 }

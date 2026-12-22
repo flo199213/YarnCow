@@ -155,6 +155,12 @@
 <div id="tip"></div>
 
 <script type="module">
+// Auf GitHub Pages wird nur docs/ veröffentlicht: Druckdateien außerhalb davon direkt aus dem Repo laden
+function dateiLink(rel) {
+  if (!location.hostname.endsWith('github.io') || !rel.startsWith('../../')) return rel;
+  return 'https://github.com/flo199213/YarnCow/raw/main/' + rel.slice(6);
+}
+
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -215,7 +221,7 @@ let selected = null, solo = null;
 
 if (location.protocol === 'file:') {
   $('load').innerHTML = 'Bitte über einen kleinen Webserver öffnen (Browser blockieren Dateizugriffe):<br>' +
-    '<code>python3 -m http.server</code> im Repo-Ordner, dann <code>http://localhost:8000/viewer/</code>';
+    '<code>python3 -m http.server</code> im Repo-Ordner, dann <code>http://localhost:8000/docs/viewer/</code>';
 }
 
 const data = await (await fetch('teile.json', { cache: 'no-cache' })).json();
@@ -322,7 +328,7 @@ function select(n) {
   $('iFarbe').textContent = t.farbe;
   $('iMass').textContent = t.druckmass_mm ? t.druckmass_mm.map((v) => v.toFixed(0)).join(' × ') + ' mm' : '–';
   $('iVol').textContent = t.volumen_cm3 != null ? `${t.volumen_cm3.toFixed(1)} cm³` : '–';
-  $('dl3mf').href = t.druckdatei || `../export/3mf/${n}.3mf`;
+  $('dl3mf').href = dateiLink(t.druckdatei || `../../export/3mf/${n}.3mf`);
   $('dl3mf').style.display = t.kaufteil ? 'none' : '';
   $('hideBtn').textContent = p.visible ? 'Ausblenden' : 'Einblenden';
   $('soloBtn').textContent = solo === n ? 'Alle Teile' : 'Nur dieses Teil';

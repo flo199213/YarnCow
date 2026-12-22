@@ -26,7 +26,7 @@ TMP = os.environ.get("YARNCOW_TMP", "/tmp/yarncow_build")
 BED = 300.0
 STEP_MAX_TRI = 350_000   # GitHub-Dateigrenze 100 MB: dichte Netze im STEP ausdünnen
 WEB_MAX_TRI = 300_000    # Webviewer: Netze in Montagelage, dichte Netze ausgedünnt
-VIEWER = os.path.join(ROOT, "viewer")
+VIEWER = os.path.join(ROOT, "docs", "viewer")
 # Explosionsansicht: Teile, die mit einem anderen Teil mitwandern (relativ dazu auseinander)
 WEB_PARENT = {"maul": "kopf", "auge_links": "kopf", "auge_rechts": "kopf",
               "horn_links": "kopf", "horn_rechts": "kopf", "huf_1": "bein_1", "huf_2": "bein_2",
@@ -55,7 +55,7 @@ WEB_MONTAGE = {   # Explosionsansicht: Montagerichtung (Einheitsvektor, aus dem 
 
 
 def export_web(parts, report):
-    """Webviewer (viewer/index.html): jedes Teil als GLB in Montagelage + teile.json."""
+    """Webviewer (docs/viewer/index.html): jedes Teil als GLB in Montagelage + teile.json."""
     from cad.mesh import to_trimesh
     mdir = os.path.join(VIEWER, "modelle")
     os.makedirs(mdir, exist_ok=True)
@@ -81,7 +81,7 @@ def export_web(parts, report):
             os.remove(os.path.join(mdir, f))
     with open(os.path.join(VIEWER, "teile.json"), "w") as fh:
         json.dump(dict(stand=time.strftime("%d.%m.%Y %H:%M"), teile=items), fh, indent=1, ensure_ascii=False)
-    print(f"   Webviewer: {len(items)} Teile nach viewer/modelle exportiert")
+    print(f"   Webviewer: {len(items)} Teile nach docs/viewer/modelle exportiert")
 
 
 def collect(only=None):

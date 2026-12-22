@@ -18,10 +18,11 @@ die nachdrucken wollen. Alles Weitere steht hier bzw. in den verlinkten Dateien.
   Hinterbeine stammen aus den ursprünglich gedruckten Beinen im Git-Stand `ea4cfcd`. STEP: `export/step/beine_hufe/`.
 - **Farben (überall verbindlich):** Hufe schwarz, Hörner und Maul beige, Augen weiß, Pupillen schwarz, alles andere braun.
 - **Nicht automatisch verwenden:** `docs/Anpassungen.pptx`, Gemini-Bilder, `Vorlage_*`, `export/Eigener_Export/`, außer auf Anweisung.
-- **Nach jeder Änderung:** Commit, 3MF-Export, STEP (`python3 tools/step_export.py`), Viewer (`viewer/teile.json`,
-  `viewer/modelle/*.glb`) und – falls vorhanden – das private Artefakt der 3D-Ansicht anpassen.
-- **GitHub Pages:** Die 3D-Ansicht (`viewer/`) soll später öffentlich unter
-  `https://flo199213.github.io/YarnCow/viewer/` laufen; der Link steht schon in der README.
+- **Nach jeder Änderung:** Commit, 3MF-Export, STEP (`python3 tools/step_export.py`), Viewer (`docs/viewer/teile.json`,
+  `docs/viewer/modelle/*.glb`) und – falls vorhanden – das private Artefakt der 3D-Ansicht anpassen.
+- **GitHub Pages:** Quelle „Deploy from a branch“, `main`, Ordner `/docs`. `docs/index.html` leitet auf `docs/viewer/` weiter
+  (`https://flo199213.github.io/YarnCow/viewer/`, Link in der README). `docs/.nojekyll` ist gesetzt. 3MF-Downloads liegen
+  außerhalb von `docs/`; der Viewer lädt sie auf github.io direkt aus dem Repo (`dateiLink()` in `docs/viewer/index.html`).
 - **README:** nur Anwender-Inhalt (Überschrift, Erklärung, Bild, Stückliste, Druckguide, Kurzanleitung). Details hierher.
 
 ## Koordinaten (Montagelage)
@@ -84,9 +85,9 @@ Details und Prüfungen: `docs/vergleich/abgleich.md`, Abschnitt „Hinterbeine m
 - **Druckempfehlung:** Kopf mit 3 Wänden, 10 % Gyroid, Naht „zufällig“. Ringe, Platten und Beine mit
   4 Wänden, 20 % Füllung.
 
-## 3D-Ansicht im Browser (`viewer/`)
+## 3D-Ansicht im Browser (`docs/viewer/`)
 
-`viewer/index.html` zeigt die ganze Baugruppe oder einzelne Teile:
+`docs/viewer/index.html` zeigt die ganze Baugruppe oder einzelne Teile:
 - Teileliste mit Farbe; Klick wählt ein Teil (Infos, 3MF-Download), Doppelklick zeigt nur dieses Teil;
 - Augensymbol blendet ein/aus, „nur diese“ zeigt eine Gruppe (Kopf, Körper, Beine);
 - Explosionsansicht (Schieberegler oder Knopf „Auseinander“, Taste E): Hörner, Augen, Maul, Beine und Hufe fahren entlang ihrer Montagerichtung heraus; Menü über den Menüknopf (☰) rechts in der Kopfzeile oder Taste M zu einer einzeiligen Leiste einklappbar;
@@ -96,11 +97,11 @@ Details und Prüfungen: `docs/vergleich/abgleich.md`, Abschnitt „Hinterbeine m
 
 ```bash
 python3 -m http.server          # im Repo-Ordner
-# dann http://localhost:8000/viewer/ aufrufen
+# dann http://localhost:8000/docs/viewer/ aufrufen
 ```
 
-Die Modelle (`viewer/modelle/*.glb`, Montagelage, Kopf auf 300 000 Dreiecke ausgedünnt) und
-`viewer/teile.json` erzeugt `build.py` bei jedem Lauf neu. three.js liegt unter `viewer/lib/` (MIT-Lizenz),
+Die Modelle (`docs/viewer/modelle/*.glb`, Montagelage, Kopf auf 300 000 Dreiecke ausgedünnt) und
+`docs/viewer/teile.json` erzeugt `build.py` bei jedem Lauf neu. three.js liegt unter `docs/viewer/lib/` (MIT-Lizenz),
 die Seite funktioniert also auch ohne Internet.
 
 ## Dateien
@@ -115,7 +116,7 @@ die Seite funktioniert also auch ohne Internet.
 | `export/step/yarncow_kopf.step` | Teilbaugruppe Kopf mit Farben in Montagelage: kopf, hinterkopf, maul, horn_links/rechts, auge_links/rechts, pupille_links/rechts, nasenloch_links/rechts |
 | `export/step/teile/<teil>.step` | jedes Teil einzeln in Druckausrichtung wie die 3MF (Platten, Beine, Hufe, Hinterteil exakt; Netzteile als Tessellation, Kopf auf 600 000 Dreiecke ausgedünnt) — erzeugt mit `python3 tools/step_export.py` (Kopf, Maul, Hörner aus der Blender-Bearbeitung) |
 | `export/pruefbericht.json` | Automatische Prüfung je Teil |
-| `viewer/` | 3D-Ansicht im Browser mit Explosionsmodus |
+| `docs/viewer/` | 3D-Ansicht im Browser mit Explosionsmodus |
 | `docs/VORGABE.md` | Vorgabe des Auftraggebers, Ablauf |
 | `docs/vergleich/abgleich.md` | Abgleich Vorlage gegen Teile, bewusste Abweichungen |
 | `cad/body.py`, `cad/tail.py` | alter Entwurf, nicht Teil der Baugruppe |
