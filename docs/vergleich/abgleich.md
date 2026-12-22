@@ -475,12 +475,20 @@ Bilder: `hinterkopf/vorher_nachher.png` (oben Vorlage, unten neu; von hinten-unt
 - Kopfbefestigung an der ebenen Rückseite.
 - Strähne hinter dem rechten Ohr (Schulterfell).
 
+## Übernahme als final (22.12.2026)
+
+Die bisherigen „Alternativen“ der Beine und Hufe sind jetzt final: In `export/00_FinalExportPrint` heißen sie
+`leg_1..4_brown.3mf` und `hoof_1..4_black.3mf` (die vorherigen Dateien gleichen Namens und alle `*_alternative.3mf` sind entfernt,
+im Git-Verlauf bis Commit `ea4cfcd` noch vorhanden). STEP: `export/step/beine_hufe/` (Einzelteile + `beine_hufe.step` mit Muttern).
+Skript: `tools/beine_final.py` (liest Oberseite/Gravur der ursprünglich gedruckten Beine aus Commit `ea4cfcd`).
+Die folgenden Abschnitte beschreiben die Entwicklung und nennen noch die alten Dateinamen.
+
 ## Kippsicherheit nach vorn – Vorderbeine (21.12.2026, Alternative)
 
 Schwerpunkt der finalen Baugruppe (`export/00_FinalExportPrint`, Annahme 1 mm Wand, 15 % Füllung, PLA): Masse ≈ 680 g,
 Schwerpunkt x −57,5 mm, 96,7 mm über dem Boden. Kippkante = Vorderkante der flachen Hufauflage (konservativ).
 
-Alternative nur für `bein_1/2` und `huf_1/2` (`00_FinalExportPrint/*_alternative.3mf`, Skript `tools/beine_alternativ.py`):
+Alternative nur für `bein_1/2` und `huf_1/2` (`00_FinalExportPrint/*_alternative.3mf`, Skript `tools/beine_alternativ.py`, heute `tools/beine_final.py`):
 Oberseite des Beins (Schnittstelle zur Bodenplatte: Fläche 882,788 mm², Lage, Einsatzlöcher) identisch, Gravur VL/VR 1:1
 aus den finalen Beinen übernommen (0,40 mm tief). Beinachse oben unverändert, nach unten weich nach vorn gekrümmt
 (dx = 16 mm · t^1,6); Huf mit Hufspitze 9 mm nach vorn (Front ≤ 45°), angedeutete Klaue vorn (Spalt an der Sohle 6,2 mm breit und 2,8 mm tief, bis zur Fuge auf 1,5 mm / 0,8 mm auslaufend, Spaltkanten R 0,6; in `cad/koerper.py`),

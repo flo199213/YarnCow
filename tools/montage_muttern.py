@@ -1,10 +1,10 @@
 """Montageprüfung Ballast-Hinterbeine: Muttern M8 aus der Endlage nach unten herausziehen (entlang der Beinachse bzw.
 senkrecht) und Huf von unten aufsetzen; meldet die größte Überschneidung mit Bein/Huf/Muttern.
-Aufruf: python3 tools/montage_muttern.py <Ordner mit bein_3/4.stl, huf_3/4.stl aus tools/beine_alternativ.py>"""
+Aufruf: python3 tools/montage_muttern.py <Ordner mit bein_3/4.stl, huf_3/4.stl aus tools/beine_final.py>"""
 import sys; import os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import trimesh, numpy as np, manifold3d as m3, cadquery as cq
 from cad.koerper import *
-VB=(sys.argv[1] if len(sys.argv)>1 else '/tmp/yarncow_build/beine_alternativ').rstrip('/')+'/'
+VB=(sys.argv[1] if len(sys.argv)>1 else '/tmp/yarncow_build/beine_final').rstrip('/')+'/'
 def man(m): return m3.Manifold(m3.Mesh(np.asarray(m.vertices,np.float32),np.asarray(m.faces,np.uint32)))
 def tm(sh,tol=0.01):
     v,f=sh.tessellate(tol,0.1); return man(trimesh.Trimesh([[p.x,p.y,p.z] for p in v],f))

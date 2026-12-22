@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 15:54",
+ "stand": "22.12.2026 19:07",
  "teile": [
   {
    "name": "auge_links",
@@ -340,7 +340,7 @@
    "datei": "modelle/bein_1.glb",
    "farbe": "Braun",
    "hex": "#C4823F",
-   "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten; Gravur der Oberseite übernommen (24.3 mm², 0.40 mm tief) (Alternative)",
+   "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten; Gravur der Oberseite übernommen (24.3 mm², 0.40 mm tief)",
    "druckmass_mm": [
     42.6,
     38.9,
@@ -355,14 +355,14 @@
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/00_FinalExportPrint/leg_1_brown_alternative.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/leg_1_brown.3mf"
   },
   {
    "name": "huf_1",
    "datei": "modelle/huf_1.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6) (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6)",
    "druckmass_mm": [
     41.0,
     38.8,
@@ -377,14 +377,14 @@
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_1_black_alternative.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/hoof_1_black.3mf"
   },
   {
    "name": "bein_2",
    "datei": "modelle/bein_2.glb",
    "farbe": "Braun",
    "hex": "#C4823F",
-   "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten; Gravur der Oberseite übernommen (33.1 mm², 0.40 mm tief) (Alternative)",
+   "beschreibung": "Vorderbein, unten weich nach vorn gezogen (Kippsicherheit), Zapfen unten; Gravur der Oberseite übernommen (33.1 mm², 0.40 mm tief)",
    "druckmass_mm": [
     42.6,
     39.0,
@@ -399,14 +399,14 @@
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/00_FinalExportPrint/leg_2_brown_alternative.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/leg_2_brown.3mf"
   },
   {
    "name": "huf_2",
    "datei": "modelle/huf_2.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6) (Alternative)",
+   "beschreibung": "Vorderhuf mit Hufspitze nach vorn, auf den Zapfen gepresst; Rundung R 0,5 oben, Fase 0,5 am Steckloch; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, Kanten R 0,6)",
    "druckmass_mm": [
     41.0,
     38.8,
@@ -421,14 +421,14 @@
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_2_black_alternative.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/hoof_2_black.3mf"
   },
   {
    "name": "bein_3",
    "datei": "modelle/bein_3.glb",
    "farbe": "Braun",
    "hex": "#C4823F",
-   "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), Stift Ø4,6 im dritten Stapel als Montagehilfe, 2 Ruthex M3x4 in der Taschendecke für die Hufschrauben; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint) (Alternative)",
+   "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), Stift Ø4,6 im dritten Stapel als Montagehilfe, 2 Ruthex M3x4 in der Taschendecke für die Hufschrauben; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom ursprünglich gedruckten Bein",
    "druckmass_mm": [
     36.8,
     38.9,
@@ -443,14 +443,14 @@
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/00_FinalExportPrint/leg_3_brown_alternative.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/leg_3_brown.3mf"
   },
   {
    "name": "huf_3",
    "datei": "modelle/huf_3.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), Stützstift, von unten mit 2 x M3x25 Senkkopf ans Bein geschraubt (verdrehsicher); Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6) (Alternative)",
+   "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), Stützstift, von unten mit 2 x M3x25 Senkkopf ans Bein geschraubt (verdrehsicher); Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6)",
    "druckmass_mm": [
     38.3,
     38.8,
@@ -465,7 +465,7 @@
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_3_black_alternative.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/hoof_3_black.3mf"
   },
   {
    "name": "muttern_3",
@@ -489,7 +489,7 @@
    "datei": "modelle/bein_4.glb",
    "farbe": "Braun",
    "hex": "#C4823F",
-   "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), Stift Ø4,6 im dritten Stapel als Montagehilfe, 2 Ruthex M3x4 in der Taschendecke für die Hufschrauben; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom gedruckten Bein (00_FinalExportPrint) (Alternative)",
+   "beschreibung": "Hinterbein mit Ballast: Wabentasche von unten für 9 Muttern M8 (DIN 934, je 3 in 3 Lagen, der Beinachse folgend), Stift Ø4,6 im dritten Stapel als Montagehilfe, 2 Ruthex M3x4 in der Taschendecke für die Hufschrauben; Oberseite mit Gravur, Kanten und Ruthex-Bohrungen 1:1 vom ursprünglich gedruckten Bein",
    "druckmass_mm": [
     36.8,
     38.9,
@@ -504,14 +504,14 @@
     -0.9769
    ],
    "weg": 60,
-   "druckdatei": "../export/00_FinalExportPrint/leg_4_brown_alternative.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/leg_4_brown.3mf"
   },
   {
    "name": "huf_4",
    "datei": "modelle/huf_4.glb",
    "farbe": "Schwarz",
    "hex": "#141414",
-   "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), Stützstift, von unten mit 2 x M3x25 Senkkopf ans Bein geschraubt (verdrehsicher); Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6) (Alternative)",
+   "beschreibung": "Hinterhuf mit Ballasttasche (unterste Mutternlage + halbe zweite), Stützstift, von unten mit 2 x M3x25 Senkkopf ans Bein geschraubt (verdrehsicher); Rundung R 0,5 oben; Klaue vorn (Spalt von der Sohle breit bis zur Fuge schmal auslaufend, etwas schwächer als vorn, Kanten R 0,6)",
    "druckmass_mm": [
     38.3,
     38.8,
@@ -526,7 +526,7 @@
     -1.0
    ],
    "weg": 35,
-   "druckdatei": "../export/00_FinalExportPrint/hoof_4_black_alternative.3mf"
+   "druckdatei": "../export/00_FinalExportPrint/hoof_4_black.3mf"
   },
   {
    "name": "muttern_4",
